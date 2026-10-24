@@ -48,3 +48,35 @@ class InvalidParameterException(EchoException):
             status_code=400,
             details={"parameter": parameter, "reason": reason},
         )
+
+
+class InsufficientHistoryException(EchoException):
+    """Raised when an instrument has fewer historical bars than required for feature calculation."""
+
+    def __init__(self, instrument_symbol: str, available_bars: int, required_bars: int):
+        super().__init__(
+            message=(
+                f"Insufficient historical data for '{instrument_symbol}': available {available_bars} bars, "
+                f"minimum {required_bars} bars required."
+            ),
+            code="INSUFFICIENT_HISTORY",
+            status_code=422,
+            details={
+                "instrument": instrument_symbol,
+                "available_bars": available_bars,
+                "required_bars": required_bars,
+            },
+        )
+
+
+class InvalidCandleDataException(EchoException):
+    """Raised when OHLCV candle records fail validation checks."""
+
+    def __init__(self, reason: str, details: Optional[Any] = None):
+        super().__init__(
+            message=f"Invalid candle data: {reason}",
+            code="INVALID_CANDLE_DATA",
+            status_code=422,
+            details=details or {},
+        )
+

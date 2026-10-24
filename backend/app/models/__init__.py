@@ -5,5 +5,6 @@ from backend.app.models.data_source import DataSource
 from backend.app.models.market import MarketSession
 from backend.app.models.instrument import Instrument
 from backend.app.models.candle import OHLCVCandle
+from backend.app.models.analogue import AnalogueRun
 
-__all__ = ["Base", "DataSource", "MarketSession", "Instrument", "OHLCVCandle"]
+__all__ = ["Base", "DataSource", "MarketSession", "Instrument", "OHLCVCandle", "AnalogueRun"]

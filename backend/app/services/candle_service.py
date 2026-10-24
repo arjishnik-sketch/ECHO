@@ -102,11 +102,11 @@ def get_instrument_candles(
     # 1. Check local cache
     cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
 
-    # 2. If empty or insufficient, fetch from provider
+    # 2. If empty or insufficient count, fetch from provider
     provider = get_data_provider()
     provider_info = provider.get_provider_info()
 
-    if not cached:
+    if not cached or len(cached) < min(limit, 100):
         logger.info(f"Fetching real market data for {inst.provider_ticker} ({timeframe}) from {provider_info.provider_id}")
         fresh_candles = provider.get_historical_candles(
             symbol=inst.symbol,

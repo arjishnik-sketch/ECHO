@@ -10,6 +10,7 @@ from backend.app.models.backtest import BacktestRun
 from backend.app.models.universe import UniverseImportRun, InstrumentBackfillStatus, UniverseJob
 from backend.app.models.streaming import RealtimeQuote, StreamingSubscription
 from backend.app.models.scanner import ScannerRun, ScannerResult
+from backend.app.models.prediction_ledger import PredictionRecord
 
 __all__ = [
     "Base",
@@ -26,4 +27,5 @@ __all__ = [
     "StreamingSubscription",
     "ScannerRun",
     "ScannerResult",
+    "PredictionRecord",
 ]

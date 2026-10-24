@@ -14,6 +14,7 @@ import {
   Settings,
   Radar,
   SlidersHorizontal,
+  ShieldCheck,
 } from "lucide-react";
 
 interface NavItem {
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
   { label: "Markets", href: "/markets", icon: TrendingUp },
   { label: "Market Scanner", href: "/scanner", icon: SlidersHorizontal },
+  { label: "Validation Ledger", href: "/predictions", icon: ShieldCheck },
   { label: "Universe Indexing", href: "/universe", icon: Database },
   { label: "Analogue Explorer", href: "/analogue", icon: Search },
   { label: "Forecast", href: "/forecast", icon: BarChart3 },

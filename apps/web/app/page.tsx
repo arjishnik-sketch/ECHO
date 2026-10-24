@@ -243,6 +243,24 @@ export default function OverviewPage() {
             </p>
           </Link>
 
+          {/* Validation Ledger */}
+          <Link
+            href="/predictions"
+            className="group block rounded-xl border border-primary/40 bg-primary/5 p-6 transition-all hover:border-primary hover:bg-surface-elevated"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
+            </div>
+            <h3 className="mt-4 text-base font-semibold text-white">Validation Ledger</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Paper-only prospective prediction ledger. Evaluates deterministic forecasts against finalized
+              future candles with SHA-256 audited inputs, zero lookahead leakage, and Wilson score 95% CIs.
+            </p>
+          </Link>
+
           {/* Backtesting */}
           <Link
             href="/backtesting"

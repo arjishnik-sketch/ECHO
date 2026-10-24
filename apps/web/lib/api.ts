@@ -1019,3 +1019,232 @@ export async function fetchCrossMarketAnalogues(
   if (!res.ok) throw new Error(`Failed to fetch cross-market analogues: ${res.statusText}`);
   return res.json();
 }
+
+// ---------------------------------------------------------------------------
+// Phase 8: Continuous Prediction Validation Engine Interfaces & API Functions
+// ---------------------------------------------------------------------------
+
+export interface PredictionRecordRead {
+  id: string;
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  market: string;
+  timeframe: string;
+  created_at: string;
+  market_timezone: string;
+  created_at_market_tz: string;
+  forecast_horizon: string;
+  forecast_window_start: string;
+  forecast_window_end: string;
+  earliest_evaluation_time: string;
+  directional_forecast: "bullish" | "bearish" | "neutral" | "insufficient_evidence";
+  forecasted_return?: number | null;
+  forecasted_range_low?: number | null;
+  forecasted_range_high?: number | null;
+  composite_score?: number | null;
+  is_calibrated_probability: boolean;
+  rationale?: string | null;
+  evidence_snapshot?: Record<string, any> | null;
+  input_candle_timestamp?: string | null;
+  input_data_hash: string;
+  data_available_at?: string | null;
+  reference_price: number;
+  status: "PENDING" | "EVALUATED" | "EXPIRED" | "FAILED" | "CANCELLED";
+  evaluation_status: "PENDING" | "EVALUATED" | "EXPIRED" | "FAILED" | "CANCELLED";
+  evaluated_at?: string | null;
+  outcome_price?: number | null;
+  realized_return?: number | null;
+  realized_direction?: "UP" | "DOWN" | "FLAT" | null;
+  is_direction_correct?: boolean | null;
+  absolute_error?: number | null;
+  squared_error?: number | null;
+  outcome_candle_id?: number | null;
+  outcome_candle_timestamp?: string | null;
+  evaluation_reason?: string | null;
+  retry_count: number;
+  data_source: string;
+  engine_version: string;
+  created_by: string;
+}
+
+export interface PredictionListResponse {
+  total: number;
+  items: PredictionRecordRead[];
+}
+
+export interface ScoreBucketMetrics {
+  bucket_range: string;
+  total_predictions: number;
+  evaluated_count: number;
+  directional_accuracy?: number | null;
+  wilson_ci_lower?: number | null;
+  wilson_ci_upper?: number | null;
+  mean_absolute_error?: number | null;
+  status_label: string;
+}
+
+export interface ValidationMetricsSummary {
+  total_predictions: number;
+  pending_count: number;
+  evaluated_count: number;
+  expired_count: number;
+  failed_count: number;
+  directional_accuracy?: number | null;
+  wilson_ci_lower?: number | null;
+  wilson_ci_upper?: number | null;
+  sample_size_flag: string;
+  mean_absolute_error?: number | null;
+  root_mean_squared_error?: number | null;
+  random_walk_baseline_accuracy: number;
+  majority_class_baseline_accuracy?: number | null;
+  majority_class_name?: string | null;
+  accuracy_by_horizon: Record<string, { total: number; evaluated: number; accuracy?: number | null; wilson_ci?: [number, number] }>;
+  score_bucket_breakdown: ScoreBucketMetrics[];
+  market_breakdown: Record<string, any>;
+  engine_version: string;
+  is_calibrated_probability: boolean;
+  disclaimer: string;
+}
+
+export interface EngineVersionComparison {
+  engine_version: string;
+  total_predictions: number;
+  evaluated_count: number;
+  directional_accuracy?: number | null;
+  wilson_ci_lower?: number | null;
+  wilson_ci_upper?: number | null;
+  mean_absolute_error?: number | null;
+  root_mean_squared_error?: number | null;
+  sample_size_flag: string;
+}
+
+export interface EvaluatorHealthStatus {
+  service_status: string;
+  total_pending: number;
+  ready_for_evaluation: number;
+  waiting_window_elapse: number;
+  overdue_unfinalized: number;
+  total_expired: number;
+  last_run_timestamp?: string | null;
+  active_provider: string;
+  notes: string;
+}
+
+export interface EvaluationRunResult {
+  total_evaluated_in_run: number;
+  newly_evaluated_count: number;
+  still_pending_count: number;
+  newly_expired_count: number;
+  failed_count: number;
+  run_timestamp: string;
+}
+
+export async function fetchPredictions(params?: {
+  symbol?: string;
+  exchange?: string;
+  horizon?: string;
+  status?: string;
+  engine_version?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<PredictionListResponse> {
+  const query = new URLSearchParams();
+  if (params?.symbol) query.set("symbol", params.symbol);
+  if (params?.exchange) query.set("exchange", params.exchange);
+  if (params?.horizon) query.set("horizon", params.horizon);
+  if (params?.status) query.set("status", params.status);
+  if (params?.engine_version) query.set("engine_version", params.engine_version);
+  if (params?.page) query.set("page", params.page.toString());
+  if (params?.page_size) query.set("page_size", params.page_size.toString());
+
+  const res = await fetch(`${API_BASE_URL}/predictions?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch predictions: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchPredictionById(id: string): Promise<PredictionRecordRead> {
+  const res = await fetch(`${API_BASE_URL}/predictions/${id}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch prediction ${id}: ${res.statusText}`);
+  return res.json();
+}
+
+export async function createProspectivePrediction(data: {
+  symbol?: string;
+  instrument_id?: number;
+  exchange?: string;
+  horizon: string;
+  engine_version?: string;
+}): Promise<PredictionRecordRead> {
+  const res = await fetch(`${API_BASE_URL}/predictions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || `Failed to create prospective prediction: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function batchCreatePredictions(data: {
+  symbols?: string[];
+  exchange?: string;
+  horizon: string;
+  engine_version?: string;
+}): Promise<{ created_count: number; items: PredictionRecordRead[] }> {
+  const res = await fetch(`${API_BASE_URL}/predictions/batch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || `Failed to batch create predictions: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function triggerEvaluation(params?: {
+  batch_size?: number;
+  timeout_days?: number;
+}): Promise<EvaluationRunResult> {
+  const res = await fetch(`${API_BASE_URL}/predictions/evaluate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || `Failed to run evaluator: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchValidationMetrics(params?: {
+  engine_version?: string;
+  horizon?: string;
+  exchange?: string;
+}): Promise<ValidationMetricsSummary> {
+  const query = new URLSearchParams();
+  if (params?.engine_version) query.set("engine_version", params.engine_version);
+  if (params?.horizon) query.set("horizon", params.horizon);
+  if (params?.exchange) query.set("exchange", params.exchange);
+
+  const res = await fetch(`${API_BASE_URL}/predictions/metrics/summary?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch validation metrics: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchEngineVersionComparisons(): Promise<EngineVersionComparison[]> {
+  const res = await fetch(`${API_BASE_URL}/predictions/metrics/versions`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch engine version comparisons: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchEvaluatorHealth(): Promise<EvaluatorHealthStatus> {
+  const res = await fetch(`${API_BASE_URL}/predictions/evaluator/health`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch evaluator health: ${res.statusText}`);
+  return res.json();
+}

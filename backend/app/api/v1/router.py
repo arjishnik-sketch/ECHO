@@ -12,6 +12,7 @@ from backend.app.api.v1.endpoints import (
     universe,
     streaming,
     scanner,
+    predictions,
 )
 
 api_router = APIRouter()
@@ -23,6 +24,7 @@ api_router.include_router(universe.router, tags=["Universe Indexing & Backfill"]
 api_router.include_router(providers.router, tags=["Market Data Providers"])
 api_router.include_router(streaming.router, tags=["Real-Time Streaming & Live Indicators"])
 api_router.include_router(scanner.router, tags=["Market Scanner & Cross-Market Analogues"])
+api_router.include_router(predictions.router, tags=["Continuous Prediction Validation"])
 api_router.include_router(analogue.router, tags=["Historical Analogue Engine"])
 api_router.include_router(signals.router, tags=["Market Signals"])
 api_router.include_router(backtesting.router, tags=["Historical Backtesting"])

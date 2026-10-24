@@ -1,7 +1,7 @@
 """API v1 Router aggregation."""
 
 from fastapi import APIRouter
-from backend.app.api.v1.endpoints import health, markets, instruments, analogue
+from backend.app.api.v1.endpoints import health, markets, instruments, analogue, signals, backtesting
 
 api_router = APIRouter()
 
@@ -9,3 +9,5 @@ api_router.include_router(health.router, tags=["Health"])
 api_router.include_router(markets.router, tags=["Markets"])
 api_router.include_router(instruments.router, tags=["Instruments"])
 api_router.include_router(analogue.router, tags=["Historical Analogue Engine"])
+api_router.include_router(signals.router, tags=["Market Signals"])
+api_router.include_router(backtesting.router, tags=["Historical Backtesting"])

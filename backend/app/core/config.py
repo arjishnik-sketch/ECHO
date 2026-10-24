@@ -1,7 +1,7 @@
 """Application configuration management for ECHO Intelligence."""
 
 import json
-from typing import List, Union
+from typing import List, Union, Optional
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -36,6 +36,13 @@ class Settings(BaseSettings):
 
     # Frontend Public URL
     NEXT_PUBLIC_API_URL: str = "http://localhost:8000/api/v1"
+
+    # Security & Authentication
+    ECHO_API_KEY: Optional[str] = None
+    ECHO_ADMIN_KEY: Optional[str] = None
+    ECHO_AUTH_ENABLED: bool = False
+    AUDIT_LOG_ENABLED: bool = True
+    MAX_REQUEST_SIZE_BYTES: int = 10_000_000  # 10 MB limit
 
     model_config = SettingsConfigDict(
         env_file=(".env", "backend/.env"),

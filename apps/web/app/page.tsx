@@ -11,26 +11,40 @@ import {
   Server,
   Layers,
   ArrowRight,
+  BarChart3,
+  Sliders,
+  CheckCircle2,
 } from "lucide-react";
-import { fetchHealth, fetchMarkets, fetchInstruments, HealthResponse, MarketSession } from "@/lib/api";
+import {
+  fetchHealth,
+  fetchMarkets,
+  fetchInstruments,
+  fetchSignals,
+  HealthResponse,
+  MarketSession,
+  SignalListResponse,
+} from "@/lib/api";
 
 export default function OverviewPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [markets, setMarkets] = useState<MarketSession[]>([]);
   const [instrumentsCount, setInstrumentsCount] = useState<number>(0);
+  const [signalsData, setSignalsData] = useState<SignalListResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [healthRes, marketsRes, instRes] = await Promise.all([
+        const [healthRes, marketsRes, instRes, sigRes] = await Promise.all([
           fetchHealth().catch(() => null),
           fetchMarkets().catch(() => ({ total: 0, items: [] })),
           fetchInstruments({ limit: 1 }).catch(() => ({ total: 0, items: [] })),
+          fetchSignals().catch(() => null),
         ]);
         if (healthRes) setHealth(healthRes);
         setMarkets(marketsRes.items);
         setInstrumentsCount(instRes.total);
+        if (sigRes) setSignalsData(sigRes);
       } finally {
         setLoading(false);
       }
@@ -44,9 +58,10 @@ export default function OverviewPage() {
       <div className="rounded-xl border border-border bg-gradient-to-r from-surface to-surface-elevated p-8 shadow-xl">
         <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center space-x-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary font-mono">
-            <span>FOUNDATION LAYER ACTIVE</span>
+            <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+            <span>FULL PRODUCTION SUITE DEPLOYED</span>
             <span>•</span>
-            <span>PROMPT 1/4 VERIFIED</span>
+            <span>PROMPTS 1-4 COMPLETE</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Evidence-Driven Cross-Market Historical Observation
@@ -54,7 +69,8 @@ export default function OverviewPage() {
           <p className="text-sm leading-relaxed text-slate-400">
             ECHO analyzes cross-market structure across Indian (NSE, BSE) and Global (NASDAQ, NYSE)
             equities. Rather than relying on black-box forecasting, ECHO identifies empirically validated
-            historical analogue windows and derives mathematical outcome distributions.
+            historical analogue windows, derives mathematical outcome distributions, generates explainable
+            signals, and conducts walk-forward strategy backtests.
           </p>
         </div>
       </div>
@@ -85,29 +101,31 @@ export default function OverviewPage() {
 
         <div className="rounded-lg border border-border bg-surface p-5 shadow">
           <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-            <span>DATA SOURCE</span>
-            <Server className="h-4 w-4 text-amber-400" />
+            <span>ACTIVE SIGNALS</span>
+            <Zap className="h-4 w-4 text-amber-400" />
           </div>
-          <div className="mt-3 text-2xl font-bold text-white">Yahoo Finance</div>
-          <div className="mt-1 text-xs text-amber-400/90 font-mono">Delayed 15m (Personal Research)</div>
+          <div className="mt-3 text-2xl font-bold text-white">
+            {loading ? "..." : `${signalsData?.total ?? 0} Synthesized`}
+          </div>
+          <div className="mt-1 text-xs text-slate-500 font-mono">Rule Engine v1.0.0 (Deterministic)</div>
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-5 shadow">
           <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-            <span>DATABASE INTEGRITY</span>
+            <span>DATABASE & PROVIDER</span>
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
           </div>
           <div className="mt-3 text-2xl font-bold text-emerald-400">
             {health?.database_connected ? "PostgreSQL OK" : "Connecting..."}
           </div>
-          <div className="mt-1 text-xs text-slate-500 font-mono">UTC Indexed • Deduplicated</div>
+          <div className="mt-1 text-xs text-slate-500 font-mono">Yahoo Finance (Delayed 15m)</div>
         </div>
       </div>
 
       {/* Feature Modules Cards */}
       <div className="space-y-4">
         <h2 className="text-sm font-semibold tracking-wider text-slate-300 uppercase font-mono">
-          ECHO Platform Capabilities
+          ECHO Platform Modules
         </h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {/* Markets */}
@@ -121,9 +139,9 @@ export default function OverviewPage() {
               </div>
               <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-white">Markets Explorer</h3>
+            <h3 className="mt-4 text-base font-semibold text-white">Markets & Charts</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Inspect real market sessions, configured trading hours, instrument metadata, and live-delayed
+              Inspect real market sessions, configured trading hours, instrument metadata, and delayed
               candlestick charts powered by TradingView Lightweight Charts.
             </p>
           </Link>
@@ -139,10 +157,28 @@ export default function OverviewPage() {
               </div>
               <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-white">Historical Analogue Engine</h3>
+            <h3 className="mt-4 text-base font-semibold text-white">Analogue Explorer</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Retrieve comparable historical setups across timeframes, examine subsequent price trajectories,
-              and derive empirical outcome distributions. (Prompt 2)
+              Retrieve comparable historical setups across timeframes, inspect nearest neighbour similarity,
+              temporal distance, and post-match trajectories.
+            </p>
+          </Link>
+
+          {/* Forecast */}
+          <Link
+            href="/forecast"
+            className="group block rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50 hover:bg-surface-elevated"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <BarChart3 className="h-5 w-5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
+            </div>
+            <h3 className="mt-4 text-base font-semibold text-white">Empirical Forecasts</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Rigorous forward outcome distributions (T+1, T+5, T+10, T+20), MFE/MAE excursions, and
+              Wilson score 95% confidence intervals with de-overlapping.
             </p>
           </Link>
 
@@ -157,10 +193,10 @@ export default function OverviewPage() {
               </div>
               <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-white">Cross-Market Signals</h3>
+            <h3 className="mt-4 text-base font-semibold text-white">Explainable Signals</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Multi-timeframe concordance, macro regime classification, and statistical confluence scores
-              generated when market conditions match high-probability historical patterns. (Prompt 3)
+              Deterministic, audit-trailed market signals synthesizing trend, momentum, relative volume,
+              volatility regime, and analogue outcome distributions.
             </p>
           </Link>
 
@@ -175,18 +211,36 @@ export default function OverviewPage() {
               </div>
               <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-white">Strategy Backtesting</h3>
+            <h3 className="mt-4 text-base font-semibold text-white">Backtest Studio</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Simulate analogue-triggered trade execution with explicit transaction costs, slippage models,
-              and walk-forward out-of-sample statistical validation. (Prompt 4)
+              Walk-forward strategy simulation with execution slippage, brokerage commissions, equity curves,
+              benchmark tracking, and risk-adjusted metrics (Sharpe, Sortino, MaxDD).
+            </p>
+          </Link>
+
+          {/* Settings */}
+          <Link
+            href="/settings"
+            className="group block rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50 hover:bg-surface-elevated"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Sliders className="h-5 w-5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-primary transition-colors" />
+            </div>
+            <h3 className="mt-4 text-base font-semibold text-white">Settings & Security</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Provider compliance telemetry, team RBAC roles, audit log status, and live service readiness
+              diagnostics.
             </p>
           </Link>
 
           {/* Data Freshness Policy */}
-          <div className="rounded-xl border border-border bg-surface p-6 md:col-span-2">
+          <div className="rounded-xl border border-border bg-surface p-6 md:col-span-3">
             <h3 className="text-sm font-semibold text-white flex items-center space-x-2">
-              <span className="h-2 w-2 rounded-full bg-warning"></span>
-              <span>Market Data Freshness & Licensing Transparency</span>
+              <span className="h-2 w-2 rounded-full bg-amber-400"></span>
+              <span>Market Data Freshness & Non-Fabrication Policy</span>
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               ECHO operates strictly on transparent market data contracts. Under the current free personal

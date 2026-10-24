@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   TrendingUp,
   Clock,
@@ -10,6 +11,7 @@ import {
   AlertCircle,
   Loader2,
   Calendar,
+  ExternalLink,
 } from "lucide-react";
 import {
   fetchMarkets,
@@ -142,6 +144,13 @@ export default function MarketsPage() {
                 <span className="font-mono text-xs text-slate-400">
                   [{activeInstrument.provider_ticker}]
                 </span>
+                <Link
+                  href={`/instruments/${activeInstrument.id}`}
+                  className="flex items-center space-x-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-mono font-medium text-primary hover:bg-primary/20 transition-all"
+                >
+                  <span>Deep Dive & Signals</span>
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
               </div>
             </div>
 
@@ -272,16 +281,24 @@ export default function MarketsPage() {
                       <td className="px-4 py-3 font-mono uppercase text-slate-400">{inst.asset_type}</td>
                       <td className="px-4 py-3 font-mono text-slate-400">{inst.currency}</td>
                       <td className="px-4 py-3">
-                        <button
-                          onClick={() => setActiveInstrument(inst)}
-                          className={`rounded px-2.5 py-1 text-[11px] font-mono transition-all ${
-                            isSelected
-                              ? "bg-primary text-slate-950 font-bold"
-                              : "bg-surface-elevated text-slate-300 hover:text-white hover:bg-slate-700"
-                          }`}
-                        >
-                          {isSelected ? "Active" : "Inspect Chart"}
-                        </button>
+                        <div className="flex items-center space-x-2">
+                          <button
+                            onClick={() => setActiveInstrument(inst)}
+                            className={`rounded px-2.5 py-1 text-[11px] font-mono transition-all ${
+                              isSelected
+                                ? "bg-primary text-slate-950 font-bold"
+                                : "bg-surface-elevated text-slate-300 hover:text-white hover:bg-slate-700"
+                            }`}
+                          >
+                            {isSelected ? "Active" : "Chart"}
+                          </button>
+                          <Link
+                            href={`/instruments/${inst.id}`}
+                            className="rounded border border-border bg-surface-elevated px-2 py-1 text-[11px] font-mono text-slate-300 hover:text-white hover:border-slate-600 transition-colors"
+                          >
+                            Deep Dive →
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );

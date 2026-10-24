@@ -1,0 +1,9 @@
+"""SQLAlchemy models registry."""
+
+from backend.app.db.base import Base
+from backend.app.models.data_source import DataSource
+from backend.app.models.market import MarketSession
+from backend.app.models.instrument import Instrument
+from backend.app.models.candle import OHLCVCandle
+
+__all__ = ["Base", "DataSource", "MarketSession", "Instrument", "OHLCVCandle"]

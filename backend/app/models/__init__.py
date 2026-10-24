@@ -8,6 +8,7 @@ from backend.app.models.candle import OHLCVCandle
 from backend.app.models.analogue import AnalogueRun
 from backend.app.models.backtest import BacktestRun
 from backend.app.models.universe import UniverseImportRun, InstrumentBackfillStatus, UniverseJob
+from backend.app.models.streaming import RealtimeQuote, StreamingSubscription
 
 __all__ = [
     "Base",
@@ -20,4 +21,6 @@ __all__ = [
     "UniverseImportRun",
     "InstrumentBackfillStatus",
     "UniverseJob",
+    "RealtimeQuote",
+    "StreamingSubscription",
 ]

@@ -13,16 +13,27 @@ import {
   Loader2,
   ShieldAlert,
   ArrowRight,
+  Activity,
+  Radio,
+  BarChart2,
+  CheckCircle2,
+  AlertTriangle,
 } from "lucide-react";
 import {
   fetchCandles,
   fetchInstruments,
   fetchInstrumentSignal,
   fetchInstrumentAnalysis,
+  fetchLatestQuote,
+  fetchLiveIndicators,
+  subscribeInstruments,
+  unsubscribeInstruments,
   Instrument,
   CandlesResponse,
   SignalPayload,
   FeatureAnalysisResponse,
+  RealtimeQuoteRead,
+  LiveIndicatorRead,
 } from "@/lib/api";
 import { CandleChart } from "@/components/CandleChart";
 
@@ -34,10 +45,14 @@ export default function InstrumentDetailPage() {
   const [candlesData, setCandlesData] = useState<CandlesResponse | null>(null);
   const [signal, setSignal] = useState<SignalPayload | null>(null);
   const [analysis, setAnalysis] = useState<FeatureAnalysisResponse | null>(null);
+  const [liveQuote, setLiveQuote] = useState<RealtimeQuoteRead | null>(null);
+  const [indicators, setIndicators] = useState<LiveIndicatorRead | null>(null);
 
   const [timeframe, setTimeframe] = useState<string>("1d");
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [subscribing, setSubscribing] = useState<boolean>(false);
+  const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
 
   useEffect(() => {
     if (!instrumentId) return;
@@ -46,15 +61,16 @@ export default function InstrumentDetailPage() {
     setError(null);
 
     Promise.all([
-      fetchInstruments({ limit: 100 })
-        .then((res) => {
-          const inst = res.items.find((i) => i.id === instrumentId);
-          if (inst) setInstrument(inst);
-          return inst;
-        }),
+      fetchInstruments({ limit: 100 }).then((res) => {
+        const inst = res.items.find((i) => i.id === instrumentId);
+        if (inst) setInstrument(inst);
+        return inst;
+      }),
       fetchCandles(instrumentId, timeframe, 200).then(setCandlesData),
       fetchInstrumentSignal(instrumentId, timeframe).then(setSignal).catch(() => null),
       fetchInstrumentAnalysis(instrumentId, timeframe).then(setAnalysis).catch(() => null),
+      fetchLatestQuote(instrumentId).then(setLiveQuote).catch(() => null),
+      fetchLiveIndicators(instrumentId, timeframe).then(setIndicators).catch(() => null),
     ])
       .catch((err) => {
         console.error("Failed to load instrument detail:", err);
@@ -63,11 +79,39 @@ export default function InstrumentDetailPage() {
       .finally(() => setLoading(false));
   }, [instrumentId, timeframe]);
 
+  // Periodic polling fallback for quote & indicators (every 5 seconds)
+  useEffect(() => {
+    if (!instrumentId) return;
+    const interval = setInterval(() => {
+      fetchLatestQuote(instrumentId).then(setLiveQuote).catch(() => null);
+      fetchLiveIndicators(instrumentId, timeframe).then(setIndicators).catch(() => null);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [instrumentId, timeframe]);
+
+  const handleToggleSubscribe = async () => {
+    if (!instrumentId) return;
+    setSubscribing(true);
+    try {
+      if (isSubscribed) {
+        await unsubscribeInstruments([instrumentId]);
+        setIsSubscribed(false);
+      } else {
+        await subscribeInstruments([instrumentId]);
+        setIsSubscribed(true);
+      }
+    } catch (err) {
+      console.error("Failed to toggle subscription:", err);
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-96 flex-col items-center justify-center space-y-3 font-mono text-xs text-slate-400">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <span>Loading instrument details and historical candlestick records...</span>
+        <span>Loading instrument details, verified quotes, and live indicators...</span>
       </div>
     );
   }
@@ -85,8 +129,8 @@ export default function InstrumentDetailPage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Instrument Header */}
+    <div className="space-y-6">
+      {/* Instrument Header & Live Subscription Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center space-x-3">
@@ -103,6 +147,8 @@ export default function InstrumentDetailPage() {
             <span>•</span>
             <span className="uppercase">Asset: {instrument.asset_type}</span>
             <span>•</span>
+            <span>Segment: {instrument.exchange_segment || "cash"}</span>
+            <span>•</span>
             <span className="text-emerald-400">STATUS: ACTIVE</span>
           </div>
         </div>
@@ -110,11 +156,11 @@ export default function InstrumentDetailPage() {
         {/* Timeframe & Action Shortcuts */}
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-1.5 rounded-lg border border-border bg-surface p-1">
-            {(["1d", "1wk"] as const).map((tf) => (
+            {(["1m", "5m", "15m", "1h", "1d", "1wk"] as const).map((tf) => (
               <button
                 key={tf}
                 onClick={() => setTimeframe(tf)}
-                className={`rounded px-3 py-1 text-xs font-mono font-medium transition-all ${
+                className={`rounded px-2.5 py-1 text-xs font-mono font-medium transition-all ${
                   timeframe === tf
                     ? "bg-primary text-slate-950 font-bold"
                     : "text-slate-400 hover:text-white"
@@ -125,13 +171,106 @@ export default function InstrumentDetailPage() {
             ))}
           </div>
 
+          <button
+            onClick={handleToggleSubscribe}
+            disabled={subscribing}
+            className={`flex items-center space-x-1.5 rounded-lg border px-3 py-1.5 text-xs font-mono transition-colors ${
+              isSubscribed
+                ? "border-emerald-600 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900/60"
+                : "border-border bg-surface-elevated text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <Radio className={`h-3.5 w-3.5 ${isSubscribed ? "animate-pulse text-emerald-400" : "text-slate-400"}`} />
+            <span>{isSubscribed ? "Streaming Active" : "Stream Real-Time"}</span>
+          </button>
+
           <Link
             href="/analogue"
-            className="flex items-center space-x-1.5 rounded-lg border border-border bg-surface-elevated px-3 py-2 text-xs font-mono text-primary hover:bg-slate-800 transition-colors"
+            className="flex items-center space-x-1.5 rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs font-mono text-primary hover:bg-slate-800 transition-colors"
           >
             <Search className="h-3.5 w-3.5" />
-            <span>Search Analogues</span>
+            <span>Analogues</span>
           </Link>
+        </div>
+      </div>
+
+      {/* Verified Live Quote & Feed Timeliness Banner */}
+      <div className="rounded-xl border border-border bg-surface p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center space-x-6">
+          <div>
+            <span className="text-[10px] font-mono uppercase text-slate-500">LATEST VERIFIED PRICE</span>
+            <div className="flex items-baseline space-x-2 mt-0.5">
+              <span className="text-2xl font-bold font-mono text-white">
+                ₹{liveQuote ? liveQuote.price.toFixed(2) : (candlesData?.candles.slice(-1)[0]?.close.toFixed(2) || "---")}
+              </span>
+              {liveQuote?.change !== null && liveQuote?.change !== undefined && (
+                <span
+                  className={`text-xs font-mono font-bold ${
+                    liveQuote.change >= 0 ? "text-emerald-400" : "text-red-400"
+                  }`}
+                >
+                  {liveQuote.change >= 0 ? "+" : ""}
+                  {liveQuote.change.toFixed(2)} ({liveQuote.percent_change?.toFixed(2)}%)
+                </span>
+              )}
+            </div>
+          </div>
+
+          {liveQuote?.volume && (
+            <div className="border-l border-border pl-6">
+              <span className="text-[10px] font-mono uppercase text-slate-500">VOLUME</span>
+              <div className="text-sm font-mono font-semibold text-slate-200 mt-1">
+                {liveQuote.volume.toLocaleString()}
+              </div>
+            </div>
+          )}
+
+          {liveQuote?.high_price && liveQuote?.low_price && (
+            <div className="border-l border-border pl-6 hidden sm:block">
+              <span className="text-[10px] font-mono uppercase text-slate-500">DAY RANGE (H / L)</span>
+              <div className="text-sm font-mono text-slate-300 mt-1">
+                ₹{liveQuote.high_price.toFixed(2)} / ₹{liveQuote.low_price.toFixed(2)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Timeliness & Provenance Badge */}
+        <div className="flex items-center space-x-3 text-xs font-mono bg-surface-elevated/70 px-4 py-2 rounded-lg border border-border">
+          <Activity
+            className={`h-4 w-4 ${
+              liveQuote?.feed_status === "REAL_TIME"
+                ? "text-emerald-400 animate-pulse"
+                : liveQuote?.feed_status === "DELAYED"
+                ? "text-amber-400"
+                : "text-slate-500"
+            }`}
+          />
+          <div className="flex flex-col">
+            <div className="flex items-center space-x-2">
+              <span className="text-slate-400">FEED:</span>
+              <span
+                className={`font-bold px-2 py-0.5 rounded text-[10px] ${
+                  liveQuote?.feed_status === "REAL_TIME"
+                    ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
+                    : liveQuote?.feed_status === "DELAYED"
+                    ? "bg-amber-950 text-amber-400 border border-amber-800"
+                    : liveQuote?.feed_status === "STALE"
+                    ? "bg-orange-950 text-orange-400 border border-orange-800"
+                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                }`}
+              >
+                {liveQuote?.feed_status || (candlesData ? "DELAYED (15M)" : "UNAVAILABLE")}
+              </span>
+              <span className="text-slate-500">[{liveQuote?.provider?.toUpperCase() || "YFINANCE"}]</span>
+            </div>
+            {liveQuote?.source_timestamp && (
+              <span className="text-[10px] text-slate-500 mt-0.5">
+                Source: {new Date(liveQuote.source_timestamp).toLocaleTimeString()} IST • Latency:{" "}
+                {liveQuote.latency_ms !== null && liveQuote.latency_ms !== undefined ? `${liveQuote.latency_ms}ms` : "<1s"}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -151,6 +290,120 @@ export default function InstrumentDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Live Indicator Engine Grid */}
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center space-x-2">
+            <BarChart2 className="h-4 w-4 text-primary" />
+            <h2 className="text-base font-bold text-white">Live Technical Indicators ({timeframe.toUpperCase()})</h2>
+          </div>
+          <div className="flex items-center space-x-2 text-xs font-mono text-slate-400">
+            <span>Warm-up Status:</span>
+            {indicators?.notes ? (
+              <span className="text-amber-400 flex items-center space-x-1">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                <span>Partial ({indicators.notes})</span>
+              </span>
+            ) : (
+              <span className="text-emerald-400 flex items-center space-x-1">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Fully Calibrated</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
+          {/* Moving Averages */}
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">SMA (20 / 50 / 200)</span>
+            <div className="text-sm font-bold text-white mt-1">
+              ₹{indicators?.sma_20?.toFixed(2) || "---"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              50: ₹{indicators?.sma_50?.toFixed(2) || "---"} • 200: ₹{indicators?.sma_200?.toFixed(2) || "---"}
+            </div>
+          </div>
+
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">EMA (12 / 26 / 50)</span>
+            <div className="text-sm font-bold text-white mt-1">
+              ₹{indicators?.ema_12?.toFixed(2) || "---"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              26: ₹{indicators?.ema_26?.toFixed(2) || "---"} • 50: ₹{indicators?.ema_50?.toFixed(2) || "---"}
+            </div>
+          </div>
+
+          {/* RSI */}
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">RSI (14 Wilder)</span>
+            <div
+              className={`text-sm font-bold mt-1 ${
+                (indicators?.rsi_14 || 50) > 70
+                  ? "text-red-400"
+                  : (indicators?.rsi_14 || 50) < 30
+                  ? "text-emerald-400"
+                  : "text-white"
+              }`}
+            >
+              {indicators?.rsi_14 !== null && indicators?.rsi_14 !== undefined
+                ? indicators.rsi_14.toFixed(2)
+                : "---"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              {(indicators?.rsi_14 || 50) > 70
+                ? "Overbought"
+                : (indicators?.rsi_14 || 50) < 30
+                ? "Oversold"
+                : "Neutral Band"}
+            </div>
+          </div>
+
+          {/* MACD */}
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">MACD (12, 26, 9)</span>
+            <div className="text-sm font-bold text-white mt-1">
+              {indicators?.macd_line !== null && indicators?.macd_line !== undefined
+                ? indicators.macd_line.toFixed(2)
+                : "---"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              Sig: {indicators?.macd_signal?.toFixed(2) || "---"} • Hist:{" "}
+              <span
+                className={
+                  (indicators?.macd_hist || 0) >= 0 ? "text-emerald-400" : "text-red-400"
+                }
+              >
+                {indicators?.macd_hist?.toFixed(2) || "---"}
+              </span>
+            </div>
+          </div>
+
+          {/* ATR & Rel Volume */}
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">ATR (14) & REL VOL</span>
+            <div className="text-sm font-bold text-white mt-1">
+              {indicators?.atr_14 ? `₹${indicators.atr_14.toFixed(2)}` : "---"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              Rel Vol: {indicators?.relative_volume_20 ? `${indicators.relative_volume_20.toFixed(2)}x` : "---"}
+            </div>
+          </div>
+
+          {/* VWAP (Intraday) */}
+          <div className="rounded border border-border bg-surface-elevated/40 p-3">
+            <span className="text-[10px] text-slate-500 uppercase">SESSION VWAP</span>
+            <div className="text-sm font-bold text-white mt-1">
+              {indicators?.vwap ? `₹${indicators.vwap.toFixed(2)}` : "Daily (N/A)"}
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              {indicators?.vwap ? "Volume Weighted" : "Available on Intraday"}
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Signal Evidence & Rationale Card */}
       {signal && (

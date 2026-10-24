@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Database, Clock, Server, ExternalLink } from "lucide-react";
-import { fetchHealth, HealthResponse } from "@/lib/api";
+import { Database, Clock, Server, ExternalLink, Activity } from "lucide-react";
+import { fetchHealth, fetchStreamingStatus, HealthResponse, StreamingStatusResponse } from "@/lib/api";
 
 export const Header: React.FC = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [streamStatus, setStreamStatus] = useState<StreamingStatusResponse | null>(null);
   const [currentTime, setCurrentTime] = useState<string>("");
 
   useEffect(() => {
@@ -22,6 +23,10 @@ export const Header: React.FC = () => {
     fetchHealth()
       .then(setHealth)
       .catch((err) => console.error("Header health check failed:", err));
+
+    fetchStreamingStatus()
+      .then(setStreamStatus)
+      .catch((err) => console.debug("Streaming status fetch:", err));
   }, []);
 
   return (
@@ -59,6 +64,39 @@ export const Header: React.FC = () => {
           <span className={health?.active_provider === "yfinance" ? "text-amber-300" : "text-emerald-400"}>
             {health?.active_provider ? health.active_provider.toUpperCase() : "YFINANCE"}{" "}
             {health?.active_provider === "yfinance" ? "(DELAYED 15M)" : "(QUALIFIED SPIKE)"}
+          </span>
+        </div>
+
+        {/* Live Stream Status Pill */}
+        <div className="flex items-center space-x-2 text-xs font-mono bg-surface-elevated/70 px-3 py-1.5 rounded border border-border">
+          <Activity
+            className={`h-3.5 w-3.5 ${
+              streamStatus?.state === "CONNECTED"
+                ? "text-emerald-400 animate-pulse"
+                : streamStatus?.state === "DEGRADED"
+                ? "text-amber-400"
+                : "text-slate-500"
+            }`}
+          />
+          <span className="text-slate-400">FEED:</span>
+          <span
+            className={
+              streamStatus?.state === "CONNECTED"
+                ? "text-emerald-400 font-semibold"
+                : streamStatus?.state === "DEGRADED"
+                ? "text-amber-400"
+                : streamStatus?.state === "UNAVAILABLE"
+                ? "text-slate-400"
+                : "text-slate-500"
+            }
+          >
+            {streamStatus?.state === "CONNECTED"
+              ? "LIVE"
+              : streamStatus?.state === "DEGRADED"
+              ? "DEGRADED"
+              : streamStatus?.state === "UNAVAILABLE"
+              ? "STREAM: UNAVAILABLE"
+              : "DISCONNECTED"}
           </span>
         </div>
 

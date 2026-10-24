@@ -40,3 +40,5 @@ class Instrument(Base):
     data_source = relationship("DataSource", back_populates="instruments")
     candles = relationship("OHLCVCandle", back_populates="instrument", cascade="all, delete-orphan")
     backfill_statuses = relationship("InstrumentBackfillStatus", back_populates="instrument", cascade="all, delete-orphan")
+    realtime_quote = relationship("RealtimeQuote", back_populates="instrument", uselist=False, cascade="all, delete-orphan")
+    streaming_subscription = relationship("StreamingSubscription", back_populates="instrument", uselist=False, cascade="all, delete-orphan")

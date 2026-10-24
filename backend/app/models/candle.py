@@ -22,6 +22,7 @@ class OHLCVCandle(Base):
     volume = Column(BigInteger, nullable=False, default=0)
     adjusted_close = Column(Numeric(18, 4), nullable=True)
     is_final = Column(Boolean, default=True, nullable=False)
+    source_type = Column(String(32), default="HISTORICAL", nullable=False)  # 'HISTORICAL', 'DELAYED', 'LIVE_AGGREGATED'
     exchange_timezone = Column(String(64), nullable=True)  # e.g., 'Asia/Kolkata', 'America/New_York'
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 

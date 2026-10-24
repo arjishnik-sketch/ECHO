@@ -9,6 +9,7 @@ from backend.app.models.analogue import AnalogueRun
 from backend.app.models.backtest import BacktestRun
 from backend.app.models.universe import UniverseImportRun, InstrumentBackfillStatus, UniverseJob
 from backend.app.models.streaming import RealtimeQuote, StreamingSubscription
+from backend.app.models.scanner import ScannerRun, ScannerResult
 
 __all__ = [
     "Base",
@@ -23,4 +24,6 @@ __all__ = [
     "UniverseJob",
     "RealtimeQuote",
     "StreamingSubscription",
+    "ScannerRun",
+    "ScannerResult",
 ]

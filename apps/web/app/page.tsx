@@ -13,6 +13,7 @@ import {
   ArrowRight,
   BarChart3,
   Sliders,
+  SlidersHorizontal,
   CheckCircle2,
 } from "lucide-react";
 import {
@@ -168,6 +169,23 @@ export default function OverviewPage() {
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
               Inspect real market sessions, configured trading hours, instrument metadata, and delayed
               candlestick charts powered by TradingView Lightweight Charts.
+            </p>
+          </Link>
+
+          {/* Market Scanner */}
+          <Link
+            href="/scanner"
+            className="group block rounded-xl border border-teal/40 bg-teal-950/10 p-6 transition-all hover:border-teal hover:bg-surface-elevated"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal">
+                <SlidersHorizontal className="h-5 w-5" />
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-teal transition-colors" />
+            </div>
+            <h3 className="mt-4 text-base font-semibold text-white">Market Scanner & Analogues</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Bounded multi-factor universe screening across trend, momentum, volume spikes, breakouts, and cross-market historical analogue confluence.
             </p>
           </Link>
 

@@ -1,0 +1,1021 @@
+/**
+ * ECHO Intelligence API Client
+ */
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+export interface HealthResponse {
+  status: string;
+  timestamp: string;
+  environment: string;
+  database_connected: boolean;
+  active_provider: string;
+  provider_available: boolean;
+  version: string;
+}
+
+export type FeedStatus = "REAL_TIME" | "DELAYED" | "HISTORICAL" | "STALE" | "UNAVAILABLE";
+
+export interface ProviderDiagnosticReport {
+  provider_id: string;
+  name: string;
+  configured: boolean;
+  credentials_present: boolean;
+  authenticated: boolean;
+  feed_status: FeedStatus;
+  nse_coverage: string;
+  bse_coverage: string;
+  auth_prerequisites: string;
+  rate_limits: string;
+  details: string;
+  sample_quote?: Record<string, any> | null;
+  sample_candle?: Record<string, any> | null;
+  latency_ms?: number | null;
+  error_message?: string | null;
+}
+
+export interface ProviderQualificationSummary {
+  active_provider: string;
+  evaluated_at: string;
+  providers: ProviderDiagnosticReport[];
+  recommendation: string;
+  blockers_for_indexing: string[];
+}
+
+export interface MarketSession {
+  id: number;
+  code: string;
+  name: string;
+  country: string;
+  timezone: string;
+  currency: string;
+  open_time: string;
+  close_time: string;
+  is_active: boolean;
+}
+
+export interface MarketListResponse {
+  total: number;
+  items: MarketSession[];
+}
+
+export interface Instrument {
+  id: number;
+  symbol: string;
+  exchange_code: string;
+  provider_ticker: string;
+  name: string;
+  asset_type: string;
+  currency: string;
+  data_source_id: number | null;
+  is_active: boolean;
+  instrument_token?: string | null;
+  trading_symbol?: string | null;
+  lot_size?: number | null;
+  tick_size?: number | null;
+  exchange_segment?: string | null;
+  listing_status?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UniverseImportRunRead {
+  id: string;
+  source: string;
+  exchange: string;
+  total_rows: number;
+  accepted_rows: number;
+  skipped_rows: number;
+  rejection_summary?: Record<string, number> | null;
+  status: string;
+  error_message?: string | null;
+  started_at: string;
+  completed_at?: string | null;
+  created_by: string;
+}
+
+export interface UniverseJobRead {
+  id: string;
+  job_type: string;
+  provider: string;
+  exchange: string;
+  timeframe: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  batch_size: number;
+  status: string;
+  total_instruments: number;
+  processed_instruments: number;
+  failed_instruments: number;
+  checkpoint_instrument_id?: number | null;
+  error_message?: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+}
+
+export interface UniverseJobListResponse {
+  total: number;
+  items: UniverseJobRead[];
+}
+
+export interface UniverseStatusResponse {
+  total_instruments: number;
+  nse_instruments: number;
+  bse_instruments: number;
+  global_instruments: number;
+  active_instruments: number;
+  indexed_count: number;
+  pending_count: number;
+  failed_count: number;
+  empty_count: number;
+  latest_import_run?: UniverseImportRunRead | null;
+  latest_backfill_job?: UniverseJobRead | null;
+  active_provider: string;
+  provider_readiness: Record<string, any>;
+}
+
+export interface UniverseImportRequest {
+  source?: string;
+  exchange?: string;
+  max_records?: number;
+}
+
+export interface UniverseBackfillRequest {
+  exchange?: string;
+  timeframe?: string;
+  provider?: string;
+  start_date?: string;
+  end_date?: string;
+  batch_size?: number;
+}
+
+export interface InstrumentListResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: Instrument[];
+}
+
+export interface CandleData {
+  timestamp: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  adjusted_close?: number | null;
+}
+
+export interface CandleResponseMetadata {
+  instrument_id: number;
+  symbol: string;
+  exchange: string;
+  timeframe: string;
+  total_candles: number;
+  data_freshness: string;
+  is_live_feed: boolean;
+  freshness_explanation: string;
+  provider_source: string;
+  start_date?: string | null;
+  end_date?: string | null;
+}
+
+export interface CandlesResponse {
+  metadata: CandleResponseMetadata;
+  candles: CandleData[];
+}
+
+export interface FeatureAnalysisResponse {
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  timeframe: string;
+  query_timestamp: string;
+  close_price: number;
+  features: Record<string, number | null>;
+  feature_methodology: string;
+}
+
+export interface AnalogueMatch {
+  match_id: string;
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  window_end_timestamp: string;
+  similarity_score: number;
+  weighted_distance: number;
+  is_independent: boolean;
+  overlap_cluster_size: number;
+  forward_returns: Record<string, number | null>;
+  max_favourable_excursion: Record<string, number | null>;
+  max_adverse_excursion: Record<string, number | null>;
+}
+
+export interface HorizonStatistics {
+  horizon_bars: number;
+  sample_size: number;
+  mean_return?: number | null;
+  median_return?: number | null;
+  std_return?: number | null;
+  iqr_return?: number | null;
+  quantiles: Record<string, number | null>;
+  positive_outcome_fraction?: number | null;
+  positive_outcome_ci_95?: [number, number] | null;
+  mean_return_ci_95?: [number, number] | null;
+  mean_mfe?: number | null;
+  mean_mae?: number | null;
+}
+
+export interface AnalogueSearchResponse {
+  query_instrument_id: number;
+  query_symbol: string;
+  query_exchange: string;
+  query_timestamp: string;
+  timeframe: string;
+  total_candidates_evaluated: number;
+  raw_matches_count: number;
+  independent_matches_count: number;
+  deoverlap_window_bars: number;
+  similarity_threshold: number;
+  cross_instrument: boolean;
+  matches: AnalogueMatch[];
+  exclusions_summary: Record<string, number>;
+}
+
+export interface ForecastResponse {
+  query_instrument_id: number;
+  query_symbol: string;
+  query_exchange: string;
+  query_timestamp: string;
+  timeframe: string;
+  total_analogues_used: number;
+  independent_samples: number;
+  similarity_threshold: number;
+  horizons: Record<string, HorizonStatistics>;
+  data_coverage: Record<string, any>;
+  regulatory_disclaimer: string;
+}
+
+export interface EvidenceComponent {
+  category: string;
+  score: number;
+  assessment: string;
+  details: Record<string, any>;
+}
+
+export interface SignalPayload {
+  signal_id: string;
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  timeframe: string;
+  generation_timestamp: string;
+  direction: "bullish" | "bearish" | "neutral" | "insufficient_evidence";
+  rule_version: string;
+  data_source: string;
+  data_freshness: string;
+  rationale: string;
+  evidence_components: EvidenceComponent[];
+  analogue_summary?: Record<string, any> | null;
+  invalidation_conditions: string;
+  expiry_bars: number;
+  risk_assumptions: Record<string, any>;
+}
+
+export interface SignalListResponse {
+  total: number;
+  items: SignalPayload[];
+}
+
+export interface BacktestRequest {
+  instrument_id: number;
+  timeframe?: string;
+  start_date?: string;
+  end_date?: string;
+  initial_capital?: number;
+  fee_bps?: number;
+  slippage_bps?: number;
+  holding_bars?: number;
+  min_similarity?: number;
+}
+
+export interface TradeRecord {
+  trade_id: number;
+  entry_bar_idx: number;
+  entry_timestamp: string;
+  entry_price: number;
+  exit_bar_idx: number;
+  exit_timestamp: string;
+  exit_price: number;
+  direction: string;
+  gross_return: number;
+  total_fees: number;
+  slippage_cost: number;
+  net_return: number;
+  net_pnl: number;
+  exit_reason: string;
+}
+
+export interface EquityPoint {
+  timestamp: string;
+  portfolio_equity: number;
+  benchmark_equity: number;
+  drawdown_pct: number;
+}
+
+export interface PerformanceMetrics {
+  total_trades: number;
+  winning_trades: number;
+  losing_trades: number;
+  win_rate: number;
+  total_return: number;
+  cagr: number;
+  annualized_volatility: number;
+  max_drawdown: number;
+  sharpe_ratio: number;
+  sortino_ratio: number;
+  profit_factor?: number | null;
+  expectancy_pct: number;
+  benchmark_total_return: number;
+  alpha: number;
+}
+
+export interface BacktestResponse {
+  run_id: string;
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  timeframe: string;
+  execution_timestamp: string;
+  parameters: Record<string, any>;
+  metrics: PerformanceMetrics;
+  equity_curve: EquityPoint[];
+  trades: TradeRecord[];
+  sample_coverage: Record<string, any>;
+  strategy_version: string;
+}
+
+export interface BacktestSummary {
+  id: string;
+  instrument_id: number;
+  symbol: string;
+  timeframe: string;
+  created_at: string;
+  total_return: number;
+  sharpe_ratio: number;
+  max_drawdown: number;
+  win_rate: number;
+  total_trades: number;
+}
+
+export interface BacktestListResponse {
+  total: number;
+  items: BacktestSummary[];
+}
+
+export async function fetchHealth(): Promise<HealthResponse> {
+  const res = await fetch(`${API_BASE_URL}/health`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch health status: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchReady(): Promise<{ status: string; database: string; provider: string }> {
+  const res = await fetch(`${API_BASE_URL}/ready`, { cache: "no-store" });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.status || `Readiness probe failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchProviderQualification(): Promise<ProviderQualificationSummary> {
+  const res = await fetch(`${API_BASE_URL}/providers/qualification`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch provider qualification: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchMarkets(): Promise<MarketListResponse> {
+  const res = await fetch(`${API_BASE_URL}/markets`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch markets: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstruments(params?: {
+  market?: string;
+  query?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<InstrumentListResponse> {
+  const searchParams = new URLSearchParams();
+  if (params?.market) searchParams.set("market", params.market);
+  if (params?.query) searchParams.set("query", params.query);
+  if (params?.limit) searchParams.set("limit", params.limit.toString());
+  if (params?.offset) searchParams.set("offset", params.offset.toString());
+
+  const url = `${API_BASE_URL}/instruments${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch instruments: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchCandles(
+  instrumentId: number,
+  timeframe: string = "1d",
+  limit: number = 300,
+  provider?: string
+): Promise<CandlesResponse> {
+  let url = `${API_BASE_URL}/instruments/${instrumentId}/candles?timeframe=${timeframe}&limit=${limit}`;
+  if (provider) url += `&provider=${encodeURIComponent(provider)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch candles for instrument ${instrumentId}: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstrumentAnalysis(
+  instrumentId: number,
+  timeframe: string = "1d",
+  asOf?: string
+): Promise<FeatureAnalysisResponse> {
+  let url = `${API_BASE_URL}/instruments/${instrumentId}/analysis?timeframe=${timeframe}`;
+  if (asOf) url += `&as_of=${encodeURIComponent(asOf)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || `Failed to fetch analysis: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstrumentAnalogues(
+  instrumentId: number,
+  options?: {
+    timeframe?: string;
+    asOf?: string;
+    crossInstrument?: boolean;
+    minSimilarity?: number;
+    topK?: number;
+    horizons?: string;
+    deoverlapWindow?: number;
+  }
+): Promise<AnalogueSearchResponse> {
+  const params = new URLSearchParams();
+  if (options?.timeframe) params.set("timeframe", options.timeframe);
+  if (options?.asOf) params.set("as_of", options.asOf);
+  if (options?.crossInstrument !== undefined) params.set("cross_instrument", options.crossInstrument.toString());
+  if (options?.minSimilarity !== undefined) params.set("min_similarity", options.minSimilarity.toString());
+  if (options?.topK !== undefined) params.set("top_k", options.topK.toString());
+  if (options?.horizons) params.set("horizons", options.horizons);
+  if (options?.deoverlapWindow !== undefined) params.set("deoverlap_window", options.deoverlapWindow.toString());
+
+  const url = `${API_BASE_URL}/instruments/${instrumentId}/analogues?${params.toString()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || `Failed to search analogues: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstrumentForecast(
+  instrumentId: number,
+  options?: {
+    timeframe?: string;
+    asOf?: string;
+    crossInstrument?: boolean;
+    minSimilarity?: number;
+    topK?: number;
+    horizons?: string;
+    deoverlapWindow?: number;
+  }
+): Promise<ForecastResponse> {
+  const params = new URLSearchParams();
+  if (options?.timeframe) params.set("timeframe", options.timeframe);
+  if (options?.asOf) params.set("as_of", options.asOf);
+  if (options?.crossInstrument !== undefined) params.set("cross_instrument", options.crossInstrument.toString());
+  if (options?.minSimilarity !== undefined) params.set("min_similarity", options.minSimilarity.toString());
+  if (options?.topK !== undefined) params.set("top_k", options.topK.toString());
+  if (options?.horizons) params.set("horizons", options.horizons);
+  if (options?.deoverlapWindow !== undefined) params.set("deoverlap_window", options.deoverlapWindow.toString());
+
+  const url = `${API_BASE_URL}/instruments/${instrumentId}/forecast?${params.toString()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || `Failed to fetch forecast: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchSignals(params?: {
+  market?: string;
+  direction?: string;
+  timeframe?: string;
+}): Promise<SignalListResponse> {
+  const searchParams = new URLSearchParams();
+  if (params?.market) searchParams.set("market", params.market);
+  if (params?.direction) searchParams.set("direction", params.direction);
+  if (params?.timeframe) searchParams.set("timeframe", params.timeframe);
+
+  const url = `${API_BASE_URL}/signals${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch signals: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstrumentSignal(
+  instrumentId: number,
+  timeframe: string = "1d"
+): Promise<SignalPayload> {
+  const url = `${API_BASE_URL}/instruments/${instrumentId}/signal?timeframe=${timeframe}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch signal: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function executeBacktest(request: BacktestRequest): Promise<BacktestResponse> {
+  const url = `${API_BASE_URL}/backtesting/run`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || errorData?.detail || `Failed to execute backtest: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchBacktestRuns(instrumentId?: number): Promise<BacktestListResponse> {
+  const url = `${API_BASE_URL}/backtesting/runs${instrumentId ? `?instrument_id=${instrumentId}` : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch backtest runs: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchBacktestDetails(runId: string): Promise<BacktestResponse> {
+  const url = `${API_BASE_URL}/backtesting/runs/${runId}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch backtest details: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchUniverseStatus(): Promise<UniverseStatusResponse> {
+  const res = await fetch(`${API_BASE_URL}/universe/status`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch universe status: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function importUniverseMaster(payload: UniverseImportRequest): Promise<UniverseImportRunRead> {
+  const res = await fetch(`${API_BASE_URL}/universe/import`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || errorData?.detail || `Universe import failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function queueUniverseBackfill(payload: UniverseBackfillRequest): Promise<UniverseJobRead> {
+  const res = await fetch(`${API_BASE_URL}/universe/backfill`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || errorData?.detail || `Queue backfill failed: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchUniverseJobs(limit: number = 20): Promise<UniverseJobListResponse> {
+  const res = await fetch(`${API_BASE_URL}/universe/jobs?limit=${limit}`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch universe jobs: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchUniverseJobDetails(jobId: string): Promise<UniverseJobRead> {
+  const res = await fetch(`${API_BASE_URL}/universe/jobs/${jobId}`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch job details: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+// -----------------------------------------------------------------------------
+// Real-Time Streaming & Live Indicators
+// -----------------------------------------------------------------------------
+
+export type StreamState = "CONNECTING" | "CONNECTED" | "DEGRADED" | "DISCONNECTED" | "UNAVAILABLE";
+
+export interface StreamingStatusResponse {
+  state: StreamState;
+  provider: string;
+  credentials_configured: boolean;
+  active_subscriptions_count: number;
+  max_subscriptions: number;
+  last_heartbeat?: string | null;
+  uptime_seconds: number;
+  reconnect_attempts: number;
+  message: string;
+}
+
+export interface SubscriptionItemRead {
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  instrument_token?: string | null;
+  status: string;
+  subscribed_at: string;
+  last_tick_at?: string | null;
+}
+
+export interface RealtimeQuoteRead {
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  price: number;
+  change?: number | null;
+  percent_change?: number | null;
+  volume?: number | null;
+  open_price?: number | null;
+  high_price?: number | null;
+  low_price?: number | null;
+  close_price?: number | null;
+  source_timestamp?: string | null;
+  receive_timestamp: string;
+  provider: string;
+  feed_status: "REAL_TIME" | "DELAYED" | "HISTORICAL" | "STALE" | "UNAVAILABLE";
+  latency_ms?: number | null;
+  updated_at: string;
+}
+
+export interface LiveIndicatorRead {
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  timeframe: string;
+  calculation_timestamp: string;
+  source_timestamp?: string | null;
+  provider: string;
+  feed_status: "REAL_TIME" | "DELAYED" | "HISTORICAL" | "STALE" | "UNAVAILABLE";
+  sma_20?: number | null;
+  sma_50?: number | null;
+  sma_200?: number | null;
+  ema_12?: number | null;
+  ema_26?: number | null;
+  ema_50?: number | null;
+  rsi_14?: number | null;
+  macd_line?: number | null;
+  macd_signal?: number | null;
+  macd_hist?: number | null;
+  atr_14?: number | null;
+  relative_volume_20?: number | null;
+  vwap?: number | null;
+  warmup_status: Record<string, boolean>;
+  notes?: string | null;
+}
+
+export async function fetchStreamingStatus(): Promise<StreamingStatusResponse> {
+  const res = await fetch(`${API_BASE_URL}/streaming/status`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch streaming status: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchActiveSubscriptions(): Promise<SubscriptionItemRead[]> {
+  const res = await fetch(`${API_BASE_URL}/streaming/subscriptions`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch streaming subscriptions: ${res.statusText}`);
+  return res.json();
+}
+
+export async function subscribeInstruments(instrumentIds: number[]): Promise<{ subscribed: number[]; failed: any[]; total_active: number }> {
+  const res = await fetch(`${API_BASE_URL}/streaming/subscribe`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ instrument_ids: instrumentIds }),
+  });
+  if (!res.ok) throw new Error(`Subscribe failed: ${res.statusText}`);
+  return res.json();
+}
+
+export async function unsubscribeInstruments(instrumentIds: number[]): Promise<{ unsubscribed_count: number; total_active: number }> {
+  const res = await fetch(`${API_BASE_URL}/streaming/unsubscribe`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ instrument_ids: instrumentIds }),
+  });
+  if (!res.ok) throw new Error(`Unsubscribe failed: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchLatestQuote(instrumentId: number): Promise<RealtimeQuoteRead | null> {
+  const res = await fetch(`${API_BASE_URL}/streaming/quotes/${instrumentId}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to fetch quote: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchLiveIndicators(
+  instrumentId: number,
+  timeframe: string = "1d",
+  provider?: string
+): Promise<LiveIndicatorRead> {
+  let url = `${API_BASE_URL}/streaming/indicators/${instrumentId}?timeframe=${timeframe}`;
+  if (provider) url += `&provider=${encodeURIComponent(provider)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch live indicators: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchInstrumentQuote(
+  instrumentId: number,
+  provider?: string
+): Promise<RealtimeQuoteRead> {
+  let url = `${API_BASE_URL}/instruments/${instrumentId}/quote`;
+  if (provider) url += `?provider=${encodeURIComponent(provider)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch quote: ${res.statusText}`);
+  return res.json();
+}
+
+export interface ActiveProviderStatus {
+  active_provider: string;
+  selected_provider: string;
+  name: string;
+  feed_status: "REAL_TIME" | "DELAYED" | "HISTORICAL" | "STALE" | "UNAVAILABLE";
+  credentials_present: boolean;
+  authenticated: boolean;
+  is_live_capable: boolean;
+  message: string;
+  last_evaluated_at: string;
+}
+
+export async function fetchActiveProviderStatus(): Promise<ActiveProviderStatus> {
+  const res = await fetch(`${API_BASE_URL}/providers/active`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch active provider status: ${res.statusText}`);
+  return res.json();
+}
+
+export async function selectActiveProvider(provider: string): Promise<ActiveProviderStatus> {
+  const res = await fetch(`${API_BASE_URL}/providers/select`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.detail || `Failed to switch provider: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+// --- Market Scanner & Cross-Market Analogues (Phase 6) ---
+
+export interface ScannerConditionsPayload {
+  trend?: {
+    above_sma20?: boolean;
+    above_sma50?: boolean;
+    above_sma200?: boolean;
+    golden_cross?: boolean;
+    death_cross?: boolean;
+    bullish_alignment?: boolean;
+    bearish_alignment?: boolean;
+  };
+  momentum?: {
+    rsi_oversold?: number | null;
+    rsi_overbought?: number | null;
+    rsi_bullish_cross_50?: boolean;
+    rsi_bearish_cross_50?: boolean;
+    macd_bullish_cross?: boolean;
+    macd_bearish_cross?: boolean;
+    macd_hist_expanding?: boolean;
+  };
+  volume?: {
+    min_relative_volume?: number | null;
+    max_relative_volume?: number | null;
+    volume_spike_threshold?: number | null;
+  };
+  volatility?: {
+    volatility_expansion?: boolean;
+    volatility_compression?: boolean;
+  };
+  breakout?: {
+    breakout_20d_high?: boolean;
+    breakdown_20d_low?: boolean;
+    breakout_50d_high?: boolean;
+    breakdown_50d_low?: boolean;
+  };
+  analogue?: {
+    require_analogues?: boolean;
+    min_similarity?: number;
+    min_matches?: number;
+    confluence_direction?: string | null;
+  };
+}
+
+export interface ScannerRunCreateRequest {
+  exchange?: string;
+  timeframe?: string;
+  batch_size?: number;
+  max_instruments?: number | null;
+  conditions?: ScannerConditionsPayload;
+  provider?: string | null;
+}
+
+export interface ScannerRunRead {
+  id: string;
+  exchange: string;
+  timeframe: string;
+  status: "QUEUED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "FAILED" | string;
+  conditions: Record<string, any>;
+  total_instruments: number;
+  scanned_instruments: number;
+  matched_instruments: number;
+  error_count: number;
+  checkpoint_instrument_id?: number | null;
+  cancel_requested: boolean;
+  provider_source: string;
+  feed_mode: string;
+  started_at: string;
+  completed_at?: string | null;
+  created_by: string;
+  created_at: string;
+}
+
+export interface ScannerResultRead {
+  id: number;
+  run_id: string;
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  timeframe: string;
+  observation_timestamp: string;
+  close_price: number;
+  change_percent?: number | null;
+  matched_conditions: string[];
+  indicator_values: Record<string, any>;
+  composite_score: number;
+  rank?: number | null;
+  analogue_matches_count: number;
+  analogue_top_similarity?: number | null;
+  analogue_forward_expectation?: number | null;
+  provider_source: string;
+  feed_mode: string;
+  created_at: string;
+}
+
+export interface ScannerResultsListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  run_id: string;
+  results: ScannerResultRead[];
+  ranking_breakdown: Record<string, number>;
+}
+
+export interface ScannerCoverageReport {
+  total_universe: number;
+  exchanges: Record<string, number>;
+  eligible_daily: number;
+  eligible_intraday: number;
+  insufficient_history_count: number;
+  active_provider: string;
+  feed_status: string;
+  last_scanned_at?: string | null;
+}
+
+export interface CrossMarketMatch {
+  candidate_id: string;
+  source_instrument_id: number;
+  source_symbol: string;
+  source_exchange: string;
+  candidate_timestamp: string;
+  similarity_score: number;
+  is_independent: boolean;
+  subsequent_outcomes: Record<string, number>;
+}
+
+export interface CrossMarketAnalogueResponse {
+  target_instrument_id: number;
+  target_symbol: string;
+  target_exchange: string;
+  query_timestamp: string;
+  timeframe: string;
+  total_candidates_evaluated: number;
+  qualifying_matches_count: number;
+  independent_matches_count: number;
+  matches: CrossMarketMatch[];
+  forecast_summary?: Record<string, any> | null;
+  provider_source: string;
+  feed_mode: string;
+}
+
+export async function fetchScannerCoverage(): Promise<ScannerCoverageReport> {
+  const res = await fetch(`${API_BASE_URL}/scanner/coverage`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch scanner coverage: ${res.statusText}`);
+  return res.json();
+}
+
+export async function createScannerRun(payload: ScannerRunCreateRequest): Promise<ScannerRunRead> {
+  const res = await fetch(`${API_BASE_URL}/scanner/runs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.detail || `Failed to create scanner run: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchScannerRuns(limit: number = 10): Promise<ScannerRunRead[]> {
+  const res = await fetch(`${API_BASE_URL}/scanner/runs?limit=${limit}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch scanner runs: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchScannerRun(runId: string): Promise<ScannerRunRead> {
+  const res = await fetch(`${API_BASE_URL}/scanner/runs/${runId}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch scanner run details: ${res.statusText}`);
+  return res.json();
+}
+
+export async function cancelScannerRun(runId: string): Promise<ScannerRunRead> {
+  const res = await fetch(`${API_BASE_URL}/scanner/runs/${runId}/cancel`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error(`Failed to cancel scanner run: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchScannerResults(params?: {
+  runId?: string;
+  condition?: string;
+  minScore?: number;
+  exchange?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<ScannerResultsListResponse> {
+  const query = new URLSearchParams();
+  if (params?.runId) query.set("run_id", params.runId);
+  if (params?.condition) query.set("condition", params.condition);
+  if (params?.minScore !== undefined) query.set("min_score", params.minScore.toString());
+  if (params?.exchange) query.set("exchange", params.exchange);
+  if (params?.page) query.set("page", params.page.toString());
+  if (params?.pageSize) query.set("page_size", params.pageSize.toString());
+
+  const res = await fetch(`${API_BASE_URL}/scanner/results?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch scanner results: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchCrossMarketAnalogues(
+  instrumentId: number,
+  params?: {
+    timeframe?: string;
+    targetMarkets?: string[];
+    minSimilarity?: number;
+    topK?: number;
+  }
+): Promise<CrossMarketAnalogueResponse> {
+  const query = new URLSearchParams();
+  query.set("instrument_id", instrumentId.toString());
+  if (params?.timeframe) query.set("timeframe", params.timeframe);
+  if (params?.targetMarkets) {
+    params.targetMarkets.forEach((m) => query.append("target_markets", m));
+  }
+  if (params?.minSimilarity !== undefined) query.set("min_similarity", params.minSimilarity.toString());
+  if (params?.topK !== undefined) query.set("top_k", params.topK.toString());
+
+  const res = await fetch(`${API_BASE_URL}/analogues/cross-market?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch cross-market analogues: ${res.statusText}`);
+  return res.json();
+}

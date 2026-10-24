@@ -18,6 +18,7 @@ import {
   BarChart2,
   CheckCircle2,
   AlertTriangle,
+  Info,
 } from "lucide-react";
 import {
   fetchCandles,
@@ -36,10 +37,14 @@ import {
   LiveIndicatorRead,
 } from "@/lib/api";
 import { CandleChart } from "@/components/CandleChart";
+import { useProvider } from "@/context/ProviderContext";
+import { MovementBadge } from "@/components/MovementBadge";
+import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
 
 export default function InstrumentDetailPage() {
   const params = useParams();
   const instrumentId = Number(params.id);
+  const { selectedProvider, providerChangeKey } = useProvider();
 
   const [instrument, setInstrument] = useState<Instrument | null>(null);
   const [candlesData, setCandlesData] = useState<CandlesResponse | null>(null);
@@ -66,28 +71,28 @@ export default function InstrumentDetailPage() {
         if (inst) setInstrument(inst);
         return inst;
       }),
-      fetchCandles(instrumentId, timeframe, 200).then(setCandlesData),
+      fetchCandles(instrumentId, timeframe, 200, selectedProvider).then(setCandlesData),
       fetchInstrumentSignal(instrumentId, timeframe).then(setSignal).catch(() => null),
       fetchInstrumentAnalysis(instrumentId, timeframe).then(setAnalysis).catch(() => null),
       fetchLatestQuote(instrumentId).then(setLiveQuote).catch(() => null),
-      fetchLiveIndicators(instrumentId, timeframe).then(setIndicators).catch(() => null),
+      fetchLiveIndicators(instrumentId, timeframe, selectedProvider).then(setIndicators).catch(() => null),
     ])
       .catch((err) => {
         console.error("Failed to load instrument detail:", err);
         setError(err.message || "Failed to load instrument records.");
       })
       .finally(() => setLoading(false));
-  }, [instrumentId, timeframe]);
+  }, [instrumentId, timeframe, selectedProvider, providerChangeKey]);
 
   // Periodic polling fallback for quote & indicators (every 5 seconds)
   useEffect(() => {
     if (!instrumentId) return;
     const interval = setInterval(() => {
       fetchLatestQuote(instrumentId).then(setLiveQuote).catch(() => null);
-      fetchLiveIndicators(instrumentId, timeframe).then(setIndicators).catch(() => null);
+      fetchLiveIndicators(instrumentId, timeframe, selectedProvider).then(setIndicators).catch(() => null);
     }, 5000);
     return () => clearInterval(interval);
-  }, [instrumentId, timeframe]);
+  }, [instrumentId, timeframe, selectedProvider]);
 
   const handleToggleSubscribe = async () => {
     if (!instrumentId) return;
@@ -194,24 +199,31 @@ export default function InstrumentDetailPage() {
         </div>
       </div>
 
+      {/* Global Fallback Disclosure if Samco selected for non-NSE/BSE instruments */}
+      {selectedProvider === "samco" && !["NSE", "BSE"].includes(instrument.exchange_code.toUpperCase()) && (
+        <div className="flex items-center space-x-2.5 rounded-xl border border-sky-800/60 bg-sky-950/30 px-4 py-3 text-xs font-mono text-sky-200">
+          <Info className="h-4 w-4 flex-shrink-0 text-sky-400" />
+          <span>
+            <strong>Global Instrument Routing:</strong> {instrument.symbol} is listed on {instrument.exchange_code}. Because Samco Trade API exclusively supports Indian cash equities (NSE/BSE), this instrument is routed to Yahoo Finance with delayed/historical provenance.
+          </span>
+        </div>
+      )}
+
       {/* Verified Live Quote & Feed Timeliness Banner */}
       <div className="rounded-xl border border-border bg-surface p-4 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center space-x-6">
           <div>
             <span className="text-[10px] font-mono uppercase text-slate-500">LATEST VERIFIED PRICE</span>
-            <div className="flex items-baseline space-x-2 mt-0.5">
-              <span className="text-2xl font-bold font-mono text-white">
+            <div className="flex items-baseline space-x-3 mt-0.5">
+              <span className="text-2xl font-bold font-mono text-white tabular-nums">
                 ₹{liveQuote ? liveQuote.price.toFixed(2) : (candlesData?.candles.slice(-1)[0]?.close.toFixed(2) || "---")}
               </span>
               {liveQuote?.change !== null && liveQuote?.change !== undefined && (
-                <span
-                  className={`text-xs font-mono font-bold ${
-                    liveQuote.change >= 0 ? "text-emerald-400" : "text-red-400"
-                  }`}
-                >
-                  {liveQuote.change >= 0 ? "+" : ""}
-                  {liveQuote.change.toFixed(2)} ({liveQuote.percent_change?.toFixed(2)}%)
-                </span>
+                <MovementBadge
+                  value={liveQuote.change}
+                  percent={liveQuote.percent_change ?? undefined}
+                  size="sm"
+                />
               )}
             </div>
           </div>
@@ -219,7 +231,7 @@ export default function InstrumentDetailPage() {
           {liveQuote?.volume && (
             <div className="border-l border-border pl-6">
               <span className="text-[10px] font-mono uppercase text-slate-500">VOLUME</span>
-              <div className="text-sm font-mono font-semibold text-slate-200 mt-1">
+              <div className="text-sm font-mono font-semibold text-slate-200 mt-1 tabular-nums">
                 {liveQuote.volume.toLocaleString()}
               </div>
             </div>
@@ -228,7 +240,7 @@ export default function InstrumentDetailPage() {
           {liveQuote?.high_price && liveQuote?.low_price && (
             <div className="border-l border-border pl-6 hidden sm:block">
               <span className="text-[10px] font-mono uppercase text-slate-500">DAY RANGE (H / L)</span>
-              <div className="text-sm font-mono text-slate-300 mt-1">
+              <div className="text-sm font-mono text-slate-300 mt-1 tabular-nums">
                 ₹{liveQuote.high_price.toFixed(2)} / ₹{liveQuote.low_price.toFixed(2)}
               </div>
             </div>
@@ -236,42 +248,13 @@ export default function InstrumentDetailPage() {
         </div>
 
         {/* Timeliness & Provenance Badge */}
-        <div className="flex items-center space-x-3 text-xs font-mono bg-surface-elevated/70 px-4 py-2 rounded-lg border border-border">
-          <Activity
-            className={`h-4 w-4 ${
-              liveQuote?.feed_status === "REAL_TIME"
-                ? "text-emerald-400 animate-pulse"
-                : liveQuote?.feed_status === "DELAYED"
-                ? "text-amber-400"
-                : "text-slate-500"
-            }`}
-          />
-          <div className="flex flex-col">
-            <div className="flex items-center space-x-2">
-              <span className="text-slate-400">FEED:</span>
-              <span
-                className={`font-bold px-2 py-0.5 rounded text-[10px] ${
-                  liveQuote?.feed_status === "REAL_TIME"
-                    ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
-                    : liveQuote?.feed_status === "DELAYED"
-                    ? "bg-amber-950 text-amber-400 border border-amber-800"
-                    : liveQuote?.feed_status === "STALE"
-                    ? "bg-orange-950 text-orange-400 border border-orange-800"
-                    : "bg-slate-800 text-slate-400 border border-slate-700"
-                }`}
-              >
-                {liveQuote?.feed_status || (candlesData ? "DELAYED (15M)" : "UNAVAILABLE")}
-              </span>
-              <span className="text-slate-500">[{liveQuote?.provider?.toUpperCase() || "YFINANCE"}]</span>
-            </div>
-            {liveQuote?.source_timestamp && (
-              <span className="text-[10px] text-slate-500 mt-0.5">
-                Source: {new Date(liveQuote.source_timestamp).toLocaleTimeString()} IST • Latency:{" "}
-                {liveQuote.latency_ms !== null && liveQuote.latency_ms !== undefined ? `${liveQuote.latency_ms}ms` : "<1s"}
-              </span>
-            )}
-          </div>
-        </div>
+        <DataProvenanceBadge
+          providerName={liveQuote?.provider ? (liveQuote.provider === "samco" ? "Samco Trade API" : "Yahoo Finance") : (selectedProvider === "samco" ? "Samco Trade API" : "Yahoo Finance")}
+          feedStatus={liveQuote?.feed_status || (selectedProvider === "samco" ? "UNAVAILABLE" : "DELAYED")}
+          sourceTime={liveQuote?.source_timestamp || undefined}
+          latencyMs={liveQuote?.latency_ms ?? undefined}
+          label="Quote Feed"
+        />
       </div>
 
       {/* Candlestick Chart */}
@@ -282,11 +265,15 @@ export default function InstrumentDetailPage() {
             symbol={`${instrument.symbol} (${instrument.exchange_code})`}
             timeframe={timeframe}
           />
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 px-2">
-            <span>
-              Provider: {candlesData.metadata.provider_source} • {candlesData.metadata.data_freshness.toUpperCase()}
-            </span>
-            <span>{candlesData.metadata.freshness_explanation}</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-2 py-1 bg-surface/50 rounded-lg border border-border/50">
+            <div className="flex items-center space-x-2">
+              <DataProvenanceBadge
+                providerName={candlesData.metadata.provider_source}
+                feedStatus={candlesData.metadata.data_freshness.toUpperCase() as any}
+                label="Historical Candles"
+              />
+            </div>
+            <span className="text-slate-500">{candlesData.metadata.freshness_explanation}</span>
           </div>
         </div>
       )}

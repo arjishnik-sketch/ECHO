@@ -22,8 +22,11 @@ import {
   CandlesResponse,
 } from "@/lib/api";
 import { CandleChart } from "@/components/CandleChart";
+import { useProvider } from "@/context/ProviderContext";
+import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
 
 export default function MarketsPage() {
+  const { selectedProvider, providerChangeKey } = useProvider();
   const [markets, setMarkets] = useState<MarketSession[]>([]);
   const [instruments, setInstruments] = useState<Instrument[]>([]);
   const [selectedMarket, setSelectedMarket] = useState<string>("");
@@ -64,14 +67,14 @@ export default function MarketsPage() {
       .finally(() => setLoading(false));
   }, [selectedMarket, searchQuery]);
 
-  // Load Candles when activeInstrument or timeframe changes
+  // Load Candles when activeInstrument, timeframe, or provider changes
   useEffect(() => {
     if (!activeInstrument) return;
 
     setLoadingCandles(true);
     setCandlesError(null);
 
-    fetchCandles(activeInstrument.id, timeframe, 200)
+    fetchCandles(activeInstrument.id, timeframe, 200, selectedProvider)
       .then((data) => setCandlesData(data))
       .catch((err) => {
         console.error("Failed to fetch candles:", err);
@@ -79,7 +82,7 @@ export default function MarketsPage() {
         setCandlesData(null);
       })
       .finally(() => setLoadingCandles(false));
-  }, [activeInstrument, timeframe]);
+  }, [activeInstrument, timeframe, selectedProvider, providerChangeKey]);
 
   return (
     <div className="space-y-8">
@@ -197,11 +200,13 @@ export default function MarketsPage() {
                 symbol={`${activeInstrument.symbol} (${activeInstrument.exchange_code})`}
                 timeframe={timeframe}
               />
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 px-2">
-                <span>
-                  Source: {candlesData.metadata.provider_source} • {candlesData.metadata.data_freshness.toUpperCase()}
-                </span>
-                <span>{candlesData.metadata.freshness_explanation}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-3 py-1.5 bg-surface/60 rounded-lg border border-border/60">
+                <DataProvenanceBadge
+                  providerName={candlesData.metadata.provider_source}
+                  feedStatus={candlesData.metadata.data_freshness.toUpperCase() as any}
+                  label="Candle Stream"
+                />
+                <span className="text-slate-500">{candlesData.metadata.freshness_explanation}</span>
               </div>
             </div>
           ) : (

@@ -170,6 +170,7 @@ class LiveIndicatorEngine:
         instrument_id: int,
         timeframe: str = "1d",
         lookback_bars: int = 300,
+        provider_override: Optional[str] = None,
     ) -> LiveIndicatorRead:
         """Compute all supported indicators for an instrument and timeframe."""
         inst = db.query(Instrument).filter(Instrument.id == instrument_id).first()
@@ -235,10 +236,13 @@ class LiveIndicatorEngine:
         latency_sec = (now_utc - source_ts).total_seconds()
         if last_source_type == "LIVE_AGGREGATED":
             feed_mode = FeedStatus.REAL_TIME if latency_sec <= 120.0 else FeedStatus.STALE
+            active_provider = provider_override or "samco"
         elif last_source_type == "DELAYED":
             feed_mode = FeedStatus.DELAYED
+            active_provider = "yfinance"
         else:
             feed_mode = FeedStatus.HISTORICAL
+            active_provider = inst.data_source.name if inst.data_source else "yfinance"
 
         # Calculate indicators
         sma_20_series = calculate_sma(close, 20)
@@ -281,11 +285,16 @@ class LiveIndicatorEngine:
             "vwap": is_intraday and (n_bars >= 1),
         }
 
-        notes = None
+        notes_list = []
         if not all(warmup.values()):
             unwarmed = [k for k, v in warmup.items() if not v and k != "vwap"]
             if unwarmed:
-                notes = f"Warm-up incomplete for: {', '.join(unwarmed)} ({n_bars} bars available)"
+                notes_list.append(f"Warm-up incomplete for: {', '.join(unwarmed)} ({n_bars} bars available)")
+
+        if provider_override and provider_override.lower() == "samco" and last_source_type != "LIVE_AGGREGATED":
+            notes_list.append("Candles sourced from historical storage; Samco live stream not active.")
+
+        notes = " • ".join(notes_list) if notes_list else None
 
         return LiveIndicatorRead(
             instrument_id=inst.id,
@@ -294,7 +303,7 @@ class LiveIndicatorEngine:
             timeframe=timeframe,
             calculation_timestamp=calculation_ts,
             source_timestamp=source_ts,
-            provider=inst.data_source.name if inst.data_source else "yfinance",
+            provider=active_provider,
             feed_status=feed_mode,
             sma_20=safe_last(sma_20_series),
             sma_50=safe_last(sma_50_series),

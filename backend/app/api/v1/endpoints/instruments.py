@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from backend.app.db.session import get_db
 from backend.app.schemas.instrument import InstrumentListResponse, InstrumentRead
 from backend.app.schemas.candle import CandlesResponse, QuoteData
+from backend.app.schemas.provider import FeedStatus
 from backend.app.services.instrument_service import (
     get_instruments,
     get_instrument_by_id,
@@ -78,6 +79,7 @@ def get_candles(
     start_date: Optional[datetime] = Query(None, description="Start date filter in UTC (ISO 8601)"),
     end_date: Optional[datetime] = Query(None, description="End date filter in UTC (ISO 8601)"),
     limit: int = Query(500, ge=1, le=2000, description="Max candle count"),
+    provider: Optional[str] = Query(None, description="Explicit provider override ('samco', 'yfinance')"),
     db: Session = Depends(get_db),
 ) -> CandlesResponse:
     return get_instrument_candles(
@@ -87,6 +89,7 @@ def get_candles(
         start_date=start_date,
         end_date=end_date,
         limit=limit,
+        provider_code=provider,
     )
 
 
@@ -94,15 +97,40 @@ def get_candles(
     "/instruments/{instrument_id}/quote",
     response_model=QuoteData,
     summary="Get Latest Price Snapshot",
-    description="Retrieve latest delayed price quote snapshot for an instrument.",
+    description="Retrieve latest price quote snapshot with provider provenance and timeliness disclosure.",
 )
 def get_quote(
     instrument_id: int = Path(..., description="Unique instrument identifier"),
+    provider: Optional[str] = Query(None, description="Explicit provider override ('samco', 'yfinance')"),
     db: Session = Depends(get_db),
 ) -> QuoteData:
     inst = get_instrument_by_id(db, instrument_id)
-    provider = get_data_provider()
-    quote = provider.get_latest_quote(inst.symbol, inst.exchange_code)
+    target_code = (provider or settings.ECHO_DATA_PROVIDER).lower()
+
+    # Handle global instruments requested with Samco
+    if target_code == "samco" and inst.exchange_code.upper() not in ["NSE", "BSE"]:
+        logger.info(f"Global exchange '{inst.exchange_code}' requested with Samco; routing to Yahoo Finance fallback.")
+        y_provider = get_data_provider("yfinance")
+        quote = y_provider.get_latest_quote(inst.symbol, inst.exchange_code)
+        if not quote:
+            raise ResourceNotFoundException("Quote", inst.symbol)
+        quote.data_provider = f"yfinance (Global Fallback for {inst.exchange_code})"
+        quote.provider = quote.data_provider
+        return quote
+
+    prov_instance = get_data_provider(target_code)
+    quote = prov_instance.get_latest_quote(inst.symbol, inst.exchange_code)
+
     if not quote:
+        # If Samco selected but unconfigured or offline, fall back cleanly to Yahoo Finance with honest label
+        if target_code == "samco":
+            y_prov = get_data_provider("yfinance")
+            quote = y_prov.get_latest_quote(inst.symbol, inst.exchange_code)
+            if quote:
+                quote.data_provider = "yfinance (Samco Unavailable Fallback)"
+                quote.provider = quote.data_provider
+                quote.feed_mode = FeedStatus.DELAYED
+                return quote
         raise ResourceNotFoundException("Quote", inst.symbol)
+
     return quote

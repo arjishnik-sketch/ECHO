@@ -110,11 +110,12 @@ def list_latest_quotes(
 def get_live_indicators(
     instrument_id: int,
     timeframe: str = Query("1d", description="Timeframe: 1d, 1h, 15m, 5m, 1m"),
+    provider: Optional[str] = Query(None, description="Explicit provider override ('samco', 'yfinance')"),
     db: Session = Depends(get_db),
     _auth=Depends(require_role("viewer")),
 ) -> LiveIndicatorRead:
     """Calculate supported technical indicators from verified OHLCV and live ticks."""
-    return LiveIndicatorEngine.compute_indicators(db, instrument_id, timeframe=timeframe)
+    return LiveIndicatorEngine.compute_indicators(db, instrument_id, timeframe=timeframe, provider_override=provider)
 
 
 @router.get("/events")

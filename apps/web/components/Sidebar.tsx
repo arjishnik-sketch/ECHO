@@ -64,7 +64,7 @@ export const Sidebar: React.FC = () => {
               href={item.href}
               className={`flex items-center space-x-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all ${
                 isActive
-                  ? "bg-primary/15 text-primary border-l-2 border-primary"
+                  ? "bg-primary/10 text-primary border-l-2 border-primary font-semibold shadow-sm"
                   : "text-slate-400 hover:bg-surface-elevated hover:text-white"
               }`}
             >

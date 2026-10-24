@@ -1,6 +1,6 @@
 """Provider schemas and data contracts."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
@@ -81,3 +81,23 @@ class ProviderQualificationSummary(BaseModel):
     providers: List[ProviderDiagnosticReport]
     recommendation: str
     blockers_for_indexing: List[str]
+
+
+class ProviderSelectRequest(BaseModel):
+    """Request payload to switch data provider."""
+
+    provider: str = Field(..., description="Provider code ('samco', 'yfinance', 'breeze')")
+
+
+class ActiveProviderStatus(BaseModel):
+    """Current active and selected data provider operational state."""
+
+    active_provider: str = Field(..., description="Currently active backend data provider")
+    selected_provider: str = Field(..., description="Requested or selected provider")
+    name: str = Field(..., description="Provider human-readable name")
+    feed_status: FeedStatus = Field(..., description="Actual verified feed status")
+    credentials_present: bool = Field(..., description="Whether required credentials exist in environment")
+    authenticated: bool = Field(..., description="Whether provider is verified authenticated")
+    is_live_capable: bool = Field(..., description="Whether provider can stream live quotes")
+    message: str = Field(..., description="Operational status or fallback notice")
+    last_evaluated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

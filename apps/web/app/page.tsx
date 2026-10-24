@@ -24,8 +24,12 @@ import {
   MarketSession,
   SignalListResponse,
 } from "@/lib/api";
+import { useProvider } from "@/context/ProviderContext";
+import { MarketStatusBadge } from "@/components/MarketStatusBadge";
+import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
 
 export default function OverviewPage() {
+  const { activeProvider, selectedProvider, feedStatus } = useProvider();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [markets, setMarkets] = useState<MarketSession[]>([]);
   const [instrumentsCount, setInstrumentsCount] = useState<number>(0);
@@ -118,7 +122,28 @@ export default function OverviewPage() {
           <div className="mt-3 text-2xl font-bold text-emerald-400">
             {health?.database_connected ? "PostgreSQL OK" : "Connecting..."}
           </div>
-          <div className="mt-1 text-xs text-slate-500 font-mono">Yahoo Finance (Delayed 15m)</div>
+          <div className="mt-1 text-xs text-slate-400 font-mono flex items-center space-x-1.5 truncate">
+            <span>{activeProvider?.name || "Yahoo Finance"}</span>
+            <span>•</span>
+            <span className={feedStatus === "REAL_TIME" ? "text-emerald-400 font-bold" : "text-amber-400"}>
+              {feedStatus}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Institutional Market Telemetry Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-surface-elevated/40 px-4 py-2.5 text-xs font-mono">
+        <div className="flex items-center space-x-3">
+          <span className="text-slate-400">EXCHANGE SESSIONS:</span>
+          <MarketStatusBadge />
+        </div>
+        <div className="flex items-center space-x-4 text-slate-400">
+          <span>
+            FEED MODE: <strong className={feedStatus === "REAL_TIME" ? "text-emerald-400" : "text-amber-400"}>{feedStatus}</strong>
+          </span>
+          <span>•</span>
+          <span>ACTIVE SOURCE: <strong className="text-slate-200">{activeProvider?.name || "Yahoo Finance"}</strong></span>
         </div>
       </div>
 

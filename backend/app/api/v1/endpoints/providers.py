@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Query, Depends, HTTPException, status
 
 from backend.app.core.config import settings
 from backend.app.core.security import require_role
@@ -10,6 +10,9 @@ from backend.app.schemas.provider import (
     ProviderInfo,
     ProviderDiagnosticReport,
     ProviderQualificationSummary,
+    ActiveProviderStatus,
+    ProviderSelectRequest,
+    FeedStatus,
 )
 from backend.app.providers.factory import get_data_provider, _PROVIDERS
 
@@ -85,3 +88,85 @@ def diagnose_provider(
 ) -> ProviderDiagnosticReport:
     provider = get_data_provider(provider_code)
     return provider.diagnose_connectivity()
+
+
+@router.get(
+    "/providers/active",
+    response_model=ActiveProviderStatus,
+    summary="Get Active Provider Operational State",
+    description="Inspect currently configured and active market data provider and its verified feed mode.",
+)
+def get_active_provider_status(
+    _auth=Depends(require_role("viewer")),
+) -> ActiveProviderStatus:
+    active_code = settings.ECHO_DATA_PROVIDER.lower()
+    provider = get_data_provider(active_code)
+    diag = provider.diagnose_connectivity()
+
+    is_live = (diag.feed_status == FeedStatus.REAL_TIME)
+    if active_code == "samco" and not diag.credentials_present:
+        msg = (
+            "Samco Trade API configured but credentials missing in environment. "
+            "Feed mode is UNAVAILABLE; safe fallback to Yahoo Finance enabled."
+        )
+    elif active_code == "yfinance":
+        msg = "Yahoo Finance active. Providing research and historical daily data with 15-minute exchange delay."
+    else:
+        msg = f"{diag.name} active with feed mode {diag.feed_status.value}."
+
+    return ActiveProviderStatus(
+        active_provider=active_code,
+        selected_provider=active_code,
+        name=diag.name,
+        feed_status=diag.feed_status,
+        credentials_present=diag.credentials_present,
+        authenticated=diag.authenticated,
+        is_live_capable=is_live,
+        message=msg,
+    )
+
+
+@router.post(
+    "/providers/select",
+    response_model=ActiveProviderStatus,
+    summary="Switch Active Market Data Provider",
+    description="Switch active data provider and return operational capability diagnosis.",
+)
+def select_provider(
+    payload: ProviderSelectRequest,
+    _auth=Depends(require_role("analyst")),
+) -> ActiveProviderStatus:
+    target_code = payload.provider.lower().strip()
+    if target_code not in _PROVIDERS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown data provider '{target_code}'. Available providers: {list(_PROVIDERS.keys())}",
+        )
+
+    provider = get_data_provider(target_code)
+    diag = provider.diagnose_connectivity()
+
+    # Update runtime settings
+    settings.ECHO_DATA_PROVIDER = target_code
+
+    is_live = (diag.feed_status == FeedStatus.REAL_TIME)
+    if target_code == "samco" and not diag.credentials_present:
+        msg = (
+            "Samco Trade API selected but credentials (SAMCO_API_KEY / SAMCO_API_SECRET) are missing. "
+            "Feed status is UNAVAILABLE. Market queries will fall back cleanly to Yahoo Finance without simulated ticks."
+        )
+    elif target_code == "yfinance":
+        msg = "Yahoo Finance selected. Providing research and historical daily data with 15-minute exchange delay."
+    else:
+        msg = f"{diag.name} selected with feed status {diag.feed_status.value}."
+
+    return ActiveProviderStatus(
+        active_provider=settings.ECHO_DATA_PROVIDER,
+        selected_provider=target_code,
+        name=diag.name,
+        feed_status=diag.feed_status,
+        credentials_present=diag.credentials_present,
+        authenticated=diag.authenticated,
+        is_live_capable=is_live,
+        message=msg,
+    )

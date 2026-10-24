@@ -14,6 +14,12 @@ import {
   FileCheck,
   AlertTriangle,
   Radio,
+  Sliders,
+  Check,
+  AlertCircle,
+  Terminal,
+  Activity,
+  Layers,
 } from "lucide-react";
 import {
   fetchHealth,
@@ -22,8 +28,17 @@ import {
   HealthResponse,
   ProviderQualificationSummary,
 } from "@/lib/api";
+import { useProvider } from "@/context/ProviderContext";
+import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
 
 export default function SettingsPage() {
+  const {
+    selectedProvider,
+    activeProvider,
+    feedStatus,
+    isSwitching,
+    switchProvider,
+  } = useProvider();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [readyStatus, setReadyStatus] = useState<{ status: string; database: string; provider: string } | null>(null);
   const [qualSummary, setQualSummary] = useState<ProviderQualificationSummary | null>(null);
@@ -108,7 +123,7 @@ export default function SettingsPage() {
             <span className="text-slate-500">ACTIVE DATA PROVIDER</span>
             <div className="flex items-center space-x-2 text-sm font-bold text-amber-300">
               <Server className="h-4 w-4" />
-              <span>{health?.active_provider.toUpperCase() || "YFINANCE"}</span>
+              <span>{activeProvider?.name.toUpperCase() || health?.active_provider.toUpperCase() || "YFINANCE"}</span>
             </div>
           </div>
 
@@ -117,6 +132,233 @@ export default function SettingsPage() {
             <div className="flex items-center space-x-2 text-sm font-bold text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
               <span>{readyStatus?.status.toUpperCase() || "READY (200 OK)"}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Provider Switcher & Runtime Routing (Phase 5) */}
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-xl space-y-6">
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="flex items-center space-x-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400">
+              <Sliders className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">Market Data Provider Switcher & Runtime Routing</h2>
+              <p className="text-xs text-slate-400">Authoritative backend feed controls with persistent client preference routing</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <DataProvenanceBadge
+              providerName={activeProvider?.name || "Yahoo Finance"}
+              feedStatus={feedStatus}
+              label="Authoritative"
+            />
+          </div>
+        </div>
+
+        {/* 3-Fact Semantic Status Overview */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
+          <div className="rounded border border-border bg-surface-elevated/30 p-3.5 space-y-1">
+            <span className="text-slate-500">1. SELECTED PROVIDER (CLIENT)</span>
+            <div className="text-sm font-bold text-white flex items-center space-x-2">
+              <span className="capitalize">{selectedProvider}</span>
+              <span className="text-[10px] text-slate-400 font-normal">(localStorage)</span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Active terminal UI view preference for charts, indicators, and queries.
+            </p>
+          </div>
+
+          <div className="rounded border border-border bg-surface-elevated/30 p-3.5 space-y-1">
+            <span className="text-slate-500">2. ACTIVE PROVIDER (BACKEND)</span>
+            <div className="text-sm font-bold text-sky-400 flex items-center space-x-2">
+              <span>{activeProvider?.name || "Yahoo Finance"}</span>
+              <span className="text-[10px] text-slate-400 font-normal">[{activeProvider?.code}]</span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Authoritative backend provider handling live data pipeline and stream bindings.
+            </p>
+          </div>
+
+          <div className="rounded border border-border bg-surface-elevated/30 p-3.5 space-y-1">
+            <span className="text-slate-500">3. VERIFIED FEED MODE</span>
+            <div className="text-sm font-bold flex items-center space-x-2">
+              <span className={feedStatus === "REAL_TIME" ? "text-emerald-400" : "text-amber-400"}>
+                {feedStatus}
+              </span>
+              <span className="text-[10px] text-slate-400 font-normal">
+                {feedStatus === "REAL_TIME" ? "(Zero Delay)" : "(15m Exchange Delay)"}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Timeliness level verified by provider handshake and streaming telemetry.
+            </p>
+          </div>
+        </div>
+
+        {/* Provider Selection Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Yahoo Finance Card */}
+          <div
+            className={`rounded-xl border p-5 transition-all space-y-4 ${
+              selectedProvider === "yfinance"
+                ? "border-sky-500/60 bg-sky-950/10 ring-1 ring-sky-500/40"
+                : "border-border bg-surface-elevated/30 hover:border-slate-700"
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h3 className="font-bold text-white text-base">Yahoo Finance</h3>
+                  <span className="rounded bg-amber-950/80 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300 border border-amber-800/60">
+                    DELAYED (15M)
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Global historical and research baseline adapter.
+                </p>
+              </div>
+              {selectedProvider === "yfinance" && (
+                <span className="flex items-center space-x-1 text-sky-400 text-xs font-mono font-bold">
+                  <Check className="h-4 w-4" />
+                  <span>ACTIVE</span>
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5 text-xs font-mono text-slate-300">
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Market Coverage:</span>
+                <span className="text-white">NSE, BSE, NASDAQ, NYSE</span>
+              </div>
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Historical Candles:</span>
+                <span className="text-emerald-400">Daily, Weekly, Monthly (Complete)</span>
+              </div>
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Credentials:</span>
+                <span className="text-emerald-400">None required (Free Public API)</span>
+              </div>
+              <div className="flex justify-between pb-1">
+                <span className="text-slate-500">Live Streaming:</span>
+                <span className="text-slate-400">Simulated / Polled only</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => switchProvider("yfinance")}
+              disabled={isSwitching || selectedProvider === "yfinance"}
+              className={`w-full py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-all ${
+                selectedProvider === "yfinance"
+                  ? "bg-slate-800 text-slate-400 cursor-default"
+                  : "bg-sky-600 hover:bg-sky-500 text-white shadow"
+              }`}
+            >
+              {selectedProvider === "yfinance" ? "Currently Selected" : "Switch to Yahoo Finance"}
+            </button>
+          </div>
+
+          {/* Samco Trade API Card */}
+          <div
+            className={`rounded-xl border p-5 transition-all space-y-4 ${
+              selectedProvider === "samco"
+                ? "border-teal-500/60 bg-teal-950/10 ring-1 ring-teal-500/40"
+                : "border-border bg-surface-elevated/30 hover:border-slate-700"
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h3 className="font-bold text-white text-base">Samco Trade API</h3>
+                  <span
+                    className={`rounded px-2 py-0.5 text-[10px] font-mono font-bold border ${
+                      activeProvider?.is_authenticated
+                        ? "bg-teal-950 text-teal-300 border-teal-800"
+                        : "bg-slate-800 text-slate-400 border-slate-700"
+                    }`}
+                  >
+                    {activeProvider?.is_authenticated ? "REAL-TIME READY" : "REQUIRES CREDENTIALS"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Primary Indian equity streaming provider for NSE & BSE cash instruments.
+                </p>
+              </div>
+              {selectedProvider === "samco" && (
+                <span className="flex items-center space-x-1 text-teal-400 text-xs font-mono font-bold">
+                  <Check className="h-4 w-4" />
+                  <span>ACTIVE</span>
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5 text-xs font-mono text-slate-300">
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Market Coverage:</span>
+                <span className="text-white">NSE & BSE Cash Equities / Indices</span>
+              </div>
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Real-Time Ticks:</span>
+                <span className="text-teal-400">WebSocket Streaming (L1 Quotes)</span>
+              </div>
+              <div className="flex justify-between border-b border-border/50 pb-1">
+                <span className="text-slate-500">Credential Status:</span>
+                <span
+                  className={
+                    activeProvider?.has_credentials
+                      ? "text-emerald-400 font-bold"
+                      : "text-amber-400 font-bold"
+                  }
+                >
+                  {activeProvider?.has_credentials ? "Configured in Environment" : "Missing (.env)"}
+                </span>
+              </div>
+              <div className="flex justify-between pb-1">
+                <span className="text-slate-500">Global Equities:</span>
+                <span className="text-slate-400">Auto-routes to YFinance</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => switchProvider("samco")}
+              disabled={isSwitching || selectedProvider === "samco"}
+              className={`w-full py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-all ${
+                selectedProvider === "samco"
+                  ? "bg-slate-800 text-slate-400 cursor-default"
+                  : "bg-teal-600 hover:bg-teal-500 text-white shadow"
+              }`}
+            >
+              {selectedProvider === "samco" ? "Currently Selected" : "Switch to Samco Trade API"}
+            </button>
+          </div>
+        </div>
+
+        {/* Samco Account & IP Whitelist Setup Runbook */}
+        <div className="rounded-lg border border-border/80 bg-surface-elevated/40 p-4 space-y-3">
+          <div className="flex items-center space-x-2 text-white font-mono text-xs font-bold">
+            <Terminal className="h-4 w-4 text-teal-400" />
+            <span>SAMCO TRADE API SETUP & PUBLIC IP WHITELIST RUNBOOK</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+            <div className="rounded border border-border/60 bg-surface/60 p-3 space-y-1.5">
+              <div className="font-bold text-teal-400">1. Developer Registration</div>
+              <p className="text-[11px] text-slate-400 font-sans">
+                Open a free trading account at Samco Securities. Log in to the Samco Developer Portal and generate API Key and Secret Key for personal trading.
+              </p>
+            </div>
+            <div className="rounded border border-border/60 bg-surface/60 p-3 space-y-1.5">
+              <div className="font-bold text-teal-400">2. Static IP Whitelist</div>
+              <p className="text-[11px] text-slate-400 font-sans">
+                Samco requires registering your public IP address in the developer portal. Verify your public IP via <code className="text-teal-300">curl ifconfig.me</code> and add it to the whitelist.
+              </p>
+            </div>
+            <div className="rounded border border-border/60 bg-surface/60 p-3 space-y-1.5">
+              <div className="font-bold text-teal-400">3. Environment Variables</div>
+              <p className="text-[11px] text-slate-400 font-sans">
+                Add to <code className="text-teal-300">.env</code>: <code className="text-slate-300">SAMCO_API_KEY</code>, <code className="text-slate-300">SAMCO_SECRET_KEY</code>, <code className="text-slate-300">SAMCO_USER_ID</code>, <code className="text-slate-300">SAMCO_PASSWORD</code>, <code className="text-slate-300">SAMCO_YOB</code>.
+              </p>
             </div>
           </div>
         </div>

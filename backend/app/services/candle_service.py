@@ -10,6 +10,7 @@ from backend.app.models.instrument import Instrument
 from backend.app.models.candle import OHLCVCandle
 from backend.app.schemas.candle import CandleData, CandlesResponse, CandleResponseMetadata
 from backend.app.core.errors import ResourceNotFoundException
+from backend.app.core.config import settings
 from backend.app.providers.factory import get_data_provider
 
 logger = logging.getLogger(__name__)
@@ -93,6 +94,7 @@ def get_instrument_candles(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
     limit: int = 500,
+    provider_code: Optional[str] = None,
 ) -> CandlesResponse:
     """Retrieve candles for an instrument, querying provider if cache is empty."""
     inst = db.query(Instrument).filter(Instrument.id == instrument_id).first()
@@ -102,24 +104,80 @@ def get_instrument_candles(
     # 1. Check local cache
     cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
 
-    # 2. If empty or insufficient count, fetch from provider
-    provider = get_data_provider()
+    # 2. Determine requested provider and handle global symbol boundaries
+    target_code = (provider_code or settings.ECHO_DATA_PROVIDER).lower()
+    provider = get_data_provider(target_code)
     provider_info = provider.get_provider_info()
+
+    provider_source = provider_info.name
+    freshness_explanation = provider_info.freshness_explanation
+    data_freshness = provider_info.data_freshness.value
+
+    # Check if target provider supports this instrument's exchange
+    if target_code == "samco" and inst.exchange_code.upper() not in ["NSE", "BSE"]:
+        logger.info(
+            f"Samco does not support global exchange '{inst.exchange_code}'. "
+            f"Routing {inst.symbol} cleanly to Yahoo Finance."
+        )
+        provider = get_data_provider("yfinance")
+        provider_info = provider.get_provider_info()
+        provider_source = f"Yahoo Finance (Global Fallback for {inst.exchange_code})"
+        freshness_explanation = (
+            f"Samco Trade API only supports NSE and BSE cash equities. "
+            f"Global symbol {inst.symbol} ({inst.exchange_code}) was cleanly routed to Yahoo Finance research fallback."
+        )
+        data_freshness = provider_info.data_freshness.value
+    elif target_code == "samco" and not provider_info.capabilities.realtime_streaming:
+        # Samco credentials missing
+        if not cached:
+            logger.info("Samco credentials missing; falling back to Yahoo Finance for historical candles.")
+            provider = get_data_provider("yfinance")
+            provider_info = provider.get_provider_info()
+            provider_source = "Yahoo Finance (Credentials Missing Fallback)"
+            freshness_explanation = (
+                "Samco Trade API credentials are not configured in environment. "
+                "Historical candles were cleanly loaded from Yahoo Finance research fallback."
+            )
+            data_freshness = provider_info.data_freshness.value
 
     if not cached or len(cached) < min(limit, 100):
         logger.info(f"Fetching real market data for {inst.provider_ticker} ({timeframe}) from {provider_info.provider_id}")
-        fresh_candles = provider.get_historical_candles(
-            symbol=inst.symbol,
-            exchange=inst.exchange_code,
-            timeframe=timeframe,
-            start_date=start_date,
-            end_date=end_date,
-            limit=limit,
-        )
-        if fresh_candles:
-            timezone_name = inst.market_session.timezone if inst.market_session else "UTC"
-            upsert_candles(db, inst.id, timeframe, fresh_candles, exchange_timezone=timezone_name)
-            cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+        try:
+            fresh_candles = provider.get_historical_candles(
+                symbol=inst.symbol,
+                exchange=inst.exchange_code,
+                timeframe=timeframe,
+                start_date=start_date,
+                end_date=end_date,
+                limit=limit,
+            )
+            if fresh_candles:
+                timezone_name = inst.market_session.timezone if inst.market_session else "UTC"
+                upsert_candles(db, inst.id, timeframe, fresh_candles, exchange_timezone=timezone_name)
+                cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+        except Exception as exc:
+            logger.warning(f"Provider {provider_info.provider_id} candle fetch failed for {inst.symbol}: {exc}")
+            if not cached:
+                # If target provider failed, attempt yfinance fallback as safety
+                if target_code != "yfinance":
+                    try:
+                        fallback_prov = get_data_provider("yfinance")
+                        fresh_candles = fallback_prov.get_historical_candles(
+                            symbol=inst.symbol,
+                            exchange=inst.exchange_code,
+                            timeframe=timeframe,
+                            start_date=start_date,
+                            end_date=end_date,
+                            limit=limit,
+                        )
+                        if fresh_candles:
+                            timezone_name = inst.market_session.timezone if inst.market_session else "UTC"
+                            upsert_candles(db, inst.id, timeframe, fresh_candles, exchange_timezone=timezone_name)
+                            cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+                            provider_source = "Yahoo Finance (Fallback)"
+                            freshness_explanation = f"Primary provider failed ({exc}); historical data loaded via Yahoo Finance fallback."
+                    except Exception as fb_exc:
+                        logger.error(f"Fallback candle fetch also failed: {fb_exc}")
 
     # 3. Format response
     candle_items = [
@@ -142,10 +200,10 @@ def get_instrument_candles(
             exchange=inst.exchange_code,
             timeframe=timeframe,
             total_candles=len(candle_items),
-            data_freshness=provider_info.data_freshness.value,
+            data_freshness=data_freshness,
             is_live_feed=False,
-            freshness_explanation=provider_info.freshness_explanation,
-            provider_source=provider_info.name,
+            freshness_explanation=freshness_explanation,
+            provider_source=provider_source,
             start_date=candle_items[0].timestamp if candle_items else None,
             end_date=candle_items[-1].timestamp if candle_items else None,
         ),

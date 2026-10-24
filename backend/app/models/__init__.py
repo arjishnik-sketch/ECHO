@@ -7,5 +7,17 @@ from backend.app.models.instrument import Instrument
 from backend.app.models.candle import OHLCVCandle
 from backend.app.models.analogue import AnalogueRun
 from backend.app.models.backtest import BacktestRun
+from backend.app.models.universe import UniverseImportRun, InstrumentBackfillStatus, UniverseJob
 
-__all__ = ["Base", "DataSource", "MarketSession", "Instrument", "OHLCVCandle", "AnalogueRun", "BacktestRun"]
+__all__ = [
+    "Base",
+    "DataSource",
+    "MarketSession",
+    "Instrument",
+    "OHLCVCandle",
+    "AnalogueRun",
+    "BacktestRun",
+    "UniverseImportRun",
+    "InstrumentBackfillStatus",
+    "UniverseJob",
+]

@@ -1,5 +1,6 @@
 """Candlestick storage and retrieval service."""
 
+import math
 import logging
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -23,8 +24,9 @@ def get_cached_candles(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
     limit: int = 500,
+    final_only: bool = True,
 ) -> List[OHLCVCandle]:
-    """Retrieve persisted candles from PostgreSQL."""
+    """Retrieve persisted candles from PostgreSQL, excluding incomplete bars by default."""
     q = (
         db.query(OHLCVCandle)
         .filter(
@@ -32,12 +34,29 @@ def get_cached_candles(
             OHLCVCandle.timeframe == timeframe,
         )
     )
+    if final_only:
+        q = q.filter(OHLCVCandle.is_final.is_(True))
     if start_date:
         q = q.filter(OHLCVCandle.timestamp >= start_date)
     if end_date:
         q = q.filter(OHLCVCandle.timestamp <= end_date)
 
     return q.order_by(OHLCVCandle.timestamp.asc()).limit(limit).all()
+
+
+def is_valid_candle(c: CandleData) -> bool:
+    """Verify mathematical invariants and valid numerical ranges for a candle."""
+    if c is None:
+        return False
+    prices = [c.open, c.high, c.low, c.close]
+    for p in prices:
+        if p is None or math.isnan(p) or math.isinf(p) or p <= 0:
+            return False
+    if c.high < c.low or c.high < c.open or c.high < c.close or c.low > c.open or c.low > c.close:
+        return False
+    if c.volume is None or c.volume < 0:
+        return False
+    return True
 
 
 def upsert_candles(
@@ -47,13 +66,19 @@ def upsert_candles(
     candles: List[CandleData],
     exchange_timezone: Optional[str] = None,
 ) -> int:
-    """Store candles in PostgreSQL, deduplicating on (instrument_id, timeframe, timestamp)."""
+    """Store candles in PostgreSQL, validating invariants and deduplicating on (instrument_id, timeframe, timestamp)."""
     if not candles:
         return 0
 
-    inserted_count = 0
     records = []
     for c in candles:
+        if not is_valid_candle(c):
+            logger.warning(
+                f"Skipping invalid candle for inst {instrument_id} at {getattr(c, 'timestamp', 'unknown')}: "
+                f"O={c.open}, H={c.high}, L={c.low}, C={c.close}, V={c.volume}"
+            )
+            continue
+
         records.append({
             "instrument_id": instrument_id,
             "timeframe": timeframe,
@@ -63,10 +88,13 @@ def upsert_candles(
             "low": c.low,
             "close": c.close,
             "volume": c.volume,
-            "adjusted_close": c.adjusted_close,
+            "adjusted_close": c.adjusted_close if c.adjusted_close is not None and not math.isnan(c.adjusted_close) else None,
             "is_final": True,
             "exchange_timezone": exchange_timezone,
         })
+
+    if not records:
+        return 0
 
     # Use PostgreSQL INSERT ... ON CONFLICT DO UPDATE
     stmt = insert(OHLCVCandle).values(records)
@@ -95,6 +123,7 @@ def get_instrument_candles(
     end_date: Optional[datetime] = None,
     limit: int = 500,
     provider_code: Optional[str] = None,
+    final_only: bool = True,
 ) -> CandlesResponse:
     """Retrieve candles for an instrument, querying provider if cache is empty."""
     inst = db.query(Instrument).filter(Instrument.id == instrument_id).first()
@@ -102,7 +131,7 @@ def get_instrument_candles(
         raise ResourceNotFoundException("Instrument", instrument_id)
 
     # 1. Check local cache
-    cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+    cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit, final_only=final_only)
 
     # 2. Determine requested provider and handle global symbol boundaries
     target_code = (provider_code or settings.ECHO_DATA_PROVIDER).lower()
@@ -154,7 +183,7 @@ def get_instrument_candles(
             if fresh_candles:
                 timezone_name = inst.market_session.timezone if inst.market_session else "UTC"
                 upsert_candles(db, inst.id, timeframe, fresh_candles, exchange_timezone=timezone_name)
-                cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+                cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit, final_only=final_only)
         except Exception as exc:
             logger.warning(f"Provider {provider_info.provider_id} candle fetch failed for {inst.symbol}: {exc}")
             if not cached:
@@ -173,7 +202,7 @@ def get_instrument_candles(
                         if fresh_candles:
                             timezone_name = inst.market_session.timezone if inst.market_session else "UTC"
                             upsert_candles(db, inst.id, timeframe, fresh_candles, exchange_timezone=timezone_name)
-                            cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit)
+                            cached = get_cached_candles(db, instrument_id, timeframe, start_date, end_date, limit, final_only=final_only)
                             provider_source = "Yahoo Finance (Fallback)"
                             freshness_explanation = f"Primary provider failed ({exc}); historical data loaded via Yahoo Finance fallback."
                     except Exception as fb_exc:

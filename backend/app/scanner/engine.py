@@ -381,7 +381,7 @@ def evaluate_instrument_conditions(
         "timeframe": timeframe,
         "observation_timestamp": df["timestamp"].iloc[curr_idx].to_pydatetime(),
         "close_price": float(curr_close),
-        "change_percent": round(change_pct, 4),
+        "change_percent": round(float(change_pct), 4),
         "matched_conditions": matched_tags,
         "indicator_values": {
             "sma_20": curr_sma20,

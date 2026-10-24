@@ -28,7 +28,8 @@ class BackfillService:
 
     @staticmethod
     def validate_ohlcv_invariants(candles: List[CandleData]) -> List[CandleData]:
-        """Verify mathematical OHLCV invariants and ascending temporal ordering."""
+        """Verify mathematical OHLCV invariants, non-NaN positive prices, and ascending temporal ordering."""
+        import math
         if not candles:
             return []
 
@@ -36,6 +37,12 @@ class BackfillService:
         last_ts: Optional[datetime] = None
 
         for c in candles:
+            # Check for non-null, non-NaN, positive prices
+            prices = [c.open, c.high, c.low, c.close]
+            if any(p is None or math.isnan(p) or math.isinf(p) or p <= 0 for p in prices):
+                logger.warning(f"Invalid non-positive or NaN price rejected at {c.timestamp}: O={c.open}, H={c.high}, L={c.low}, C={c.close}")
+                continue
+
             # Mathematical invariants
             if c.high < c.low:
                 logger.warning(f"Invalid candle rejected: High ({c.high}) < Low ({c.low}) at {c.timestamp}")

@@ -288,7 +288,7 @@ def compute_broad_market_context(
         pd.DataFrame({"timestamp": stock_ts, "stock_close": stock_df["close"].astype(float)}),
         mkt.rename(columns={"close": "mkt_close"}),
         on="timestamp",
-        direction="nearest",
+        direction="backward",  # Strictly backward to guarantee zero lookahead from future benchmark bars
         tolerance=pd.Timedelta("1d"),
     )
 

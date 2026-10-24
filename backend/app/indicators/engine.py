@@ -177,12 +177,13 @@ class LiveIndicatorEngine:
         if not inst:
             raise ResourceNotFoundException("Instrument", instrument_id)
 
-        # Retrieve candles ordered ascending
+        # Retrieve candles ordered ascending (finalized only for indicators to avoid lookahead/partial-bar bias)
         candles = (
             db.query(OHLCVCandle)
             .filter(
                 OHLCVCandle.instrument_id == instrument_id,
                 OHLCVCandle.timeframe == timeframe,
+                OHLCVCandle.is_final.is_(True),
             )
             .order_by(OHLCVCandle.timestamp.asc())
             .all()

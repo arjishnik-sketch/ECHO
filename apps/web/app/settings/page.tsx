@@ -12,12 +12,21 @@ import {
   Globe,
   KeyRound,
   FileCheck,
+  AlertTriangle,
+  Radio,
 } from "lucide-react";
-import { fetchHealth, fetchReady, HealthResponse } from "@/lib/api";
+import {
+  fetchHealth,
+  fetchReady,
+  fetchProviderQualification,
+  HealthResponse,
+  ProviderQualificationSummary,
+} from "@/lib/api";
 
 export default function SettingsPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [readyStatus, setReadyStatus] = useState<{ status: string; database: string; provider: string } | null>(null);
+  const [qualSummary, setQualSummary] = useState<ProviderQualificationSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
@@ -26,10 +35,12 @@ export default function SettingsPage() {
     Promise.all([
       fetchHealth().catch(() => null),
       fetchReady().catch(() => null),
+      fetchProviderQualification().catch(() => null),
     ])
-      .then(([h, r]) => {
+      .then(([h, r, q]) => {
         if (h) setHealth(h);
         if (r) setReadyStatus(r);
+        if (q) setQualSummary(q);
       })
       .finally(() => {
         setRefreshing(false);
@@ -109,6 +120,117 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Indian Market Data Provider Qualification Spike (Phase 1) */}
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-xl space-y-6">
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="flex items-center space-x-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+              <Radio className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">Indian Market Data Provider Qualification (Phase 1)</h2>
+              <p className="text-xs text-slate-400">Zero-cost NSE & BSE equity providers audit and read-only integration spike</p>
+            </div>
+          </div>
+          <span className="rounded bg-amber-950/60 px-2.5 py-1 text-[11px] font-mono text-amber-400 border border-amber-800/40">
+            AUDIT & DIAGNOSTIC SPIKE
+          </span>
+        </div>
+
+        {/* Qualification Matrix Table */}
+        <div className="space-y-3">
+          <h3 className="text-xs font-semibold uppercase text-slate-300 font-mono">Provider Capability & Entitlement Matrix</h3>
+          <div className="overflow-x-auto rounded border border-border bg-surface-elevated/30">
+            <table className="w-full text-left text-xs font-mono">
+              <thead className="border-b border-border bg-surface-elevated/60 text-slate-400">
+                <tr>
+                  <th className="px-3 py-2.5">Provider</th>
+                  <th className="px-3 py-2.5">Feed Mode</th>
+                  <th className="px-3 py-2.5">Credentials</th>
+                  <th className="px-3 py-2.5">Auth Handshake</th>
+                  <th className="px-3 py-2.5">NSE Coverage</th>
+                  <th className="px-3 py-2.5">BSE Coverage</th>
+                  <th className="px-3 py-2.5">Rate Limits</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border text-slate-300">
+                {qualSummary?.providers.map((p) => {
+                  let badgeColor = "bg-slate-800 text-slate-400 border-slate-700";
+                  if (p.feed_status === "REAL_TIME") {
+                    badgeColor = "bg-emerald-950/80 text-emerald-400 border-emerald-800/60";
+                  } else if (p.feed_status === "DELAYED") {
+                    badgeColor = "bg-amber-950/80 text-amber-300 border-amber-800/60";
+                  } else if (p.feed_status === "STALE") {
+                    badgeColor = "bg-yellow-950/80 text-yellow-300 border-yellow-800/60";
+                  }
+
+                  return (
+                    <tr key={p.provider_id} className="hover:bg-surface-elevated/50 transition-colors">
+                      <td className="px-3 py-3">
+                        <div className="font-bold text-white">{p.name}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">id: {p.provider_id}</div>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold border ${badgeColor}`}>
+                          {p.feed_status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3">
+                        {p.credentials_present ? (
+                          <span className="text-emerald-400 font-bold">Present in Env</span>
+                        ) : (
+                          <span className="text-slate-500">Absent (Scaffolding OK)</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        {p.authenticated ? (
+                          <span className="text-emerald-400 font-bold">Verified (200 OK)</span>
+                        ) : (
+                          <span className="text-slate-500">Unauthenticated</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-slate-300">{p.nse_coverage}</td>
+                      <td className="px-3 py-3 text-slate-300">{p.bse_coverage}</td>
+                      <td className="px-3 py-3 text-slate-400 text-[11px]">{p.rate_limits}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Qualification Verdict & Recommendation */}
+        {qualSummary && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div className="rounded border border-primary/30 bg-primary/5 p-4 space-y-2">
+              <div className="flex items-center space-x-2 text-primary font-bold">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>QUALIFICATION VERDICT & PRIMARY RECOMMENDATION</span>
+              </div>
+              <p className="text-slate-300 font-sans leading-relaxed text-xs">
+                {qualSummary.recommendation}
+              </p>
+            </div>
+
+            <div className="rounded border border-amber-900/40 bg-amber-950/20 p-4 space-y-2">
+              <div className="flex items-center space-x-2 text-amber-400 font-bold">
+                <AlertTriangle className="h-4 w-4" />
+                <span>PRE-INDEXING BLOCKERS & CHECKLIST</span>
+              </div>
+              <ul className="space-y-1 text-slate-400 font-sans text-xs">
+                {qualSummary.blockers_for_indexing.map((blocker, idx) => (
+                  <li key={idx} className="flex items-start space-x-1.5">
+                    <span className="text-amber-400">•</span>
+                    <span>{blocker}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Team Security & Access Layer */}

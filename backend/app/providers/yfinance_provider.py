@@ -1,13 +1,20 @@
 """Yahoo Finance Data Provider implementation for ECHO Intelligence."""
 
 import logging
+import time
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 import pandas as pd
 import yfinance as yf
 
 from backend.app.providers.base import BaseMarketDataProvider
-from backend.app.schemas.provider import ProviderInfo, ProviderCapabilities, DataFreshness
+from backend.app.schemas.provider import (
+    ProviderInfo,
+    ProviderCapabilities,
+    DataFreshness,
+    FeedStatus,
+    ProviderDiagnosticReport,
+)
 from backend.app.schemas.instrument import InstrumentSearchResult
 from backend.app.schemas.candle import CandleData, QuoteData
 from backend.app.core.errors import ProviderUnavailableException, ResourceNotFoundException
@@ -46,12 +53,15 @@ class YahooFinanceProvider(BaseMarketDataProvider):
             ),
             permitted_usage="Personal research and analytical prototyping only; no commercial redistribution.",
             quote_delay_minutes=15,
+            feed_status=FeedStatus.DELAYED,
             capabilities=ProviderCapabilities(
                 instrument_discovery=True,
                 historical_ohlcv=True,
                 latest_quote=True,
                 intraday_data=True,
                 supported_exchanges=["NSE", "BSE", "NASDAQ", "NYSE", "AMEX"],
+                realtime_streaming=False,
+                scrip_master_download=False,
             ),
         )
 
@@ -235,6 +245,7 @@ class YahooFinanceProvider(BaseMarketDataProvider):
             change = (price - prev_close) if prev_close else 0.0
             percent_change = ((change / prev_close) * 100.0) if prev_close else 0.0
 
+            recv_now = datetime.now(timezone.utc)
             return QuoteData(
                 symbol=symbol,
                 exchange_code=exchange,
@@ -242,10 +253,16 @@ class YahooFinanceProvider(BaseMarketDataProvider):
                 change=round(float(change), 4),
                 percent_change=round(float(percent_change), 4),
                 volume=int(vol) if vol else None,
-                timestamp=datetime.now(timezone.utc),
+                timestamp=recv_now,
                 is_delayed=True,
                 delay_minutes=15,
                 data_provider="yfinance",
+                provider="yfinance",
+                exchange=exchange,
+                instrument=symbol,
+                source_timestamp=recv_now - timedelta(minutes=15),
+                receive_timestamp=recv_now,
+                feed_mode=FeedStatus.DELAYED,
             )
         except Exception as exc:
             logger.warning(f"Failed to retrieve quote for {provider_ticker}: {exc}")
@@ -265,3 +282,44 @@ class YahooFinanceProvider(BaseMarketDataProvider):
             except Exception as exc:
                 logger.warning(f"Provider health check failed: {exc}")
                 return False
+
+    def diagnose_connectivity(self) -> ProviderDiagnosticReport:
+        """Execute read-only diagnostic probe on Yahoo Finance."""
+        from backend.app.core.config import settings
+
+        start_time = time.perf_counter()
+        probe_quote = None
+        error_msg = None
+        status = FeedStatus.DELAYED
+        authenticated = True
+
+        try:
+            probe_quote = self.get_latest_quote("RELIANCE", "NSE")
+            if not probe_quote:
+                probe_quote = self.get_latest_quote("^NSEI", "NSE")
+        except Exception as exc:
+            error_msg = str(exc)
+            status = FeedStatus.UNAVAILABLE
+            authenticated = False
+
+        latency = round((time.perf_counter() - start_time) * 1000.0, 2)
+
+        return ProviderDiagnosticReport(
+            provider_id="yfinance",
+            name="Yahoo Finance (Personal Research)",
+            configured=(settings.ECHO_DATA_PROVIDER == "yfinance"),
+            credentials_present=True,
+            authenticated=authenticated,
+            feed_status=status if authenticated else FeedStatus.UNAVAILABLE,
+            nse_coverage="Supported (15m delayed dissemination; NSE equities via .NS, indices via ^)",
+            bse_coverage="Supported (15m delayed dissemination; BSE equities via .BO, indices via ^)",
+            auth_prerequisites="None (public endpoints; rate-limited by Yahoo TLS fingerprint)",
+            rate_limits="~60 requests/minute per client IP before HTTP 429 throttling",
+            details=(
+                "Operational. Provides multi-exchange historical OHLCV and delayed quotes. "
+                "Retained as robust research/fallback provider for Indian & Global equities."
+            ),
+            sample_quote=probe_quote.model_dump() if probe_quote else None,
+            latency_ms=latency,
+            error_message=error_msg,
+        )

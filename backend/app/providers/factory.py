@@ -4,9 +4,13 @@ from typing import Dict, Type, Optional
 from backend.app.core.config import settings
 from backend.app.providers.base import BaseMarketDataProvider
 from backend.app.providers.yfinance_provider import YahooFinanceProvider
+from backend.app.providers.samco_provider import SamcoTradeApiProvider
+from backend.app.providers.breeze_provider import BreezeApiProvider
 
 _PROVIDERS: Dict[str, Type[BaseMarketDataProvider]] = {
     "yfinance": YahooFinanceProvider,
+    "samco": SamcoTradeApiProvider,
+    "breeze": BreezeApiProvider,
 }
 
 _PROVIDER_INSTANCES: Dict[str, BaseMarketDataProvider] = {}

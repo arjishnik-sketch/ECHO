@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     PROJECT_NAME: str = "ECHO Intelligence"
     API_V1_PREFIX: str = "/api/v1"
-    HOST: str = "0.0.0.0"
+    HOST: str = "127.0.0.1"
     PORT: int = 8000
 
     # PostgreSQL Database
@@ -33,6 +33,14 @@ class Settings(BaseSettings):
     ECHO_DATA_PROVIDER: str = "yfinance"
     ECHO_PROVIDER_CACHE_TTL_SECONDS: int = 300
     ECHO_PROVIDER_RATE_LIMIT_PER_MIN: int = 60
+
+    # Indian Market Data Provider Credentials (Phase 1 Qualification)
+    # Read exclusively from environment variables; never hardcoded
+    SAMCO_API_KEY: Optional[str] = None
+    SAMCO_API_SECRET: Optional[str] = None
+    BREEZE_API_KEY: Optional[str] = None
+    BREEZE_API_SECRET: Optional[str] = None
+    BREEZE_SESSION_TOKEN: Optional[str] = None
 
     # Frontend Public URL
     NEXT_PUBLIC_API_URL: str = "http://localhost:8000/api/v1"

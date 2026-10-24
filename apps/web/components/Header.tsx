@@ -56,7 +56,10 @@ export const Header: React.FC = () => {
         <div className="flex items-center space-x-2 text-xs font-mono bg-surface-elevated/70 px-3 py-1.5 rounded border border-border">
           <Server className="h-3.5 w-3.5 text-primary" />
           <span className="text-slate-300">PROVIDER:</span>
-          <span className="text-amber-300">YF (DELAYED 15M)</span>
+          <span className={health?.active_provider === "yfinance" ? "text-amber-300" : "text-emerald-400"}>
+            {health?.active_provider ? health.active_provider.toUpperCase() : "YFINANCE"}{" "}
+            {health?.active_provider === "yfinance" ? "(DELAYED 15M)" : "(QUALIFIED SPIKE)"}
+          </span>
         </div>
 
         {/* Swagger Docs Link */}

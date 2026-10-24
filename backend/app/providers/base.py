@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import List, Optional
-from backend.app.schemas.provider import ProviderInfo
+from backend.app.schemas.provider import ProviderInfo, ProviderDiagnosticReport
 from backend.app.schemas.instrument import InstrumentSearchResult
 from backend.app.schemas.candle import CandleData, QuoteData
 
@@ -42,4 +42,9 @@ class BaseMarketDataProvider(ABC):
     @abstractmethod
     def check_health(self) -> bool:
         """Check provider reachability and operational status."""
+        pass
+
+    @abstractmethod
+    def diagnose_connectivity(self) -> ProviderDiagnosticReport:
+        """Execute read-only connectivity, authentication, and entitlement diagnostics."""
         pass

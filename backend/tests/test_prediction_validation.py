@@ -129,6 +129,10 @@ def test_create_prediction_immutable_provenance(db_session):
         assert pred.outcome_price is None
         assert pred.realized_return is None
         assert pred.is_direction_correct is None
+
+        # Verify duplicate prevention on identical state
+        pred_dup = create_prospective_prediction(db_session, req)
+        assert pred_dup.id == pred.id  # Reused identical record
     finally:
         # Cleanup
         db_session.query(PredictionRecord).filter(PredictionRecord.id == pred.id).delete()

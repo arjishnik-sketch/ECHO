@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class PredictionCreateRequest(BaseModel):
@@ -13,6 +13,7 @@ class PredictionCreateRequest(BaseModel):
     exchange: Optional[str] = Field(None, description="Exchange code (e.g. NSE, BSE, NASDAQ, NYSE)")
     horizon: str = Field("1d", description="Forecast horizon: '15m', '1h', '1d'")
     engine_version: str = Field("echo-signal-v1.0.0", description="Prediction engine rule version")
+    allow_duplicate: bool = Field(False, description="Whether to allow duplicate forecasts for the same input state")
 
 
 class PredictionBatchCreateRequest(BaseModel):
@@ -22,6 +23,7 @@ class PredictionBatchCreateRequest(BaseModel):
     horizon: str = Field("1d", description="Forecast horizon: '15m', '1h', '1d'")
     max_instruments: Optional[int] = Field(None, ge=1, le=100, description="Optional cap on instruments evaluated")
     engine_version: str = Field("echo-signal-v1.0.0", description="Prediction engine rule version")
+    allow_duplicate: bool = Field(False, description="Whether to allow duplicate forecasts for the same input state")
 
 
 class PredictionRead(BaseModel):
@@ -76,6 +78,11 @@ class PredictionRead(BaseModel):
     evaluation_reason: Optional[str] = None
     retry_count: int
     updated_at: datetime
+
+    @computed_field
+    @property
+    def engine_version(self) -> str:
+        return self.prediction_engine_version
 
     class Config:
         from_attributes = True

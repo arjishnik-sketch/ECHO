@@ -140,6 +140,27 @@ def create_prospective_prediction(
     last_candle = df.iloc[-1]
     input_candle_ts = last_candle["timestamp"].to_pydatetime()
     ref_price = float(last_candle["close"])
+    engine_ver = request.engine_version or "echo-signal-v1.0.0"
+
+    # Duplicate Prevention: Avoid redundant predictions for identical input candle state & horizon
+    if not getattr(request, "allow_duplicate", False):
+        existing_pending = (
+            db.query(PredictionRecord)
+            .filter(
+                PredictionRecord.instrument_id == inst.id,
+                PredictionRecord.forecast_horizon == request.horizon,
+                PredictionRecord.prediction_engine_version == engine_ver,
+                PredictionRecord.input_candle_timestamp == input_candle_ts,
+                PredictionRecord.status == "PENDING",
+            )
+            .first()
+        )
+        if existing_pending:
+            logger.info(
+                f"Duplicate forecast prevented: Pending prediction {existing_pending.id} already exists for "
+                f"{inst.symbol} ({request.horizon}) on input candle {input_candle_ts.isoformat()}."
+            )
+            return existing_pending
 
     # 4. Generate Signal & Evidence via Established Service Layer
     signal = get_instrument_signal(db, inst.id, timeframe=candle_tf)
@@ -281,6 +302,7 @@ def batch_create_universe_predictions(
                     instrument_id=inst.id,
                     horizon=request.horizon,
                     engine_version=request.engine_version,
+                    allow_duplicate=request.allow_duplicate,
                 ),
                 created_by=created_by,
             )

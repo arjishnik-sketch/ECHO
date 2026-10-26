@@ -1,0 +1,286 @@
+{
+  "analysis": "ECHO Historical Signal Diagnostics",
+  "csv_source": "docs/historical_replay_results.csv",
+  "total_records": 930,
+  "total_calendar_dates": 186,
+  "date_range": [
+    "2026-01-19",
+    "2026-10-21"
+  ],
+  "instruments": [
+    "HDFCBANK",
+    "INFY",
+    "NESTLEIND",
+    "RELIANCE",
+    "TCS"
+  ],
+  "deadband": 0.0005,
+  "signal_classes": {
+    "bullish": {
+      "count": 78,
+      "pct_of_total": 8.39,
+      "realized_distribution": {
+        "DOWN": 42,
+        "UP": 33,
+        "FLAT": 3
+      },
+      "three_class_correct": 33,
+      "three_class_accuracy": 0.4231,
+      "wilson_ci_95": [
+        0.3196,
+        0.5338
+      ],
+      "mean_return": -0.001291,
+      "std_return": 0.022012,
+      "mean_abs_movement": 0.01463
+    },
+    "bearish": {
+      "count": 316,
+      "pct_of_total": 33.98,
+      "realized_distribution": {
+        "DOWN": 161,
+        "UP": 143,
+        "FLAT": 12
+      },
+      "three_class_correct": 161,
+      "three_class_accuracy": 0.5095,
+      "wilson_ci_95": [
+        0.4546,
+        0.5642
+      ],
+      "mean_return": -0.00034,
+      "std_return": 0.016894,
+      "mean_abs_movement": 0.012699
+    },
+    "neutral": {
+      "count": 536,
+      "pct_of_total": 57.63,
+      "realized_distribution": {
+        "DOWN": 299,
+        "UP": 218,
+        "FLAT": 19
+      },
+      "three_class_correct": 19,
+      "three_class_accuracy": 0.0354,
+      "wilson_ci_95": [
+        0.0228,
+        0.0547
+      ],
+      "mean_return": -0.001426,
+      "std_return": 0.017442,
+      "mean_abs_movement": 0.012807
+    }
+  },
+  "active_directional_calls": {
+    "count": 394,
+    "correct": 194,
+    "accuracy": 0.4924,
+    "wilson_ci_95": [
+      0.4433,
+      0.5416
+    ],
+    "cluster_robust_ci_95": [
+      0.433,
+      0.5518
+    ],
+    "cluster_robust_se": 0.0303,
+    "design_effect": 1.447,
+    "effective_sample_size": 272.3
+  },
+  "numeric_forecast_errors": {
+    "count": 636,
+    "mae": 0.015117,
+    "rmse": 0.02066,
+    "pearson_corr": 0.0014,
+    "spearman_ic": 0.0287
+  },
+  "baselines_active_subset": {
+    "random_walk_accuracy": 0.5,
+    "majority_class_dir": "DOWN",
+    "majority_class_accuracy": 0.5152,
+    "lagged_1d_momentum_accuracy": 0.5051
+  },
+  "dependence_audit": {
+    "mean_cross_sectional_correlation": 0.2208,
+    "peak_pairwise_correlation": 0.7891,
+    "systemic_co_movement_dates": 175,
+    "pct_co_moving_dates": 94.09,
+    "mean_serial_correctness_autocorr": 0.2571
+  },
+  "instrument_breakdown": {
+    "HDFCBANK": {
+      "total_bars": 186,
+      "neutral_count": 96,
+      "bullish_count": 10,
+      "bearish_count": 80,
+      "active_calls_count": 90,
+      "active_correct": 48,
+      "active_accuracy": 0.5333,
+      "wilson_ci_95": [
+        0.431,
+        0.6329
+      ],
+      "active_mean_return": -0.000848
+    },
+    "INFY": {
+      "total_bars": 186,
+      "neutral_count": 117,
+      "bullish_count": 11,
+      "bearish_count": 58,
+      "active_calls_count": 69,
+      "active_correct": 29,
+      "active_accuracy": 0.4203,
+      "wilson_ci_95": [
+        0.3111,
+        0.5379
+      ],
+      "active_mean_return": 0.00089
+    },
+    "NESTLEIND": {
+      "total_bars": 186,
+      "neutral_count": 121,
+      "bullish_count": 30,
+      "bearish_count": 35,
+      "active_calls_count": 65,
+      "active_correct": 34,
+      "active_accuracy": 0.5231,
+      "wilson_ci_95": [
+        0.4038,
+        0.6398
+      ],
+      "active_mean_return": -0.000228
+    },
+    "RELIANCE": {
+      "total_bars": 186,
+      "neutral_count": 119,
+      "bullish_count": 9,
+      "bearish_count": 58,
+      "active_calls_count": 67,
+      "active_correct": 30,
+      "active_accuracy": 0.4478,
+      "wilson_ci_95": [
+        0.3348,
+        0.5664
+      ],
+      "active_mean_return": 0.00262
+    },
+    "TCS": {
+      "total_bars": 186,
+      "neutral_count": 83,
+      "bullish_count": 18,
+      "bearish_count": 85,
+      "active_calls_count": 103,
+      "active_correct": 53,
+      "active_accuracy": 0.5146,
+      "wilson_ci_95": [
+        0.4193,
+        0.6088
+      ],
+      "active_mean_return": -0.003438
+    }
+  },
+  "trend_regime_breakdown": {
+    "FALLING": {
+      "total_observations": 534,
+      "active_calls": 305,
+      "active_correct": 156,
+      "active_accuracy": 0.5115,
+      "wilson_ci_95": [
+        0.4556,
+        0.5671
+      ]
+    },
+    "RISING": {
+      "total_observations": 190,
+      "active_calls": 78,
+      "active_correct": 33,
+      "active_accuracy": 0.4231,
+      "wilson_ci_95": [
+        0.3196,
+        0.5338
+      ]
+    },
+    "SIDEWAYS": {
+      "total_observations": 206,
+      "active_calls": 11,
+      "active_correct": 5,
+      "active_accuracy": 0.4545,
+      "wilson_ci_95": [
+        0.2127,
+        0.7199
+      ]
+    }
+  },
+  "score_bucket_breakdown": {
+    "[0, 40)": {
+      "total_observations": 863,
+      "active_calls": 341,
+      "active_correct": 169,
+      "active_accuracy": 0.4956,
+      "wilson_ci_95": [
+        0.4429,
+        0.5484
+      ]
+    },
+    "[40, 60)": {
+      "total_observations": 67,
+      "active_calls": 53,
+      "active_correct": 25,
+      "active_accuracy": 0.4717,
+      "wilson_ci_95": [
+        0.3438,
+        0.6034
+      ]
+    },
+    "[60, 80)": {
+      "total_observations": 0,
+      "active_calls": 0,
+      "active_correct": 0,
+      "active_accuracy": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "[80, 100]": {
+      "total_observations": 0,
+      "active_calls": 0,
+      "active_correct": 0,
+      "active_accuracy": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "chronological_partitions": {
+    "exploratory_70pct": {
+      "start_date": "2026-01-19",
+      "end_date": "2026-07-30",
+      "total_bars": 650,
+      "active_calls": 265,
+      "active_correct": 126,
+      "active_accuracy": 0.4755,
+      "wilson_ci_95": [
+        0.4161,
+        0.5355
+      ],
+      "majority_class_dir": "DOWN",
+      "majority_class_accuracy": 0.4868
+    },
+    "holdout_30pct": {
+      "start_date": "2026-08-02",
+      "end_date": "2026-10-21",
+      "total_bars": 280,
+      "active_calls": 129,
+      "active_correct": 68,
+      "active_accuracy": 0.5271,
+      "wilson_ci_95": [
+        0.4414,
+        0.6113
+      ],
+      "majority_class_dir": "DOWN",
+      "majority_class_accuracy": 0.5736
+    }
+  }
+}

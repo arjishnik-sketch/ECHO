@@ -212,3 +212,47 @@ def test_candidate_deoverlapping_clustering():
     assert len(independent) == 2
     assert independent[0]["bar_index"] == 10
     assert independent[1]["bar_index"] == 20
+
+
+def test_multi_horizon_candidate_outcomes_and_coverage(db: Session, reliance_daily_df):
+    """Verify that multi-horizon outcomes (1d, 5d, 10d) are computed monotonically and without leakage."""
+    from backend.app.analogue.outcomes import compute_candidate_forward_outcomes, compute_horizon_statistics
+
+    # 1. Forward outcomes computation on slice
+    horizons = (1, 5, 10)
+    fwd_ret, mfes, maes = compute_candidate_forward_outcomes(reliance_daily_df, candidate_bar_idx=100, horizons=horizons)
+
+    c100 = float(reliance_daily_df["close"].iloc[100])
+    c101 = float(reliance_daily_df["close"].iloc[101])
+    c105 = float(reliance_daily_df["close"].iloc[105])
+    c110 = float(reliance_daily_df["close"].iloc[110])
+
+    expected_1d = round((c101 - c100) / c100, 6)
+    expected_5d = round((c105 - c100) / c100, 6)
+    expected_10d = round((c110 - c100) / c100, 6)
+
+    assert fwd_ret["1"] == expected_1d
+    assert fwd_ret["5"] == expected_5d
+    assert fwd_ret["10"] == expected_10d
+
+    # 2. Incomplete forward window near end of df must evaluate to None
+    n_bars = len(reliance_daily_df)
+    fwd_late, _, _ = compute_candidate_forward_outcomes(reliance_daily_df, candidate_bar_idx=n_bars - 3, horizons=horizons)
+    assert fwd_late["1"] is not None
+    assert fwd_late["5"] is None
+    assert fwd_late["10"] is None
+
+    # 3. Horizon statistics ordering
+    matches = [
+        {"is_independent": True, "forward_returns": {"10": 0.05}},
+        {"is_independent": True, "forward_returns": {"10": -0.02}},
+        {"is_independent": True, "forward_returns": {"10": 0.08}},
+        {"is_independent": True, "forward_returns": {"10": 0.01}},
+        {"is_independent": True, "forward_returns": {"10": -0.05}},
+        {"is_independent": False, "forward_returns": {"10": 0.50}},  # Must be excluded from independent stats
+    ]
+    stat10 = compute_horizon_statistics(matches, horizon=10, independent_only=True)
+    assert stat10.sample_size == 5
+    q = stat10.quantiles
+    assert q["p10"] <= q["p25"] <= q["p50"] <= q["p75"] <= q["p90"]
+    assert stat10.positive_outcome_fraction == 0.6  # 3 positive out of 5

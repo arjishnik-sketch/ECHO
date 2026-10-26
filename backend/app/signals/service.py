@@ -1,6 +1,7 @@
 """Signal orchestration and universe evaluation service."""
 
 import logging
+from datetime import datetime, timezone
 from typing import List, Optional
 from sqlalchemy.orm import Session
 
@@ -21,11 +22,16 @@ def get_instrument_signal(
     db: Session,
     instrument_id: int,
     timeframe: str = "1d",
+    as_of: Optional[datetime] = None,
 ) -> SignalPayload:
     """Generate explainable deterministic signal for a single instrument."""
     inst = get_instrument_by_id(db, instrument_id)
     candles_res = get_instrument_candles(db, instrument_id, timeframe=timeframe, limit=500)
     df = _candles_to_dataframe(candles_res)
+
+    if as_of:
+        as_of_utc = as_of if as_of.tzinfo else as_of.replace(tzinfo=timezone.utc)
+        df = df[df["timestamp"] <= as_of_utc].reset_index(drop=True)
 
     min_required = 50
     if len(df) < min_required:
@@ -49,6 +55,7 @@ def get_instrument_signal(
             db=db,
             instrument_id=inst.id,
             timeframe=timeframe,
+            as_of=as_of,
             cross_instrument=False,
             min_similarity=0.55,
             top_k=15,

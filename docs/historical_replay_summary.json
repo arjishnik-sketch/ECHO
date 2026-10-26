@@ -1,0 +1,217 @@
+{
+  "experiment": "ECHO Historical Replay Experiment",
+  "execution_label": "HISTORICAL REPLAY",
+  "executed_at": "2026-10-26T00:44:32.120489+00:00",
+  "universe": [
+    "RELIANCE",
+    "TCS",
+    "INFY",
+    "HDFCBANK",
+    "NESTLEIND"
+  ],
+  "timeframe": "1d",
+  "total_observations": 930,
+  "evaluable_forecasts": 930,
+  "correct_forecasts": 213,
+  "directional_accuracy": 0.229,
+  "wilson_ci_95": [
+    0.2032,
+    0.2571
+  ],
+  "baselines": {
+    "random_walk_accuracy": 0.5,
+    "majority_class_accuracy": 0.5398,
+    "majority_class_name": "DOWN"
+  },
+  "error_metrics": {
+    "mae": 0.015117,
+    "rmse": 0.02066
+  },
+  "instrument_breakdown": {
+    "RELIANCE": {
+      "total_observations": 186,
+      "evaluable_predictions": 186,
+      "correct_predictions": 31,
+      "accuracy": 0.1667,
+      "wilson_ci_95": [
+        0.12,
+        0.2269
+      ],
+      "signal_distribution": {
+        "neutral": 119,
+        "bearish": 58,
+        "bullish": 9
+      }
+    },
+    "TCS": {
+      "total_observations": 186,
+      "evaluable_predictions": 186,
+      "correct_predictions": 56,
+      "accuracy": 0.3011,
+      "wilson_ci_95": [
+        0.2397,
+        0.3705
+      ],
+      "signal_distribution": {
+        "bearish": 85,
+        "neutral": 83,
+        "bullish": 18
+      }
+    },
+    "INFY": {
+      "total_observations": 186,
+      "evaluable_predictions": 186,
+      "correct_predictions": 33,
+      "accuracy": 0.1774,
+      "wilson_ci_95": [
+        0.1292,
+        0.2387
+      ],
+      "signal_distribution": {
+        "neutral": 117,
+        "bearish": 58,
+        "bullish": 11
+      }
+    },
+    "HDFCBANK": {
+      "total_observations": 186,
+      "evaluable_predictions": 186,
+      "correct_predictions": 50,
+      "accuracy": 0.2688,
+      "wilson_ci_95": [
+        0.2103,
+        0.3367
+      ],
+      "signal_distribution": {
+        "neutral": 96,
+        "bearish": 80,
+        "bullish": 10
+      }
+    },
+    "NESTLEIND": {
+      "total_observations": 186,
+      "evaluable_predictions": 186,
+      "correct_predictions": 43,
+      "accuracy": 0.2312,
+      "wilson_ci_95": [
+        0.1764,
+        0.2968
+      ],
+      "signal_distribution": {
+        "neutral": 121,
+        "bearish": 35,
+        "bullish": 30
+      }
+    }
+  },
+  "trend_regime_breakdown": {
+    "RISING": {
+      "total": 190,
+      "evaluable": 190,
+      "correct": 40,
+      "accuracy": 0.2105,
+      "wilson_ci_95": [
+        0.1586,
+        0.2739
+      ]
+    },
+    "FALLING": {
+      "total": 534,
+      "evaluable": 534,
+      "correct": 160,
+      "accuracy": 0.2996,
+      "wilson_ci_95": [
+        0.2623,
+        0.3398
+      ]
+    },
+    "SIDEWAYS": {
+      "total": 206,
+      "evaluable": 206,
+      "correct": 13,
+      "accuracy": 0.0631,
+      "wilson_ci_95": [
+        0.0372,
+        0.105
+      ]
+    }
+  },
+  "volatility_regime_breakdown": {
+    "ELEVATED": {
+      "total": 55,
+      "evaluable": 55,
+      "correct": 9,
+      "accuracy": 0.1636,
+      "wilson_ci_95": [
+        0.0886,
+        0.2826
+      ]
+    },
+    "NORMAL": {
+      "total": 711,
+      "evaluable": 711,
+      "correct": 169,
+      "accuracy": 0.2377,
+      "wilson_ci_95": [
+        0.2079,
+        0.2703
+      ]
+    },
+    "SUBDUED": {
+      "total": 164,
+      "evaluable": 164,
+      "correct": 35,
+      "accuracy": 0.2134,
+      "wilson_ci_95": [
+        0.1576,
+        0.2823
+      ]
+    }
+  },
+  "score_bucket_breakdown": [
+    {
+      "bucket": "[0, 40)",
+      "total": 863,
+      "evaluable": 863,
+      "correct": 188,
+      "accuracy": 0.2178,
+      "wilson_ci_95": [
+        0.1916,
+        0.2466
+      ]
+    },
+    {
+      "bucket": "[40, 60)",
+      "total": 67,
+      "evaluable": 67,
+      "correct": 25,
+      "accuracy": 0.3731,
+      "wilson_ci_95": [
+        0.2672,
+        0.4928
+      ]
+    },
+    {
+      "bucket": "[60, 80)",
+      "total": 0,
+      "evaluable": 0,
+      "correct": 0,
+      "accuracy": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bucket": "[80, 100]",
+      "total": 0,
+      "evaluable": 0,
+      "correct": 0,
+      "accuracy": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

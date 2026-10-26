@@ -30,6 +30,7 @@ def evaluate_instrument_conditions(
     timeframe: str = "1d",
     conditions: Optional[ScannerConditionsPayload] = None,
     provider_code: Optional[str] = None,
+    as_of: Optional[datetime] = None,
 ) -> Optional[Dict[str, Any]]:
     """Evaluate an instrument against configurable scan conditions.
     
@@ -45,8 +46,7 @@ def evaluate_instrument_conditions(
         provider_code=provider_code,
     )
     candles = candles_resp.candles
-    if not candles or len(candles) < 50:
-        # Minimum 50 bars required for standard technical indicators (e.g. SMA50, ATR14)
+    if not candles:
         return None
 
     # Convert candles to sorted DataFrame
@@ -63,6 +63,14 @@ def evaluate_instrument_conditions(
         for c in candles
     ]
     df = pd.DataFrame(records).sort_values("timestamp").reset_index(drop=True)
+
+    if as_of:
+        as_of_utc = as_of if as_of.tzinfo else as_of.replace(tzinfo=timezone.utc)
+        df = df[df["timestamp"] <= as_of_utc].reset_index(drop=True)
+
+    if len(df) < 50:
+        # Minimum 50 bars required for standard technical indicators (e.g. SMA50, ATR14)
+        return None
 
     # Validate data integrity: discard if any NaN/zero prices in recent bars
     recent_df = df.iloc[-50:]
@@ -332,6 +340,7 @@ def evaluate_instrument_conditions(
                 db=db,
                 instrument_id=instrument.id,
                 timeframe=timeframe,
+                as_of=as_of,
                 min_similarity=conds.analogue.min_similarity,
                 top_k=10,
             )

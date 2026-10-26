@@ -257,6 +257,50 @@ export interface ForecastResponse {
   regulatory_disclaimer: string;
 }
 
+export interface ResearchEnvelopeHorizon {
+  horizon_bars: number;
+  sample_size: number;
+  p10: number | null;
+  p50: number | null;
+  p90: number | null;
+  mean_return: number | null;
+  interval_width: number | null;
+  implied_price_low: number | null;
+  implied_price_p50: number | null;
+  implied_price_high: number | null;
+  status: "VALID" | "INSUFFICIENT_SAMPLES" | "INSUFFICIENT_HISTORY";
+  status_message: string;
+  uncertainty_metadata: {
+    empirical_holdout_coverage_rate?: number;
+    nominal_expected_coverage?: number;
+    cluster_robust_95_ci?: [number, number];
+    width_efficiency_vs_vol_pct?: number;
+    positive_outcome_fraction?: number | null;
+    positive_outcome_ci_95?: [number, number] | null;
+    mean_return_ci_95?: [number, number] | null;
+    hansen_hodrick_overlap_adjusted?: boolean;
+    sample_size?: number;
+    threshold_required?: number;
+    data_coverage_note?: string;
+  };
+}
+
+export interface MultiHorizonEnvelopesResponse {
+  instrument_id: number;
+  symbol: string;
+  exchange_code: string;
+  query_timestamp: string;
+  reference_close_price: number;
+  timeframe: string;
+  source_provenance: string;
+  cross_instrument: boolean;
+  similarity_threshold: number;
+  research_label: string;
+  methodology_summary: string;
+  disclaimer: string;
+  envelopes: Record<string, ResearchEnvelopeHorizon>;
+}
+
 export interface EvidenceComponent {
   category: string;
   score: number;
@@ -513,6 +557,36 @@ export async function fetchInstrumentForecast(
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(errorData?.error?.message || `Failed to fetch forecast: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchInstrumentResearchEnvelopes(
+  instrumentId: number,
+  options?: {
+    timeframe?: string;
+    asOf?: string;
+    crossInstrument?: boolean;
+    minSimilarity?: number;
+    topK?: number;
+    deoverlapWindow?: number;
+    horizons?: string;
+  }
+): Promise<MultiHorizonEnvelopesResponse> {
+  const params = new URLSearchParams();
+  if (options?.timeframe) params.set("timeframe", options.timeframe);
+  if (options?.asOf) params.set("as_of", options.asOf);
+  if (options?.crossInstrument !== undefined) params.set("cross_instrument", options.crossInstrument.toString());
+  if (options?.minSimilarity !== undefined) params.set("min_similarity", options.minSimilarity.toString());
+  if (options?.topK !== undefined) params.set("top_k", options.topK.toString());
+  if (options?.deoverlapWindow !== undefined) params.set("deoverlap_window", options.deoverlapWindow.toString());
+  if (options?.horizons) params.set("horizons", options.horizons);
+
+  const url = `${API_BASE_URL}/instruments/${instrumentId}/research-envelopes?${params.toString()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error?.message || `Failed to fetch research envelopes: ${res.statusText}`);
   }
   return res.json();
 }

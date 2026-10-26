@@ -20,11 +20,14 @@ import {
   fetchInstrumentAnalysis,
   fetchInstrumentAnalogues,
   fetchInstrumentForecast,
+  fetchInstrumentResearchEnvelopes,
   Instrument,
   FeatureAnalysisResponse,
   AnalogueSearchResponse,
   ForecastResponse,
+  MultiHorizonEnvelopesResponse,
 } from "@/lib/api";
+import { ResearchEnvelopesCard } from "@/components/ResearchEnvelopesCard";
 
 export default function AnalogueExplorerPage() {
   const [instruments, setInstruments] = useState<Instrument[]>([]);
@@ -40,6 +43,7 @@ export default function AnalogueExplorerPage() {
   const [analysis, setAnalysis] = useState<FeatureAnalysisResponse | null>(null);
   const [searchResult, setSearchResult] = useState<AnalogueSearchResponse | null>(null);
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
+  const [envelopes, setEnvelopes] = useState<MultiHorizonEnvelopesResponse | null>(null);
 
   // Load available instruments
   useEffect(() => {
@@ -60,7 +64,7 @@ export default function AnalogueExplorerPage() {
     setError(null);
 
     try {
-      const [analysisData, analoguesData, forecastData] = await Promise.all([
+      const [analysisData, analoguesData, forecastData, envelopesData] = await Promise.all([
         fetchInstrumentAnalysis(selectedInstId, timeframe),
         fetchInstrumentAnalogues(selectedInstId, {
           timeframe,
@@ -74,17 +78,25 @@ export default function AnalogueExplorerPage() {
           minSimilarity,
           topK,
         }),
+        fetchInstrumentResearchEnvelopes(selectedInstId, {
+          timeframe,
+          crossInstrument,
+          minSimilarity,
+          topK,
+        }).catch(() => null),
       ]);
 
       setAnalysis(analysisData);
       setSearchResult(analoguesData);
       setForecast(forecastData);
+      setEnvelopes(envelopesData);
     } catch (err: any) {
       console.error("Analogue search failed:", err);
       setError(err.message || "Failed to execute historical analogue retrieval.");
       setAnalysis(null);
       setSearchResult(null);
       setForecast(null);
+      setEnvelopes(null);
     } finally {
       setLoading(false);
     }
@@ -273,6 +285,11 @@ export default function AnalogueExplorerPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Multi-Horizon Research Envelopes (Phase 8.3 Integration) */}
+      {(envelopes || loading) && (
+        <ResearchEnvelopesCard envelopesData={envelopes} loading={loading} />
       )}
 
       {/* Outcome Distributions Table */}

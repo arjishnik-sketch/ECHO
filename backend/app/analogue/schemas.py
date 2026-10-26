@@ -117,3 +117,59 @@ class ForecastResponse(BaseModel):
         ),
         description="Mandatory compliance disclaimer",
     )
+
+
+class ResearchEnvelopeHorizon(BaseModel):
+    """Empirical return envelope (P10, P50, P90) and calibration parameters for a specific forward horizon."""
+
+    horizon_bars: int = Field(..., description="Lookahead horizon in bars (typically 5 or 10)")
+    sample_size: int = Field(..., description="Number of independent historical analogue observations evaluated")
+    p10: Optional[float] = Field(None, description="10th percentile empirical return (Downside boundary)")
+    p50: Optional[float] = Field(None, description="50th percentile empirical return (Distribution median)")
+    p90: Optional[float] = Field(None, description="90th percentile empirical return (Upside boundary)")
+    mean_return: Optional[float] = Field(None, description="Arithmetic mean of forward returns")
+    interval_width: Optional[float] = Field(None, description="Spread between P90 and P10 (P90 - P10)")
+    implied_price_low: Optional[float] = Field(None, description="P10 implied price based on reference price")
+    implied_price_p50: Optional[float] = Field(None, description="P50 implied price based on reference price")
+    implied_price_high: Optional[float] = Field(None, description="P90 implied price based on reference price")
+    status: str = Field(..., description="'VALID', 'INSUFFICIENT_SAMPLES', or 'INSUFFICIENT_HISTORY'")
+    status_message: str = Field(..., description="Explanation of sample validity or data withholding")
+    uncertainty_metadata: Dict[str, Any] = Field(
+        default_factory=dict,
+        description="Historical empirical coverage rate, cluster-robust confidence bounds, and design effect",
+    )
+
+
+class MultiHorizonEnvelopesResponse(BaseModel):
+    """Empirical multi-horizon research envelope payload for institutional scenario analysis."""
+
+    instrument_id: int
+    symbol: str
+    exchange_code: str
+    query_timestamp: datetime = Field(..., description="Query bar timestamp in UTC")
+    reference_close_price: float = Field(..., description="Reference closing price at query timestamp")
+    timeframe: str = Field(default="1d")
+    source_provenance: str = Field(default="FINALIZED_HISTORICAL_CANDLES")
+    cross_instrument: bool = Field(default=True, description="Whether cross-instrument candidate pooling was utilized")
+    similarity_threshold: float = Field(default=0.55)
+    research_label: str = Field(
+        default="RESEARCH ONLY — HISTORICAL ANALOGUE DISTRIBUTION",
+        description="Mandatory research compliance label",
+    )
+    methodology_summary: str = Field(
+        default=(
+            "Empirical P10, P50, and P90 return percentiles derived from scale-invariant historical analogue matches. "
+            "Non-parametric descriptive scenario boundaries."
+        )
+    )
+    disclaimer: str = Field(
+        default=(
+            "RESEARCH ONLY — HISTORICAL ANALOGUE DISTRIBUTION. Empirical percentiles are descriptive summaries of past analogues, "
+            "not guaranteed price bounds, calibrated probabilities of profit, trade recommendations, stop-loss levels, or position-sizing instructions."
+        )
+    )
+    envelopes: Dict[str, ResearchEnvelopeHorizon] = Field(
+        default_factory=dict,
+        description="Horizon-keyed empirical envelopes ('5d', '10d')",
+    )
+

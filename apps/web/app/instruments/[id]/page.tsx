@@ -27,6 +27,7 @@ import {
   fetchInstrumentAnalysis,
   fetchLatestQuote,
   fetchLiveIndicators,
+  fetchInstrumentResearchEnvelopes,
   subscribeInstruments,
   unsubscribeInstruments,
   Instrument,
@@ -35,11 +36,13 @@ import {
   FeatureAnalysisResponse,
   RealtimeQuoteRead,
   LiveIndicatorRead,
+  MultiHorizonEnvelopesResponse,
 } from "@/lib/api";
 import { CandleChart } from "@/components/CandleChart";
 import { useProvider } from "@/context/ProviderContext";
 import { MovementBadge } from "@/components/MovementBadge";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
+import { ResearchEnvelopesCard } from "@/components/ResearchEnvelopesCard";
 
 export default function InstrumentDetailPage() {
   const params = useParams();
@@ -52,6 +55,7 @@ export default function InstrumentDetailPage() {
   const [analysis, setAnalysis] = useState<FeatureAnalysisResponse | null>(null);
   const [liveQuote, setLiveQuote] = useState<RealtimeQuoteRead | null>(null);
   const [indicators, setIndicators] = useState<LiveIndicatorRead | null>(null);
+  const [envelopes, setEnvelopes] = useState<MultiHorizonEnvelopesResponse | null>(null);
 
   const [timeframe, setTimeframe] = useState<string>("1d");
   const [loading, setLoading] = useState<boolean>(true);
@@ -76,6 +80,7 @@ export default function InstrumentDetailPage() {
       fetchInstrumentAnalysis(instrumentId, timeframe).then(setAnalysis).catch(() => null),
       fetchLatestQuote(instrumentId).then(setLiveQuote).catch(() => null),
       fetchLiveIndicators(instrumentId, timeframe, selectedProvider).then(setIndicators).catch(() => null),
+      fetchInstrumentResearchEnvelopes(instrumentId, { timeframe }).then(setEnvelopes).catch(() => null),
     ])
       .catch((err) => {
         console.error("Failed to load instrument detail:", err);
@@ -439,6 +444,9 @@ export default function InstrumentDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Multi-Horizon Research Envelopes Card (Phase 8.3 Integration) */}
+      <ResearchEnvelopesCard envelopesData={envelopes} loading={loading} />
 
       {/* Feature Analysis Metrics */}
       {analysis && (

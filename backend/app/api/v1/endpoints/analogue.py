@@ -10,12 +10,15 @@ from backend.app.analogue.schemas import (
     FeatureAnalysisResponse,
     AnalogueSearchResponse,
     ForecastResponse,
+    MultiHorizonEnvelopesResponse,
 )
 from backend.app.analogue.service import (
     get_instrument_analysis,
     search_analogues,
     get_analogue_run_by_id,
+    get_research_envelopes,
 )
+from backend.app.core.security import require_role
 from backend.app.core.errors import InvalidParameterException
 
 router = APIRouter()
@@ -133,3 +136,40 @@ def get_analogue_run(
     db: Session = Depends(get_db),
 ):
     return get_analogue_run_by_id(db=db, run_id=run_id)
+
+
+@router.get(
+    "/instruments/{instrument_id}/research-envelopes",
+    response_model=MultiHorizonEnvelopesResponse,
+    summary="Get Multi-Horizon Research Envelopes",
+    description=(
+        "RESEARCH ONLY — HISTORICAL ANALOGUE DISTRIBUTION. "
+        "Exposes empirical 5-day and 10-day P10, P50, and P90 return envelopes derived from historical analogue matches. "
+        "Enforces zero-lookahead precedence, de-overlapping, and small-sample withholding."
+    ),
+)
+def get_envelopes(
+    instrument_id: int = Path(..., description="Unique instrument identifier"),
+    timeframe: str = Query("1d", description="Candle timeframe ('1d', '1h', '15m')"),
+    as_of: Optional[datetime] = Query(None, description="Optional query cut-off timestamp in UTC (ISO 8601)"),
+    cross_instrument: bool = Query(True, description="Whether to include cross-instrument candidates (default True for robust sample density)"),
+    min_similarity: float = Query(0.55, ge=0.0, le=1.0, description="Minimum similarity threshold (0.0 - 1.0)"),
+    top_k: int = Query(15, ge=1, le=200, description="Maximum number of analogue matches to consider"),
+    deoverlap_window: int = Query(5, ge=0, le=50, description="Minimum separation window in bars for independent matches"),
+    horizons: str = Query("5,10", description="Comma-separated forward outcome horizons in bars (default '5,10')"),
+    db: Session = Depends(get_db),
+    _auth = Depends(require_role("viewer")),
+) -> MultiHorizonEnvelopesResponse:
+    parsed_horizons = _parse_horizons(horizons)
+    return get_research_envelopes(
+        db=db,
+        instrument_id=instrument_id,
+        timeframe=timeframe,
+        as_of=as_of,
+        cross_instrument=cross_instrument,
+        min_similarity=min_similarity,
+        top_k=top_k,
+        deoverlap_window=deoverlap_window,
+        horizons=parsed_horizons,
+    )
+

@@ -46,6 +46,15 @@ def evaluate_pending_predictions(
         if pred.status != "PENDING":
             continue
 
+        # Exclude synthetic instruments from historical prediction outcome evaluation
+        inst = db.query(Instrument).filter(Instrument.id == pred.instrument_id).first()
+        if inst and (getattr(inst, "is_synthetic", False) or "TEST" in inst.symbol.upper()):
+            pred.status = "INVALID"
+            pred.evaluation_status = "SYNTHETIC_EXCLUDED"
+            pred.evaluated_at = now_utc
+            pred.evaluation_reason = "Synthetic instrument excluded from evaluation pipeline."
+            continue
+
         # Check if outcome window has elapsed and data delivery buffer passed
         if now_utc < pred.earliest_evaluation_time:
             still_pending += 1

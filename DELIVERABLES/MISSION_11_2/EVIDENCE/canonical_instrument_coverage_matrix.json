@@ -1,0 +1,3397 @@
+{
+  "summary": {
+    "generated_at": "2026-11-28T04:55:20.887666Z",
+    "total_active_instruments": 121,
+    "instruments_with_candles": 118,
+    "instruments_zero_candles": 3,
+    "instruments_10y_plus": 21,
+    "instruments_1y_to_5y": 93,
+    "synthetic_instruments": 1
+  },
+  "instruments": [
+    {
+      "id": 1,
+      "symbol": "RELIANCE",
+      "name": "Reliance Industries Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "RELIANCE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "15m": {
+          "count": 265,
+          "min_timestamp": "2026-10-09T09:15:00+05:30",
+          "max_timestamp": "2026-11-28T03:15:00+05:30"
+        },
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        },
+        "1m": {
+          "count": 3,
+          "min_timestamp": "2026-10-23T09:15:00+05:30",
+          "max_timestamp": "2026-11-28T03:15:00+05:30"
+        },
+        "1wk": {
+          "count": 53,
+          "min_timestamp": "2025-10-20T00:00:00+05:30",
+          "max_timestamp": "2026-10-19T00:00:00+05:30"
+        },
+        "5m": {
+          "count": 15,
+          "min_timestamp": "2026-10-24T13:25:00+05:30",
+          "max_timestamp": "2026-11-28T03:15:00+05:30"
+        }
+      },
+      "total_candles": 3519,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 2,
+      "symbol": "TCS",
+      "name": "Tata Consultancy Services Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TCS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 3,
+      "symbol": "INFY",
+      "name": "Infosys Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "INFY.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "15m": {
+          "count": 250,
+          "min_timestamp": "2026-10-09T09:15:00+05:30",
+          "max_timestamp": "2026-10-23T15:15:00+05:30"
+        },
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3433,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 4,
+      "symbol": "HDFCBANK",
+      "name": "HDFC Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HDFCBANK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 5,
+      "symbol": "NIFTY50",
+      "name": "Nifty 50 Index",
+      "exchange_code": "NSE",
+      "provider_ticker": "^NSEI",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3170,
+          "min_timestamp": "2014-01-02T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3170,
+      "daily_metrics": {
+        "daily_candle_count": 3170,
+        "first_date": "2014-01-02",
+        "last_date": "2026-11-27",
+        "calendar_days": 4713,
+        "total_weekdays": 3367,
+        "approx_exchange_holidays": 197,
+        "coverage_ratio_vs_weekdays": 0.9415,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 6,
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "exchange_code": "NASDAQ",
+      "provider_ticker": "AAPL",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "15m": {
+          "count": 2,
+          "min_timestamp": "2026-11-28T09:15:00+05:30",
+          "max_timestamp": "2026-11-28T09:45:00+05:30"
+        },
+        "1d": {
+          "count": 255,
+          "min_timestamp": "2025-10-24T09:30:00+05:30",
+          "max_timestamp": "2026-11-27T10:30:00+05:30"
+        },
+        "1m": {
+          "count": 3,
+          "min_timestamp": "2026-10-23T09:15:00+05:30",
+          "max_timestamp": "2026-11-28T09:46:00+05:30"
+        },
+        "5m": {
+          "count": 2,
+          "min_timestamp": "2026-11-28T09:20:00+05:30",
+          "max_timestamp": "2026-11-28T09:45:00+05:30"
+        }
+      },
+      "total_candles": 262,
+      "daily_metrics": {
+        "daily_candle_count": 255,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-27",
+        "calendar_days": 400,
+        "total_weekdays": 286,
+        "approx_exchange_holidays": 31,
+        "coverage_ratio_vs_weekdays": 0.8916,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 7,
+      "symbol": "MSFT",
+      "name": "Microsoft Corporation",
+      "exchange_code": "NASDAQ",
+      "provider_ticker": "MSFT",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 255,
+          "min_timestamp": "2025-10-24T09:30:00+05:30",
+          "max_timestamp": "2026-11-27T10:30:00+05:30"
+        }
+      },
+      "total_candles": 255,
+      "daily_metrics": {
+        "daily_candle_count": 255,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-27",
+        "calendar_days": 400,
+        "total_weekdays": 286,
+        "approx_exchange_holidays": 31,
+        "coverage_ratio_vs_weekdays": 0.8916,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 8,
+      "symbol": "SPY",
+      "name": "SPDR S&P 500 ETF Trust",
+      "exchange_code": "NYSE",
+      "provider_ticker": "SPY",
+      "asset_type": "etf",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 255,
+          "min_timestamp": "2025-10-24T09:30:00+05:30",
+          "max_timestamp": "2026-11-27T10:30:00+05:30"
+        }
+      },
+      "total_candles": 255,
+      "daily_metrics": {
+        "daily_candle_count": 255,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-27",
+        "calendar_days": 400,
+        "total_weekdays": 286,
+        "approx_exchange_holidays": 31,
+        "coverage_ratio_vs_weekdays": 0.8916,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 9,
+      "symbol": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "exchange_code": "NASDAQ",
+      "provider_ticker": "QQQ",
+      "asset_type": "etf",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 255,
+          "min_timestamp": "2025-10-24T09:30:00+05:30",
+          "max_timestamp": "2026-11-27T10:30:00+05:30"
+        }
+      },
+      "total_candles": 255,
+      "daily_metrics": {
+        "daily_candle_count": 255,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-27",
+        "calendar_days": 400,
+        "total_weekdays": 286,
+        "approx_exchange_holidays": 31,
+        "coverage_ratio_vs_weekdays": 0.8916,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 10,
+      "symbol": "BAJAJINDEF",
+      "name": "BAJAJ INDEF",
+      "exchange_code": "NSE",
+      "provider_ticker": "BAJAJINDEF.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 269,
+          "min_timestamp": "2025-10-24T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 269,
+      "daily_metrics": {
+        "daily_candle_count": 269,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-26",
+        "calendar_days": 399,
+        "total_weekdays": 285,
+        "approx_exchange_holidays": 16,
+        "coverage_ratio_vs_weekdays": 0.9439,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 11,
+      "symbol": "VIPCLOTHNG",
+      "name": "VIP CLOTHING",
+      "exchange_code": "NSE",
+      "provider_ticker": "VIPCLOTHNG.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 268,
+          "min_timestamp": "2025-10-24T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 268,
+      "daily_metrics": {
+        "daily_candle_count": 268,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-26",
+        "calendar_days": 399,
+        "total_weekdays": 285,
+        "approx_exchange_holidays": 17,
+        "coverage_ratio_vs_weekdays": 0.9404,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 12,
+      "symbol": "NESTLEIND",
+      "name": "Nestle India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "NESTLEIND.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 270,
+          "min_timestamp": "2025-10-24T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 270,
+      "daily_metrics": {
+        "daily_candle_count": 270,
+        "first_date": "2025-10-24",
+        "last_date": "2026-11-27",
+        "calendar_days": 400,
+        "total_weekdays": 286,
+        "approx_exchange_holidays": 16,
+        "coverage_ratio_vs_weekdays": 0.9441,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 13,
+      "symbol": "RELIANCE",
+      "name": "RELIANCE IND",
+      "exchange_code": "BSE",
+      "provider_ticker": "RELIANCE.BO",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 10,
+          "min_timestamp": "2026-10-23T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 10,
+      "daily_metrics": {
+        "daily_candle_count": 10,
+        "first_date": "2026-10-23",
+        "last_date": "2026-11-26",
+        "calendar_days": 35,
+        "total_weekdays": 25,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.4,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 14,
+      "symbol": "TCS",
+      "name": "TATA CONSULTANCY",
+      "exchange_code": "BSE",
+      "provider_ticker": "TCS.BO",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3179,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3179,
+      "daily_metrics": {
+        "daily_candle_count": 3179,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-26",
+        "calendar_days": 4713,
+        "total_weekdays": 3367,
+        "approx_exchange_holidays": 188,
+        "coverage_ratio_vs_weekdays": 0.9442,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 107,
+      "symbol": "TESTSTREAM",
+      "name": "Test Stream Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TESTSTREAM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": true,
+      "timeframes": {
+        "15m": {
+          "count": 14,
+          "min_timestamp": "2026-10-24T13:30:00+05:30",
+          "max_timestamp": "2026-11-28T09:45:00+05:30"
+        },
+        "1m": {
+          "count": 21,
+          "min_timestamp": "2026-10-24T13:38:00+05:30",
+          "max_timestamp": "2026-11-28T09:56:00+05:30"
+        },
+        "5m": {
+          "count": 17,
+          "min_timestamp": "2026-10-24T13:35:00+05:30",
+          "max_timestamp": "2026-11-28T09:55:00+05:30"
+        }
+      },
+      "total_candles": 52,
+      "daily_metrics": null
+    },
+    {
+      "id": 534,
+      "symbol": "NIFTYBANK",
+      "name": "Nifty Bank Index",
+      "exchange_code": "NSE",
+      "provider_ticker": "^NSEBANK",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3177,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3177,
+      "daily_metrics": {
+        "daily_candle_count": 3177,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 191,
+        "coverage_ratio_vs_weekdays": 0.9433,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 535,
+      "symbol": "INDIAVIX",
+      "name": "India Volatility Index",
+      "exchange_code": "NSE",
+      "provider_ticker": "^INDIAVIX",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3161,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3161,
+      "daily_metrics": {
+        "daily_candle_count": 3161,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 207,
+        "coverage_ratio_vs_weekdays": 0.9385,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 536,
+      "symbol": "HCLTECH",
+      "name": "HCL Technologies Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HCLTECH.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 537,
+      "symbol": "WIPRO",
+      "name": "Wipro Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "WIPRO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 538,
+      "symbol": "TECHM",
+      "name": "Tech Mahindra Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TECHM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 539,
+      "symbol": "LTIM",
+      "name": "LTIMindtree Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "LTIM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {},
+      "total_candles": 0,
+      "daily_metrics": null
+    },
+    {
+      "id": 540,
+      "symbol": "PERSISTENT",
+      "name": "Persistent Systems Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "PERSISTENT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 541,
+      "symbol": "COFORGE",
+      "name": "Coforge Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "COFORGE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 542,
+      "symbol": "MPHASIS",
+      "name": "Mphasis Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "MPHASIS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 543,
+      "symbol": "TATAELXSI",
+      "name": "Tata Elxsi Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TATAELXSI.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 544,
+      "symbol": "ICICIBANK",
+      "name": "ICICI Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ICICIBANK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 545,
+      "symbol": "SBIN",
+      "name": "State Bank of India",
+      "exchange_code": "NSE",
+      "provider_ticker": "SBIN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 546,
+      "symbol": "KOTAKBANK",
+      "name": "Kotak Mahindra Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "KOTAKBANK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 547,
+      "symbol": "AXISBANK",
+      "name": "Axis Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "AXISBANK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 548,
+      "symbol": "INDUSINDBK",
+      "name": "IndusInd Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "INDUSINDBK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 549,
+      "symbol": "BANKBARODA",
+      "name": "Bank of Baroda",
+      "exchange_code": "NSE",
+      "provider_ticker": "BANKBARODA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 550,
+      "symbol": "PNB",
+      "name": "Punjab National Bank",
+      "exchange_code": "NSE",
+      "provider_ticker": "PNB.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 551,
+      "symbol": "CANBK",
+      "name": "Canara Bank",
+      "exchange_code": "NSE",
+      "provider_ticker": "CANBK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 552,
+      "symbol": "FEDERALBNK",
+      "name": "The Federal Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "FEDERALBNK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 553,
+      "symbol": "IDFCFIRSTB",
+      "name": "IDFC FIRST Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "IDFCFIRSTB.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 554,
+      "symbol": "AUBANK",
+      "name": "AU Small Finance Bank Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "AUBANK.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 555,
+      "symbol": "BAJFINANCE",
+      "name": "Bajaj Finance Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BAJFINANCE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 556,
+      "symbol": "BAJAJFINSV",
+      "name": "Bajaj Finserv Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BAJAJFINSV.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 557,
+      "symbol": "CHOLAFIN",
+      "name": "Cholamandalam Investment & Finance",
+      "exchange_code": "NSE",
+      "provider_ticker": "CHOLAFIN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 558,
+      "symbol": "SHRIRAMFIN",
+      "name": "Shriram Finance Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SHRIRAMFIN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 559,
+      "symbol": "MUTHOOTFIN",
+      "name": "Muthoot Finance Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "MUTHOOTFIN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 560,
+      "symbol": "HDFCLIFE",
+      "name": "HDFC Life Insurance Co Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HDFCLIFE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 561,
+      "symbol": "SBILIFE",
+      "name": "SBI Life Insurance Co Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SBILIFE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 562,
+      "symbol": "ICICIPRULI",
+      "name": "ICICI Prudential Life Insurance",
+      "exchange_code": "NSE",
+      "provider_ticker": "ICICIPRULI.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 91,
+          "min_timestamp": "2026-07-17T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 91,
+      "daily_metrics": {
+        "daily_candle_count": 91,
+        "first_date": "2026-07-17",
+        "last_date": "2026-11-27",
+        "calendar_days": 134,
+        "total_weekdays": 96,
+        "approx_exchange_holidays": 5,
+        "coverage_ratio_vs_weekdays": 0.9479,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 563,
+      "symbol": "ICICIGI",
+      "name": "ICICI Lombard General Insurance",
+      "exchange_code": "NSE",
+      "provider_ticker": "ICICIGI.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 564,
+      "symbol": "PFC",
+      "name": "Power Finance Corporation Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "PFC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 565,
+      "symbol": "RECLTD",
+      "name": "REC Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "RECLTD.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 566,
+      "symbol": "ONGC",
+      "name": "Oil & Natural Gas Corporation Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ONGC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 567,
+      "symbol": "BPCL",
+      "name": "Bharat Petroleum Corp Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BPCL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 568,
+      "symbol": "IOC",
+      "name": "Indian Oil Corporation Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "IOC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 569,
+      "symbol": "NTPC",
+      "name": "NTPC Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "NTPC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 570,
+      "symbol": "POWERGRID",
+      "name": "Power Grid Corporation of India",
+      "exchange_code": "NSE",
+      "provider_ticker": "POWERGRID.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 571,
+      "symbol": "TATAPOWER",
+      "name": "Tata Power Co Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TATAPOWER.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 572,
+      "symbol": "ADANIGREEN",
+      "name": "Adani Green Energy Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ADANIGREEN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 573,
+      "symbol": "ADANIPOWER",
+      "name": "Adani Power Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ADANIPOWER.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 574,
+      "symbol": "COALINDIA",
+      "name": "Coal India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "COALINDIA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 575,
+      "symbol": "GAIL",
+      "name": "GAIL (India) Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "GAIL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 576,
+      "symbol": "PETRONET",
+      "name": "Petronet LNG Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "PETRONET.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 577,
+      "symbol": "TATAMOTORS",
+      "name": "Tata Motors Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TATAMOTORS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {},
+      "total_candles": 0,
+      "daily_metrics": null
+    },
+    {
+      "id": 578,
+      "symbol": "MARUTI",
+      "name": "Maruti Suzuki India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "MARUTI.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 579,
+      "symbol": "M&M",
+      "name": "Mahindra & Mahindra Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "M&M.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 580,
+      "symbol": "BAJAJ-AUTO",
+      "name": "Bajaj Auto Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BAJAJ-AUTO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 581,
+      "symbol": "HEROMOTOCO",
+      "name": "Hero MotoCorp Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HEROMOTOCO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 582,
+      "symbol": "EICHERMOT",
+      "name": "Eicher Motors Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "EICHERMOT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 583,
+      "symbol": "TVSMOTOR",
+      "name": "TVS Motor Company Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TVSMOTOR.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 584,
+      "symbol": "BHARATFORG",
+      "name": "Bharat Forge Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BHARATFORG.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 16,
+        "coverage_ratio_vs_weekdays": 0.9387,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 585,
+      "symbol": "SAMVARDHANA",
+      "name": "Samvardhana Motherson International",
+      "exchange_code": "NSE",
+      "provider_ticker": "MOTHERSON.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 4,
+          "min_timestamp": "2026-11-23T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 4,
+      "daily_metrics": {
+        "daily_candle_count": 4,
+        "first_date": "2026-11-23",
+        "last_date": "2026-11-27",
+        "calendar_days": 5,
+        "total_weekdays": 5,
+        "approx_exchange_holidays": 1,
+        "coverage_ratio_vs_weekdays": 0.8,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 586,
+      "symbol": "BOSCHLTD",
+      "name": "Bosch Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BOSCHLTD.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 587,
+      "symbol": "HINDUNILVR",
+      "name": "Hindustan Unilever Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HINDUNILVR.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 588,
+      "symbol": "ITC",
+      "name": "ITC Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ITC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 589,
+      "symbol": "BRITANNIA",
+      "name": "Britannia Industries Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BRITANNIA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 590,
+      "symbol": "TATACONSUM",
+      "name": "Tata Consumer Products Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TATACONSUM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 591,
+      "symbol": "DABUR",
+      "name": "Dabur India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "DABUR.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 592,
+      "symbol": "MARICO",
+      "name": "Marico Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "MARICO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 593,
+      "symbol": "GODREJCP",
+      "name": "Godrej Consumer Products Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "GODREJCP.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 594,
+      "symbol": "COLPAL",
+      "name": "Colgate-Palmolive (India) Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "COLPAL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 595,
+      "symbol": "VBL",
+      "name": "Varun Beverages Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "VBL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 596,
+      "symbol": "TATASTEEL",
+      "name": "Tata Steel Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TATASTEEL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 597,
+      "symbol": "JSWSTEEL",
+      "name": "JSW Steel Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "JSWSTEEL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 598,
+      "symbol": "HINDALCO",
+      "name": "Hindalco Industries Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HINDALCO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 599,
+      "symbol": "VEDL",
+      "name": "Vedanta Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "VEDL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 600,
+      "symbol": "JINDALSTEL",
+      "name": "Jindal Steel & Power Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "JINDALSTEL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 601,
+      "symbol": "NMDC",
+      "name": "NMDC Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "NMDC.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 602,
+      "symbol": "SAIL",
+      "name": "Steel Authority of India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SAIL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 603,
+      "symbol": "SUNPHARMA",
+      "name": "Sun Pharmaceutical Industries",
+      "exchange_code": "NSE",
+      "provider_ticker": "SUNPHARMA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 604,
+      "symbol": "DRREDDY",
+      "name": "Dr. Reddy's Laboratories Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "DRREDDY.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 605,
+      "symbol": "CIPLA",
+      "name": "Cipla Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "CIPLA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 606,
+      "symbol": "APOLLOHOSP",
+      "name": "Apollo Hospitals Enterprise Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "APOLLOHOSP.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 607,
+      "symbol": "DIVISLAB",
+      "name": "Divi's Laboratories Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "DIVISLAB.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 608,
+      "symbol": "LUPIN",
+      "name": "Lupin Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "LUPIN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 609,
+      "symbol": "MANKIND",
+      "name": "Mankind Pharma Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "MANKIND.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 610,
+      "symbol": "ZYDUSLIFE",
+      "name": "Zydus Lifesciences Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ZYDUSLIFE.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 611,
+      "symbol": "TORNTPHARM",
+      "name": "Torrent Pharmaceuticals Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TORNTPHARM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 612,
+      "symbol": "AUROPHARMA",
+      "name": "Aurobindo Pharma Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "AUROPHARMA.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 16,
+        "coverage_ratio_vs_weekdays": 0.9387,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 613,
+      "symbol": "LT",
+      "name": "Larsen & Toubro Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "LT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3183,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3183,
+      "daily_metrics": {
+        "daily_candle_count": 3183,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-27",
+        "calendar_days": 4714,
+        "total_weekdays": 3368,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 614,
+      "symbol": "ADANIENT",
+      "name": "Adani Enterprises Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ADANIENT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 615,
+      "symbol": "ADANIPORTS",
+      "name": "Adani Ports & SEZ Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ADANIPORTS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 616,
+      "symbol": "SIEMENS",
+      "name": "Siemens Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SIEMENS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 16,
+        "coverage_ratio_vs_weekdays": 0.9387,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 617,
+      "symbol": "ABB",
+      "name": "ABB India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ABB.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 618,
+      "symbol": "BEL",
+      "name": "Bharat Electronics Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BEL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 619,
+      "symbol": "HAL",
+      "name": "Hindustan Aeronautics Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HAL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 620,
+      "symbol": "POLYCAB",
+      "name": "Polycab India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "POLYCAB.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 621,
+      "symbol": "HAVELLS",
+      "name": "Havells India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "HAVELLS.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 622,
+      "symbol": "CUMMINSIND",
+      "name": "Cummins India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "CUMMINSIND.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 623,
+      "symbol": "TITAN",
+      "name": "Titan Company Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TITAN.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3182,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3182,
+      "daily_metrics": {
+        "daily_candle_count": 3182,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-26",
+        "calendar_days": 4713,
+        "total_weekdays": 3367,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 624,
+      "symbol": "TRENT",
+      "name": "Trent Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "TRENT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 625,
+      "symbol": "ASIANPAINT",
+      "name": "Asian Paints Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ASIANPAINT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 626,
+      "symbol": "BERGEPAINT",
+      "name": "Berger Paints India Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BERGEPAINT.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 627,
+      "symbol": "BHARTIARTL",
+      "name": "Bharti Airtel Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "BHARTIARTL.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3182,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3182,
+      "daily_metrics": {
+        "daily_candle_count": 3182,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-26",
+        "calendar_days": 4713,
+        "total_weekdays": 3367,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    },
+    {
+      "id": 628,
+      "symbol": "INDIGO",
+      "name": "InterGlobe Aviation Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "INDIGO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 629,
+      "symbol": "ZOMATO",
+      "name": "Zomato Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ZOMATO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {},
+      "total_candles": 0,
+      "daily_metrics": null
+    },
+    {
+      "id": 630,
+      "symbol": "NAUKRI",
+      "name": "Info Edge (India) Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "NAUKRI.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 631,
+      "symbol": "DLF",
+      "name": "DLF Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "DLF.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 632,
+      "symbol": "GODREJPROP",
+      "name": "Godrej Properties Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "GODREJPROP.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 633,
+      "symbol": "PIDILITIND",
+      "name": "Pidilite Industries Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "PIDILITIND.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 634,
+      "symbol": "SRF",
+      "name": "SRF Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SRF.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 635,
+      "symbol": "GRASIM",
+      "name": "Grasim Industries Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "GRASIM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 636,
+      "symbol": "ULTRACEMCO",
+      "name": "UltraTech Cement Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ULTRACEMCO.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 637,
+      "symbol": "AMBUJACEM",
+      "name": "Ambuja Cements Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "AMBUJACEM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 246,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-27T00:00:00+05:30"
+        }
+      },
+      "total_candles": 246,
+      "daily_metrics": {
+        "daily_candle_count": 246,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "calendar_days": 365,
+        "total_weekdays": 261,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9425,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 638,
+      "symbol": "SHREECEM",
+      "name": "Shree Cement Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "SHREECEM.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 245,
+          "min_timestamp": "2025-11-28T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 245,
+      "daily_metrics": {
+        "daily_candle_count": 245,
+        "first_date": "2025-11-28",
+        "last_date": "2026-11-26",
+        "calendar_days": 364,
+        "total_weekdays": 260,
+        "approx_exchange_holidays": 15,
+        "coverage_ratio_vs_weekdays": 0.9423,
+        "is_genuine_10y_continuous": false
+      }
+    },
+    {
+      "id": 639,
+      "symbol": "ASHOKLEY",
+      "name": "Ashok Leyland Ltd",
+      "exchange_code": "NSE",
+      "provider_ticker": "ASHOKLEY.NS",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "timeframes": {
+        "1d": {
+          "count": 3182,
+          "min_timestamp": "2014-01-01T00:00:00+05:30",
+          "max_timestamp": "2026-11-26T00:00:00+05:30"
+        }
+      },
+      "total_candles": 3182,
+      "daily_metrics": {
+        "daily_candle_count": 3182,
+        "first_date": "2014-01-01",
+        "last_date": "2026-11-26",
+        "calendar_days": 4713,
+        "total_weekdays": 3367,
+        "approx_exchange_holidays": 185,
+        "coverage_ratio_vs_weekdays": 0.9451,
+        "is_genuine_10y_continuous": true
+      }
+    }
+  ]
+}

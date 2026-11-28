@@ -54,7 +54,10 @@ def create_scanner_run(
 ) -> ScannerRun:
     """Initialize a new bounded scanner run and schedule background processing."""
     # Count eligible instruments in universe
-    q = db.query(Instrument).filter(Instrument.is_active.is_(True))
+    q = db.query(Instrument).filter(
+        Instrument.is_active.is_(True),
+        Instrument.is_synthetic.is_(False),
+    )
     if request.exchange.upper() != "ALL":
         q = q.filter(Instrument.exchange_code == request.exchange.upper())
 
@@ -114,7 +117,10 @@ def _execute_scanner_run_background(
         db.commit()
 
         # Query eligible instruments
-        q = db.query(Instrument).filter(Instrument.is_active.is_(True))
+        q = db.query(Instrument).filter(
+            Instrument.is_active.is_(True),
+            Instrument.is_synthetic.is_(False),
+        )
         if run.exchange != "ALL":
             q = q.filter(Instrument.exchange_code == run.exchange)
 
@@ -233,7 +239,10 @@ def cancel_scanner_run(db: Session, run_id: str) -> ScannerRun:
 
 def get_scanner_coverage_report(db: Session) -> ScannerCoverageReport:
     """Generate diagnostic coverage report across imported instruments."""
-    instruments = db.query(Instrument).filter(Instrument.is_active.is_(True)).all()
+    instruments = db.query(Instrument).filter(
+        Instrument.is_active.is_(True),
+        Instrument.is_synthetic.is_(False),
+    ).all()
     exchange_counts: Dict[str, int] = {}
     for inst in instruments:
         exchange_counts[inst.exchange_code] = exchange_counts.get(inst.exchange_code, 0) + 1

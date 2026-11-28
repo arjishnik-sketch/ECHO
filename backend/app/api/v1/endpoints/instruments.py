@@ -33,6 +33,7 @@ def list_instruments(
     market: Optional[str] = Query(None, description="Filter by exchange code (e.g. NSE, BSE, NASDAQ, NYSE)"),
     query: Optional[str] = Query(None, description="Search query against symbol or instrument name"),
     is_active: Optional[bool] = Query(True, description="Filter active instruments"),
+    include_synthetic: bool = Query(False, description="Include synthetic test fixtures"),
     limit: int = Query(50, ge=1, le=200, description="Page limit"),
     offset: int = Query(0, ge=0, description="Offset index"),
     db: Session = Depends(get_db),
@@ -42,6 +43,7 @@ def list_instruments(
         market=market,
         query=query,
         is_active=is_active,
+        include_synthetic=include_synthetic,
         limit=limit,
         offset=offset,
     )

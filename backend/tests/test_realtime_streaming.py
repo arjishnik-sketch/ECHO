@@ -126,6 +126,7 @@ def test_tick_deduplication_and_unknown_symbol():
                 name="Test Stream Ltd",
                 instrument_token="99999_NSE",
                 is_active=True,
+                is_synthetic=True,
             )
             db.add(inst)
             db.commit()

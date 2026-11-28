@@ -60,6 +60,9 @@ class ModeBDeepIntelligenceEngine:
         provider_code: Optional[str] = None,
     ) -> ModeBDeepIntelligenceReport:
         """Execute exhaustive investigation across all analytical layers."""
+        if getattr(instrument, "is_synthetic", False) or "TEST" in instrument.symbol.upper():
+            raise ValueError(f"Synthetic instrument {instrument.symbol} is excluded from production deep intelligence investigations.")
+
         symbol = instrument.symbol
         exchange = instrument.exchange_code
 

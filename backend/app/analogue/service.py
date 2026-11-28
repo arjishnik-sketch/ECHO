@@ -115,6 +115,10 @@ def search_analogues(
 ) -> Tuple[AnalogueSearchResponse, ForecastResponse, str]:
     """Search historical analogues, enforce temporal precedence, de-overlap, and compute forecasts."""
     query_inst = get_instrument_by_id(db, instrument_id)
+    # Reject synthetic instruments from historical analogue retrieval
+    if getattr(query_inst, "is_synthetic", False) or "TEST" in query_inst.symbol.upper():
+        raise ValueError(f"Synthetic instrument {query_inst.symbol} is excluded from analogue pattern matching.")
+
     query_candles_res = get_instrument_candles(db, instrument_id, timeframe=timeframe, limit=1000)
     query_df = _candles_to_dataframe(query_candles_res)
 
@@ -134,7 +138,10 @@ def search_analogues(
 
     # 2. Identify candidate instruments pool
     if cross_instrument:
-        candidate_instruments = db.query(Instrument).filter(Instrument.is_active.is_(True)).all()
+        candidate_instruments = db.query(Instrument).filter(
+            Instrument.is_active.is_(True),
+            Instrument.is_synthetic.is_(False),
+        ).all()
     else:
         candidate_instruments = [query_inst]
 

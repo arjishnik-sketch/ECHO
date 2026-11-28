@@ -20,6 +20,7 @@ class Instrument(Base):
     currency = Column(String(8), default="INR", nullable=False)
     data_source_id = Column(Integer, ForeignKey("data_sources.id"), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    is_synthetic = Column(Boolean, default=False, nullable=False)
 
     # ScripMaster provider metadata (Phase 2)
     instrument_token = Column(String(64), nullable=True, index=True)    # e.g., 29678_NSE

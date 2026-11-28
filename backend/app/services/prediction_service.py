@@ -112,6 +112,14 @@ def create_prospective_prediction(
     if not inst:
         raise ResourceNotFoundException("Instrument", request.instrument_id or request.symbol)
 
+    # 1b. Reject Synthetic Instruments from Prospective Prediction Ledger
+    if getattr(inst, "is_synthetic", False) or "TEST" in inst.symbol.upper():
+        raise EchoException(
+            f"Synthetic instrument {inst.symbol} is excluded from prospective prediction generation",
+            code="SYNTHETIC_INSTRUMENT_EXCLUDED",
+            status_code=400,
+        )
+
     # 2. Check Horizon Eligibility & Data Coverage
     if request.horizon not in ["15m", "1h", "1d"]:
         raise UnsupportedHorizonException(
@@ -285,7 +293,10 @@ def batch_create_universe_predictions(
     created_by: str = "analyst",
 ) -> List[PredictionRecord]:
     """Batch generate prospective predictions across active universe instruments."""
-    q = db.query(Instrument).filter(Instrument.is_active.is_(True))
+    q = db.query(Instrument).filter(
+        Instrument.is_active.is_(True),
+        Instrument.is_synthetic.is_(False),
+    )
     if request.exchange.upper() != "ALL":
         q = q.filter(Instrument.exchange_code == request.exchange.upper())
 

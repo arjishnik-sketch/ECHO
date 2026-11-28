@@ -57,8 +57,11 @@ class ModeADiscoveryEngine:
         scan_id = str(uuid.uuid4())
         scan_time = datetime.now(timezone.utc)
 
-        # 1. Query active instruments
-        q = db.query(Instrument).filter(Instrument.is_active.is_(True))
+        # 1. Query active, non-synthetic instruments
+        q = db.query(Instrument).filter(
+            Instrument.is_active.is_(True),
+            Instrument.is_synthetic.is_(False),
+        )
         if exchange.upper() != "ALL":
             q = q.filter(Instrument.exchange_code == exchange.upper())
         instruments = q.all()
@@ -69,7 +72,7 @@ class ModeADiscoveryEngine:
 
         for inst in instruments:
             # Skip indices or synthetic test fixtures for equity opportunity scans
-            if inst.asset_type.lower() == "index" or "TEST" in inst.symbol.upper():
+            if getattr(inst, "is_synthetic", False) or inst.asset_type.lower() == "index" or "TEST" in inst.symbol.upper():
                 continue
 
             try:

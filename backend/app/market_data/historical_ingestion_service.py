@@ -208,7 +208,10 @@ class HistoricalIngestionService:
         delay_between_instruments: float = 0.2,
     ) -> Dict[str, Any]:
         """Batch-ingests historical candles across universe instruments."""
-        query = self.db.query(Instrument).filter(Instrument.is_active == True)
+        query = self.db.query(Instrument).filter(
+            Instrument.is_active == True,
+            Instrument.is_synthetic == False,
+        )
         if symbols:
             query = query.filter(Instrument.symbol.in_([s.upper() for s in symbols]))
         

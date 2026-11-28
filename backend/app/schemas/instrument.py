@@ -15,6 +15,7 @@ class InstrumentBase(BaseModel):
     asset_type: str = Field(default="equity", description="Type: equity, index, etf")
     currency: str = Field(default="INR", description="Trading currency")
     is_active: bool = True
+    is_synthetic: bool = False
 
 
 class InstrumentCreate(InstrumentBase):

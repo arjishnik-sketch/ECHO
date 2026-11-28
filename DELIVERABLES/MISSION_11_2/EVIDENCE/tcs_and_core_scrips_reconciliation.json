@@ -1,0 +1,113 @@
+{
+  "audit_target": "TCS BSE vs NSE and Core Scrips Reconciliation",
+  "generated_at": "2026-11-28T04:55:21.076371Z",
+  "tcs_nse": {
+    "id": 2,
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "exchange_code": "NSE",
+    "provider_ticker": "TCS.NS",
+    "asset_type": "equity",
+    "is_active": true,
+    "is_synthetic": false,
+    "timeframes": {
+      "1d": {
+        "count": 3183,
+        "min_timestamp": "2014-01-01T00:00:00+05:30",
+        "max_timestamp": "2026-11-27T00:00:00+05:30"
+      }
+    },
+    "total_candles": 3183,
+    "daily_metrics": {
+      "daily_candle_count": 3183,
+      "first_date": "2014-01-01",
+      "last_date": "2026-11-27",
+      "calendar_days": 4714,
+      "total_weekdays": 3368,
+      "approx_exchange_holidays": 185,
+      "coverage_ratio_vs_weekdays": 0.9451,
+      "is_genuine_10y_continuous": true
+    }
+  },
+  "tcs_bse": {
+    "id": 14,
+    "symbol": "TCS",
+    "name": "TATA CONSULTANCY",
+    "exchange_code": "BSE",
+    "provider_ticker": "TCS.BO",
+    "asset_type": "equity",
+    "is_active": true,
+    "is_synthetic": false,
+    "timeframes": {
+      "1d": {
+        "count": 3179,
+        "min_timestamp": "2014-01-01T00:00:00+05:30",
+        "max_timestamp": "2026-11-26T00:00:00+05:30"
+      }
+    },
+    "total_candles": 3179,
+    "daily_metrics": {
+      "daily_candle_count": 3179,
+      "first_date": "2014-01-01",
+      "last_date": "2026-11-26",
+      "calendar_days": 4713,
+      "total_weekdays": 3367,
+      "approx_exchange_holidays": 188,
+      "coverage_ratio_vs_weekdays": 0.9442,
+      "is_genuine_10y_continuous": true
+    }
+  },
+  "reliance_nse": {
+    "id": 1,
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "exchange_code": "NSE",
+    "provider_ticker": "RELIANCE.NS",
+    "asset_type": "equity",
+    "is_active": true,
+    "is_synthetic": false,
+    "timeframes": {
+      "15m": {
+        "count": 265,
+        "min_timestamp": "2026-10-09T09:15:00+05:30",
+        "max_timestamp": "2026-11-28T03:15:00+05:30"
+      },
+      "1d": {
+        "count": 3183,
+        "min_timestamp": "2014-01-01T00:00:00+05:30",
+        "max_timestamp": "2026-11-27T00:00:00+05:30"
+      },
+      "1m": {
+        "count": 3,
+        "min_timestamp": "2026-10-23T09:15:00+05:30",
+        "max_timestamp": "2026-11-28T03:15:00+05:30"
+      },
+      "1wk": {
+        "count": 53,
+        "min_timestamp": "2025-10-20T00:00:00+05:30",
+        "max_timestamp": "2026-10-19T00:00:00+05:30"
+      },
+      "5m": {
+        "count": 15,
+        "min_timestamp": "2026-10-24T13:25:00+05:30",
+        "max_timestamp": "2026-11-28T03:15:00+05:30"
+      }
+    },
+    "total_candles": 3519,
+    "daily_metrics": {
+      "daily_candle_count": 3183,
+      "first_date": "2014-01-01",
+      "last_date": "2026-11-27",
+      "calendar_days": 4714,
+      "total_weekdays": 3368,
+      "approx_exchange_holidays": 185,
+      "coverage_ratio_vs_weekdays": 0.9451,
+      "is_genuine_10y_continuous": true
+    }
+  },
+  "discrepancy_explanation": {
+    "tcs_bse_1778_vs_3179": "In Mission 11.1 report, the author typed '1,778' for TCS BSE based on an unverified theoretical table. The actual PostgreSQL database holds exactly 3,179 daily candles for TCS BSE (ID 14) from 2014-01-01 to 2026-11-26. The coverage matrix JSON (3,179) was correct, whereas the Mission 11.1 markdown report contained a clerical error.",
+    "core_scrips_2752_vs_3183": "In Mission 11.1 report, the author cited '2,752' for RELIANCE, INFY, HDFCBANK, etc., using a generic 250 days/yr heuristic. The actual PostgreSQL database holds exactly 3,183 daily candles for each of these core liquid instruments (2014-01-01 to 2026-11-27). Every core scrip with 10+ year data genuinely contains 3,183 daily bars.",
+    "tcs_id_mapping": "In Mission 11.1 report, TCS BSE was mislabeled as ID 3. In PostgreSQL: ID 2 is TCS NSE, ID 3 is INFY NSE, and ID 14 is TCS BSE."
+  }
+}

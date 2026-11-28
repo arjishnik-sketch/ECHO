@@ -11,7 +11,7 @@ import threading
 import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from sqlalchemy.orm import Session
 
 from backend.app.db.session import SessionLocal
@@ -55,9 +55,20 @@ class MarketCloseScheduler:
         except Exception as exc:
             logger.warning(f"Could not load scheduler state from {self.state_file}: {exc}")
 
-    def _save_state(self):
+    def _save_state(self, state_dict: Optional[Dict[str, Any]] = None):
         """Save persistent execution state to disk."""
         try:
+            if state_dict:
+                if state_dict.get("last_sync_timestamp"):
+                    ts = state_dict["last_sync_timestamp"]
+                    if isinstance(ts, str):
+                        self.last_sync_timestamp = datetime.fromisoformat(ts)
+                    elif isinstance(ts, datetime):
+                        self.last_sync_timestamp = ts
+                else:
+                    self.last_sync_timestamp = None
+                self.last_sync_result = state_dict
+
             self.state_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.state_file, "w", encoding="utf-8") as f:
                 json.dump({
@@ -72,13 +83,28 @@ class MarketCloseScheduler:
     def execute_post_market_sync(
         self,
         db: Optional[Session] = None,
+        symbols: Optional[List[str]] = None,
         generate_predictions: bool = True,
+        force: bool = False,
     ) -> Dict[str, Any]:
         """Execute complete post-market pipeline:
         1. Ingest finalized daily candles for active instruments.
         2. Evaluate mature prospective predictions whose horizon has elapsed.
         3. Generate prospective predictions for top opportunities.
         """
+        # Duplicate suppression check
+        ist_offset = timedelta(hours=5, minutes=30)
+        now_ist = datetime.now(timezone.utc) + ist_offset
+        if not force and self.last_sync_timestamp:
+            last_ist = self.last_sync_timestamp + ist_offset
+            if last_ist.date() == now_ist.date():
+                logger.info(f"Sync already completed today ({last_ist.date()}). Suppressing duplicate run.")
+                return {
+                    "status": "SKIPPED",
+                    "reason": "Already run today",
+                    "last_sync_timestamp": self.last_sync_timestamp.isoformat(),
+                }
+
         close_db = False
         if db is None:
             db = SessionLocal()
@@ -92,8 +118,14 @@ class MarketCloseScheduler:
             now_utc = datetime.now(timezone.utc)
             start_date = (now_utc - timedelta(days=5)).strftime("%Y-%m-%d")
 
-            # 1. Ingest finalized daily candles
-            active_instruments = db.query(Instrument).filter(Instrument.is_active == True).all()
+            # 1. Ingest finalized daily candles (excluding synthetic test fixtures)
+            q = db.query(Instrument).filter(
+                Instrument.is_active == True,
+                Instrument.is_synthetic == False,
+            )
+            if symbols:
+                q = q.filter(Instrument.symbol.in_([s.upper() for s in symbols]))
+            active_instruments = q.all()
             total_active = len(active_instruments)
             synced_count = 0
             candles_added = 0
@@ -151,11 +183,13 @@ class MarketCloseScheduler:
                 "timestamp": now_utc.isoformat(),
                 "total_active_instruments": total_active,
                 "successfully_synced": synced_count,
+                "synced_instruments": synced_count,
                 "candles_updated": candles_added,
                 "predictions_evaluated": eval_metrics["evaluated"],
                 "predictions_expired": eval_metrics["expired"],
                 "predictions_generated": preds_generated,
                 "errors_count": len(errors),
+                "errors": errors,
                 "duration_seconds": duration,
                 "status": "COMPLETED" if len(errors) == 0 else "PARTIAL",
             }
@@ -171,14 +205,49 @@ class MarketCloseScheduler:
             if close_db:
                 db.close()
 
+    def get_status(self) -> Dict[str, Any]:
+        """Return the current scheduler state and last execution metrics."""
+        res = self.last_sync_result or {}
+        return {
+            "is_running": self.is_running,
+            "target_hour_ist": self.target_hour_ist,
+            "target_minute_ist": self.target_minute_ist,
+            "last_sync_timestamp": self.last_sync_timestamp.isoformat() if self.last_sync_timestamp else None,
+            "status": res.get("status", "NEVER_RUN" if not self.last_sync_timestamp else "UNKNOWN"),
+            "synced_instruments": res.get("synced_instruments", 0),
+            "evaluated_predictions": res.get("evaluated_predictions", 0),
+            "generated_predictions": res.get("generated_predictions", 0),
+            "errors": res.get("errors", []),
+            "last_sync_result": res,
+        }
+
+    def _check_missed_run(self, now_ist: Optional[datetime] = None) -> bool:
+        """Check if today is a weekday past the target market-close time and sync was not performed."""
+        ist_offset = timedelta(hours=5, minutes=30)
+        if now_ist is None:
+            now_utc = datetime.now(timezone.utc)
+            now_ist = now_utc + ist_offset
+
+        is_weekday = now_ist.weekday() < 5
+        already_synced_today = False
+        if self.last_sync_timestamp:
+            last_ist = self.last_sync_timestamp + ist_offset
+            if last_ist.date() == now_ist.date():
+                already_synced_today = True
+
+        past_target = (
+            now_ist.hour > self.target_hour_ist
+            or (now_ist.hour == self.target_hour_ist and now_ist.minute >= self.target_minute_ist)
+        )
+        return is_weekday and past_target and not already_synced_today
+
     def _scheduler_loop(self):
         """Internal background loop checking for scheduled market close window and missed runs."""
         logger.info("Market-close scheduler daemon loop active.")
         while self.is_running:
             try:
-                now_utc = datetime.now(timezone.utc)
                 ist_offset = timedelta(hours=5, minutes=30)
-                now_ist = now_utc + ist_offset
+                now_ist = datetime.now(timezone.utc) + ist_offset
 
                 is_weekday = now_ist.weekday() < 5
                 
@@ -195,12 +264,8 @@ class MarketCloseScheduler:
                     now_ist.minute == self.target_minute_ist
                 )
 
-                # Check missed-run recovery: weekday, past target hour, but not yet synced today
-                is_missed_run = (
-                    is_weekday and 
-                    (now_ist.hour > self.target_hour_ist or (now_ist.hour == self.target_hour_ist and now_ist.minute > self.target_minute_ist)) and
-                    not already_synced_today
-                )
+                # Check missed-run recovery
+                is_missed_run = self._check_missed_run(now_ist=now_ist)
 
                 if is_weekday and not already_synced_today:
                     if is_target_time or is_missed_run:
@@ -231,3 +296,14 @@ class MarketCloseScheduler:
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=2.0)
         logger.info("MarketCloseScheduler background daemon stopped.")
+
+
+_global_scheduler: Optional[MarketCloseScheduler] = None
+
+def get_market_close_scheduler() -> MarketCloseScheduler:
+    """Retrieve or create the singleton instance of MarketCloseScheduler."""
+    global _global_scheduler
+    if _global_scheduler is None:
+        from backend.app.api.v1.endpoints.market_data import _scheduler
+        _global_scheduler = _scheduler
+    return _global_scheduler

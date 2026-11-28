@@ -39,11 +39,11 @@ def get_universe_status(
     db: Session = Depends(get_db),
     _auth=Depends(require_role("viewer")),
 ) -> UniverseStatusResponse:
-    total_inst = db.query(Instrument).count()
-    nse_inst = db.query(Instrument).filter(Instrument.exchange_code == "NSE").count()
-    bse_inst = db.query(Instrument).filter(Instrument.exchange_code == "BSE").count()
-    global_inst = db.query(Instrument).filter(Instrument.exchange_code.in_(["NASDAQ", "NYSE", "AMEX"])).count()
-    active_inst = db.query(Instrument).filter(Instrument.is_active.is_(True)).count()
+    total_inst = db.query(Instrument).filter(Instrument.is_synthetic.is_(False)).count()
+    nse_inst = db.query(Instrument).filter(Instrument.exchange_code == "NSE", Instrument.is_synthetic.is_(False)).count()
+    bse_inst = db.query(Instrument).filter(Instrument.exchange_code == "BSE", Instrument.is_synthetic.is_(False)).count()
+    global_inst = db.query(Instrument).filter(Instrument.exchange_code.in_(["NASDAQ", "NYSE", "AMEX"]), Instrument.is_synthetic.is_(False)).count()
+    active_inst = db.query(Instrument).filter(Instrument.is_active.is_(True), Instrument.is_synthetic.is_(False)).count()
 
     # Backfill metrics from instrument_backfill_status
     indexed_cnt = db.query(InstrumentBackfillStatus).filter(InstrumentBackfillStatus.status == "SYNCED").count()

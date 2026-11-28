@@ -1,0 +1,97 @@
+{
+  "milestone": "MISSION_11_2",
+  "title": "Final Integrity Verification & Operational Acceptance Closure",
+  "timestamp_ist": "2026-11-28T10:32:00+05:30",
+  "files": [
+    {
+      "path": "REPORTS/MISSION_11_2_EXECUTIVE_SUMMARY.md",
+      "category": "REPORTS",
+      "size_bytes": 9398,
+      "sha256": "c39789ca839bdcbf05581616c1ffae956f6b01e987ca716c22ecca0ff1842b94"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_HISTORICAL_COVERAGE_RECONCILIATION.md",
+      "category": "REPORTS",
+      "size_bytes": 8050,
+      "sha256": "67f27d7fb98aa119201a347e4a3c8ce80f265cb7f4833480d45fcf894757fa3d"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_REGRESSION_AND_ACCEPTANCE_CLOSURE.md",
+      "category": "REPORTS",
+      "size_bytes": 6956,
+      "sha256": "a3e8a559d4e0496d28c534dd864c1626d95ecab8fd91bf4e08293c7c23266278"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_SCHEDULER_E2E_ACCEPTANCE.md",
+      "category": "REPORTS",
+      "size_bytes": 6444,
+      "sha256": "83c1f808ffa92d8a38d0b1c6400a85d13c18b3e541ef691571d670e2548e8ccc"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_SECURITY_VERIFICATION.md",
+      "category": "REPORTS",
+      "size_bytes": 5345,
+      "sha256": "663c15c1a996bf6d8ae91a401c9edf2f337dbc3cf0cc03f4eaf78763dc672bb2"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_SYNTHETIC_ISOLATION_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 7587,
+      "sha256": "901a3ab108f8a11eea93111c0df30b377e067f71e0cbb1e9d5db7d8426dbd989"
+    },
+    {
+      "path": "REPORTS/MISSION_11_2_TEMPORAL_AND_TIMEZONE_PROVENANCE.md",
+      "category": "REPORTS",
+      "size_bytes": 6672,
+      "sha256": "25208c2d340bfac42fe7d65ae8c37a08b28c0987f7f77c49744eb9e5f07baa41"
+    },
+    {
+      "path": "EVIDENCE/canonical_instrument_coverage_matrix.json",
+      "category": "EVIDENCE",
+      "size_bytes": 99932,
+      "sha256": "876042eee10a1d0ac344e8b56c9d6635b9547eae21d6ae7b544c029be5952f7e"
+    },
+    {
+      "path": "EVIDENCE/ground_truth_audit.json",
+      "category": "EVIDENCE",
+      "size_bytes": 11038,
+      "sha256": "185ce7594f5cf3b27e10edd5936e9b0698eecaa094ede802b899266cfdf6394c"
+    },
+    {
+      "path": "EVIDENCE/tcs_and_core_scrips_reconciliation.json",
+      "category": "EVIDENCE",
+      "size_bytes": 4021,
+      "sha256": "ebf4d6ee9bf3e4568d21a8e8109c1a699f2c0586f2be784ffecbd78f43688179"
+    },
+    {
+      "path": "EVIDENCE/temporal_and_timezone_provenance.json",
+      "category": "EVIDENCE",
+      "size_bytes": 9040,
+      "sha256": "4971e4ccb50dc01f712775fcce02b1aa48a6dc14357f237cf6b2d183e534fd9f"
+    },
+    {
+      "path": "TEST_RESULTS/eslint_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 146,
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964"
+    },
+    {
+      "path": "TEST_RESULTS/frontend_build_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 3344,
+      "sha256": "3ca3a2c60ee5827fc804b1874d71b262088c731720071617d9d2044b0b5c01db"
+    },
+    {
+      "path": "TEST_RESULTS/full_pytest_regression_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 35164,
+      "sha256": "7602ec3be9e5319c3de73ee527a1ac39a56fe3ac6f6d1b3f4e814e453399a3c7"
+    },
+    {
+      "path": "TEST_RESULTS/tsc_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

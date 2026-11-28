@@ -119,6 +119,7 @@ def get_instruments(
     market: Optional[str] = None,
     query: Optional[str] = None,
     is_active: Optional[bool] = None,
+    include_synthetic: bool = False,
     limit: int = 50,
     offset: int = 0,
 ) -> Tuple[int, List[Instrument]]:
@@ -126,6 +127,8 @@ def get_instruments(
     ensure_seed_universe(db)
     q = db.query(Instrument)
 
+    if not include_synthetic:
+        q = q.filter(Instrument.is_synthetic.is_(False))
     if market:
         q = q.filter(Instrument.exchange_code == market.upper())
     if is_active is not None:

@@ -1,0 +1,2 @@
+ERROR Finnhub: HTTP Error 401: Unauthorized (652.75ms)
+SUCCESS Twelve Data demo: AAPL 5 bars, last: 2026-11-27, 316.17ms

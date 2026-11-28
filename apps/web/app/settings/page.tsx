@@ -30,6 +30,7 @@ import {
 } from "@/lib/api";
 import { useProvider } from "@/context/ProviderContext";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
+import { DataSourceMonitor } from "@/components/DataSourceMonitor";
 
 export default function SettingsPage() {
   const {
@@ -136,6 +137,9 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {/* Mission 13 Data Sources & Feeds Monitor */}
+      <DataSourceMonitor />
 
       {/* Provider Switcher & Runtime Routing (Phase 5) */}
       <div className="rounded-xl border border-border bg-surface p-6 shadow-xl space-y-6">

@@ -1,0 +1,208 @@
+{
+  "timestamp_utc": "2026-11-28T23:16:52.549950+00:00",
+  "providers_tested": {
+    "yahoo_finance": {
+      "status": "PASS",
+      "instruments": {
+        "RELIANCE": {
+          "http_status": 200,
+          "response_time_ms": 295.54,
+          "last_price": 1382.6,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "TCS": {
+          "http_status": 200,
+          "response_time_ms": 196.98,
+          "last_price": 2572.5,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "INFY": {
+          "http_status": 200,
+          "response_time_ms": 231.2,
+          "last_price": 1151.3,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "HDFCBANK": {
+          "http_status": 200,
+          "response_time_ms": 233.14,
+          "last_price": 857.25,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "ICICIBANK": {
+          "http_status": 200,
+          "response_time_ms": 248.3,
+          "last_price": 1593.4,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "NIFTY50": {
+          "http_status": 200,
+          "response_time_ms": 204.88,
+          "last_price": 25607.2,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "SENSEX": {
+          "http_status": 200,
+          "response_time_ms": 225.09,
+          "last_price": 83339.26,
+          "currency": "INR",
+          "candle_count": 5,
+          "last_timestamp": 1795751100,
+          "data_completeness": "COMPLETE"
+        },
+        "AAPL": {
+          "http_status": 200,
+          "response_time_ms": 234.92,
+          "last_price": 358.54,
+          "currency": "USD",
+          "candle_count": 5,
+          "last_timestamp": 1795789800,
+          "data_completeness": "COMPLETE"
+        },
+        "MSFT": {
+          "http_status": 200,
+          "response_time_ms": 228.98,
+          "last_price": 492.85,
+          "currency": "USD",
+          "candle_count": 5,
+          "last_timestamp": 1795789800,
+          "data_completeness": "COMPLETE"
+        },
+        "NVDA": {
+          "http_status": 200,
+          "response_time_ms": 224.85,
+          "last_price": 150.49,
+          "currency": "USD",
+          "candle_count": 5,
+          "last_timestamp": 1795789800,
+          "data_completeness": "COMPLETE"
+        },
+        "SPY": {
+          "http_status": 200,
+          "response_time_ms": 216.48,
+          "last_price": 728.32,
+          "currency": "USD",
+          "candle_count": 5,
+          "last_timestamp": 1795789800,
+          "data_completeness": "COMPLETE"
+        },
+        "QQQ": {
+          "http_status": 200,
+          "response_time_ms": 222.73,
+          "last_price": 650.99,
+          "currency": "USD",
+          "candle_count": 5,
+          "last_timestamp": 1795789800,
+          "data_completeness": "COMPLETE"
+        }
+      },
+      "notes": "Tested via Yahoo Finance query endpoints"
+    },
+    "stooq": {
+      "status": "PASS",
+      "instruments": {
+        "AAPL": {
+          "http_status": 200,
+          "response_time_ms": 731.11,
+          "rows_returned": 2,
+          "last_date": "</script></body></html>",
+          "last_close": null,
+          "data_completeness": "PARTIAL"
+        },
+        "MSFT": {
+          "http_status": 200,
+          "response_time_ms": 454.13,
+          "rows_returned": 2,
+          "last_date": "</script></body></html>",
+          "last_close": null,
+          "data_completeness": "PARTIAL"
+        },
+        "NVDA": {
+          "http_status": 200,
+          "response_time_ms": 436.98,
+          "rows_returned": 2,
+          "last_date": "</script></body></html>",
+          "last_close": null,
+          "data_completeness": "PARTIAL"
+        },
+        "SPY": {
+          "http_status": 200,
+          "response_time_ms": 452.64,
+          "rows_returned": 2,
+          "last_date": "</script></body></html>",
+          "last_close": null,
+          "data_completeness": "PARTIAL"
+        },
+        "QQQ": {
+          "http_status": 200,
+          "response_time_ms": 459.13,
+          "rows_returned": 2,
+          "last_date": "</script></body></html>",
+          "last_close": null,
+          "data_completeness": "PARTIAL"
+        }
+      },
+      "notes": "Tested via Stooq CSV download endpoints"
+    },
+    "tejhq": {
+      "status": "PASS",
+      "info": {
+        "http_status": 200,
+        "response_time_ms": 318.55,
+        "dataset_id": "tejhq/indian-markets",
+        "downloads": 15538,
+        "tags": [
+          "task_categories:time-series-forecasting",
+          "task_categories:tabular-classification",
+          "language:en",
+          "license:other",
+          "size_categories:10M<n<100M",
+          "format:parquet",
+          "modality:tabular",
+          "modality:text"
+        ],
+        "last_modified": "2026-11-28T00:03:24.000Z",
+        "data_completeness": "AVAILABLE"
+      },
+      "notes": "TejHQ dataset metadata verified on HuggingFace Hub"
+    },
+    "nse_public_reports": {
+      "status": "PASS",
+      "http_status": 200,
+      "response_time_ms": 322.35,
+      "market_state": "Close",
+      "notes": "Direct access confirmed. Note: NSE Data Policy prohibits unlicensed automated redistribution of live feeds."
+    },
+    "finnhub": {
+      "status": "FAILED",
+      "error": "HTTP Error 401: Unauthorized",
+      "response_time_ms": 652.75
+    },
+    "twelve_data": {
+      "status": "PASS",
+      "http_status": 200,
+      "response_time_ms": 316.17,
+      "bars_returned": 5,
+      "last_datetime": "2026-11-27",
+      "rate_limit": "8 requests/min, 800/day on free tier"
+    }
+  },
+  "data_discrepancies": []
+}

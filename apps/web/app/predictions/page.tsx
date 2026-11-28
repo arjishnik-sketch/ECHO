@@ -421,17 +421,33 @@ export default function PredictionsValidationPage() {
         </div>
       </div>
 
-      {/* Disclaimers & Calibration Transparency Note */}
-      <div className="rounded-lg border border-border bg-surface/60 p-3.5 text-xs text-slate-400 flex items-start space-x-3">
-        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="font-semibold text-slate-300">
-            Statistical Uncertainty & Calibration Disclosure
+      {/* Institutional Prediction Metrics Taxonomy & Governance Banner */}
+      <div className="rounded-lg border border-border bg-[#070b14] p-4 text-xs font-mono space-y-3">
+        <div className="flex items-center space-x-2 text-primary font-bold tracking-wider text-[11px] uppercase">
+          <Info className="w-4 h-4 text-primary" />
+          <span>ECHO Quantitative Metrics Taxonomy (Strict Boundary Definitions)</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-[11px] leading-relaxed">
+          <div className="rounded border border-border bg-surface p-2.5">
+            <span className="text-primary font-bold block mb-1">1. MODEL PROBABILITY</span>
+            <span className="text-slate-400">Continuous internal probability score $P \in [0, 1]$. Represents mathematical likelihood of directional advance, distinct from empirical profit.</span>
           </div>
-          <p className="leading-relaxed text-[11px]">
-            {metrics?.disclaimer ||
-              "Heuristic composite scores (0-100) indicate qualitative multi-factor evidence agreement. They are NOT calibrated probabilities of profit. Sample sizes below 30 are designated PILOT status with wide Wilson score confidence intervals."}
-          </p>
+          <div className="rounded border border-border bg-surface p-2.5">
+            <span className="text-amber-400 font-bold block mb-1">2. MODEL CONFIDENCE</span>
+            <span className="text-slate-400">Evidence provenance and source reliability index $C \in [0, 1]$. Never presented as prediction accuracy or profit guarantee.</span>
+          </div>
+          <div className="rounded border border-border bg-surface p-2.5">
+            <span className="text-emerald-400 font-bold block mb-1">3. HISTORICAL ACCURACY</span>
+            <span className="text-slate-400">Out-of-sample directional hit rate realized strictly upon finalized candle evaluations. Zero lookahead leakage.</span>
+          </div>
+          <div className="rounded border border-border bg-surface p-2.5">
+            <span className="text-teal font-bold block mb-1">4. STATISTICAL SIGNIFICANCE</span>
+            <span className="text-slate-400">Wilson score 95% confidence intervals derived from evaluated sample size $N$. $N &lt; 30$ flagged as PILOT.</span>
+          </div>
+          <div className="rounded border border-border bg-surface p-2.5">
+            <span className="text-purple-400 font-bold block mb-1">5. EXPECTED RETURN</span>
+            <span className="text-slate-400">Expected return distribution derived from empirically matched historical analogues over the active horizon.</span>
+          </div>
         </div>
       </div>
 

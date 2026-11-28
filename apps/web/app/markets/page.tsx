@@ -21,9 +21,10 @@ import {
   Instrument,
   CandlesResponse,
 } from "@/lib/api";
-import { CandleChart } from "@/components/CandleChart";
+import { TradingChart } from "@/components/TradingChart";
 import { useProvider } from "@/context/ProviderContext";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
+import { formatPrice, formatChange } from "@/lib/formatters";
 
 export default function MarketsPage() {
   const { selectedProvider, providerChangeKey } = useProvider();
@@ -195,10 +196,16 @@ export default function MarketsPage() {
             </div>
           ) : candlesData && candlesData.candles.length > 0 ? (
             <div className="space-y-2">
-              <CandleChart
+              <TradingChart
                 candles={candlesData.candles}
-                symbol={`${activeInstrument.symbol} (${activeInstrument.exchange_code})`}
+                symbol={activeInstrument.symbol}
+                exchange={activeInstrument.exchange_code}
                 timeframe={timeframe}
+                onTimeframeChange={setTimeframe}
+                currency={activeInstrument.currency}
+                height={460}
+                showIndicators={true}
+                showVolume={true}
               />
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-3 py-1.5 bg-surface/60 rounded-lg border border-border/60">
                 <DataProvenanceBadge

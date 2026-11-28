@@ -38,7 +38,7 @@ import {
   LiveIndicatorRead,
   MultiHorizonEnvelopesResponse,
 } from "@/lib/api";
-import { CandleChart } from "@/components/CandleChart";
+import { TradingChart } from "@/components/TradingChart";
 import { useProvider } from "@/context/ProviderContext";
 import { MovementBadge } from "@/components/MovementBadge";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
@@ -266,10 +266,16 @@ export default function InstrumentDetailPage() {
       {/* Candlestick Chart */}
       {candlesData && candlesData.candles.length > 0 && (
         <div className="space-y-2">
-          <CandleChart
+          <TradingChart
             candles={candlesData.candles}
-            symbol={`${instrument.symbol} (${instrument.exchange_code})`}
+            symbol={instrument.symbol}
+            exchange={instrument.exchange_code}
             timeframe={timeframe}
+            onTimeframeChange={setTimeframe}
+            currency={instrument.currency}
+            height={500}
+            showIndicators={true}
+            showVolume={true}
           />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-2 py-1 bg-surface/50 rounded-lg border border-border/50">
             <div className="flex items-center space-x-2">

@@ -9,13 +9,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "#060913",
-        surface: "#0d1424",
-        "surface-elevated": "#131c31",
-        "surface-highlight": "#19253f",
-        border: "#1c263c",
-        "border-light": "#25334e",
-        // Primary Icy Blue for navigation & focus
+        background: "#050811",
+        surface: "#0a0f1d",
+        "surface-elevated": "#111827",
+        "surface-highlight": "#172033",
+        border: "#162032",
+        "border-light": "#23324c",
+        // Primary Electric Cyan for navigation, active items & focus
         primary: {
           DEFAULT: "#38bdf8",
           hover: "#7dd3fc",
@@ -35,9 +35,9 @@ module.exports = {
         },
         // Price Movement: Muted Coral for negative losses
         coral: {
-          DEFAULT: "#fb7185",
-          dark: "#f43f5e",
-          glow: "rgba(251, 113, 133, 0.15)",
+          DEFAULT: "#f43f5e",
+          dark: "#e11d48",
+          glow: "rgba(244, 63, 94, 0.15)",
         },
         warning: "#f59e0b",
       },

@@ -1,0 +1,239 @@
+{
+  "mission": "13",
+  "title": "Institutional Trading Terminal UI / UX Transformation & Provider Expansion",
+  "baseline_commit": "55e217f8a7e584f3299c855a420ba42c17dbef3c",
+  "timestamp_utc": "2026-11-28T23:24:39.814930+00:00",
+  "total_files": 44,
+  "files": [
+    {
+      "path": "docs/ui/MISSION_13_UI_RESEARCH_AND_ARCHITECTURE.md",
+      "sha256": "c6135db8b26733202507833170bf3b1cf0221fb9a98d4f9aeb70b5c16b7d46dd",
+      "bytes": 9595
+    },
+    {
+      "path": "docs/ui/MISSION_13_DESIGN_SYSTEM.md",
+      "sha256": "a9f3cb91d24d5869199ac56b3d4ed84feb8917e4a7f835a632b925d2bd508cc3",
+      "bytes": 4752
+    },
+    {
+      "path": "docs/ui/MISSION_13_API_INTEGRATION_MAP.md",
+      "sha256": "377a800e51b12423e34c69248b10540e2b3b3633f60f324cec78dbe57280e470",
+      "bytes": 5039
+    },
+    {
+      "path": "docs/data/MISSION_13_FREE_DATA_PROVIDER_COMPARISON.md",
+      "sha256": "1948399b95fb2cac3e16b053bf95276d78d42d06640554d342ab71ac8ac4606f",
+      "bytes": 6699
+    },
+    {
+      "path": "docs/data/MISSION_13_DATA_QUALITY_COMPARISON.md",
+      "sha256": "a21c623fd53396972258be0b1f835a4abbfa861ef039bf820c5ad1df4ce87ca5",
+      "bytes": 3299
+    },
+    {
+      "path": "docs/data/MISSION_13_DATA_LICENSING_MATRIX.md",
+      "sha256": "bac0e4503a9a2bf1a00200da631558516cf4a1102f8ea881203a39012119e2a9",
+      "bytes": 3463
+    },
+    {
+      "path": "docs/data/MISSION_13_PROVIDER_ARCHITECTURE.md",
+      "sha256": "21fcff5a1bacef78969adf49fb55c98cc046e4bf4e877ae29b049d12bc5cde7a",
+      "bytes": 4284
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_IMPLEMENTATION_REPORT.md",
+      "sha256": "986680667cafd39b11678f79efd952febbb5041b5853eef02a53b7b25726778e",
+      "bytes": 4756
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_TEST_REPORT.md",
+      "sha256": "ec3cd532bff6989921bab6e87ed27b87e40e43e84862d73acad6d26c4d784ed8",
+      "bytes": 2192
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_VISUAL_QA_REPORT.md",
+      "sha256": "659a033d50431a934e5ccb44ebdd11127c467ff68d2758db882fd43501d35337",
+      "bytes": 4276
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PERFORMANCE_REPORT.md",
+      "sha256": "9831f2225517df78027605410ec0293fea89f4c259da3bbbcfa2231a2c855b31",
+      "bytes": 1972
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_KNOWN_LIMITATIONS.md",
+      "sha256": "99cf655d1e12a57d3e5712a455021658d675685222e609a6dc7a77f31d199a69",
+      "bytes": 1939
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_REPORT.md",
+      "sha256": "6a1013bc33a5b8d011f7275ec081c3407da75355c5a3948125bed92a1dd11d37",
+      "bytes": 3544
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_DATA_SOURCE_COST_ANALYSIS.md",
+      "sha256": "8d07fdf46b048143a54da19c2d946281a4f658934ee51332cb93492705f9cf01",
+      "bytes": 3487
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/PROVIDER_TEST_SUMMARY.json",
+      "sha256": "67a34f7680cb306f561229d836f164f9e2367b9698cce468270a4828f096ab28",
+      "bytes": 6399
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/yahoo_finance_test.log",
+      "sha256": "6423a5b8646d64c3ee9493e7f9b26bf4753488e5c9a6a03245182097f83ca184",
+      "bytes": 752
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/stooq_test.log",
+      "sha256": "d89a0e03433155a1468fcd4aed7ff6080296dbf5adfeefd0f6c2c4c32c704e6d",
+      "bytes": 461
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/tejhq_test.log",
+      "sha256": "7ecb05da07920e680e87a1b47b616e82d8e87a924ba437198c135cfc9852caf5",
+      "bytes": 114
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/nse_public_reports_test.log",
+      "sha256": "13b607a626d29629c253cf9923808cc3b8ac2399c75cd544f0860f8fb0c74c20",
+      "bytes": 48
+    },
+    {
+      "path": "artifacts/mission_13/MISSION_13_PROVIDER_TEST_RAW_LOGS/global_gateways_test.log",
+      "sha256": "d58cc088d21420f0f49b69ee77b156a2fc95dbb640cd94e44de61357764f4063",
+      "bytes": 123
+    },
+    {
+      "path": "apps/web/app/page.tsx",
+      "sha256": "79d6dbbe6635677b58f2023a1576aae0fe5da4c1bd1f4ed7d714ba75876e8b0b",
+      "bytes": 195
+    },
+    {
+      "path": "apps/web/app/layout.tsx",
+      "sha256": "6c426e3a0d0c93993bfdd410362bd8b7572d563bd1a4ce2023ded1d482239dce",
+      "bytes": 778
+    },
+    {
+      "path": "apps/web/app/globals.css",
+      "sha256": "5e38e4455948df94eb22b5b4a28b62fb08fb14c7d6b77494a5a605d92c2e25da",
+      "bytes": 1314
+    },
+    {
+      "path": "apps/web/tailwind.config.js",
+      "sha256": "a344afa29362b4277beb8084971d0386c622a8f0278b84ee8d8915e5679c907d",
+      "bytes": 1744
+    },
+    {
+      "path": "apps/web/lib/formatters.ts",
+      "sha256": "14783b87d137b087ccc1764a6c64ab60c59438409622fcbce0a7d682af4e337a",
+      "bytes": 2766
+    },
+    {
+      "path": "apps/web/components/TradingChart.tsx",
+      "sha256": "65a447dd5d5877214e02b3c4eb735750a25671d2a7eecf3fe0688ec4ee17761e",
+      "bytes": 16652
+    },
+    {
+      "path": "apps/web/components/Sidebar.tsx",
+      "sha256": "9062b3948bdd041dfb41f96b5abd070fe834d6ba3e6ce3f97c249dfb92aa17d3",
+      "bytes": 5232
+    },
+    {
+      "path": "apps/web/components/Header.tsx",
+      "sha256": "43ac76b2e4ceb7785f7af2e8dfcf0fc1a82ca9205e83c88343fc6bb786698804",
+      "bytes": 6318
+    },
+    {
+      "path": "apps/web/components/WorkstationShell.tsx",
+      "sha256": "0e91b8459de2b64ce0644d49d6430dfe39b42948eba2cd3b6b4ab7e9768a83fa",
+      "bytes": 1204
+    },
+    {
+      "path": "apps/web/components/CommandPalette.tsx",
+      "sha256": "ea2173398a5b92bd972eb564d79261972d293c341cc58bf15c6a5b216048b1af",
+      "bytes": 7922
+    },
+    {
+      "path": "apps/web/components/KeyboardShortcutsModal.tsx",
+      "sha256": "1ceadac4d42965878d07566ea7068597f961d6ef7979d13d432ff22ae08b4fba",
+      "bytes": 2514
+    },
+    {
+      "path": "apps/web/components/DataSourceMonitor.tsx",
+      "sha256": "7a23ad2900dee13d95b4687b01402b8f55c3bd67ddca79a09b7b771492e47223",
+      "bytes": 8678
+    },
+    {
+      "path": "apps/web/components/terminal/TerminalWorkspace.tsx",
+      "sha256": "c335076c84276c65f904134db0fd2e2cdbce56e94f5619f2a199485333b77b91",
+      "bytes": 6858
+    },
+    {
+      "path": "apps/web/components/terminal/MarketTickerRibbon.tsx",
+      "sha256": "4d1fb02b38f360f051cf58f9472a7be1b44421851b3aa4c5c20c219847d40f7e",
+      "bytes": 3517
+    },
+    {
+      "path": "apps/web/components/terminal/WatchlistPanel.tsx",
+      "sha256": "e1733b20c23e602a1ea014d74d419be8049a792adcba00f77840d13e4cc245e4",
+      "bytes": 5570
+    },
+    {
+      "path": "apps/web/components/terminal/SignalStreamPanel.tsx",
+      "sha256": "3ac82377698df5cf8bf7f6d083c8b5a2af18f99ac21119cade8a1c50f32ba3f5",
+      "bytes": 5575
+    },
+    {
+      "path": "apps/web/components/terminal/ScannerHighlights.tsx",
+      "sha256": "f043b3f2e4213244f78f1fa73e8d00ba3a50c36549c8c59641bc011f6e5a0b12",
+      "bytes": 4616
+    },
+    {
+      "path": "apps/web/components/terminal/MarketRegimeWidget.tsx",
+      "sha256": "a9d76dedecc173b630fa30480350d038e22272909fd63fedbb0c9c1e47ce248c",
+      "bytes": 2844
+    },
+    {
+      "path": "apps/web/app/portfolio/page.tsx",
+      "sha256": "974a3c78911c2a7333d6ac3fff1d681bfcf2fdf9d8c8da701749747c4b378392",
+      "bytes": 13871
+    },
+    {
+      "path": "apps/web/app/markets/page.tsx",
+      "sha256": "005cd6d567ddfbb7f58416caf33b481696df37192e8398d27c0a4d893e3af271",
+      "bytes": 14359
+    },
+    {
+      "path": "apps/web/app/instruments/[id]/page.tsx",
+      "sha256": "657d5a8b5756afc1db441f22935827962a39c832289b31d4aa82d096cb15c307",
+      "bytes": 21286
+    },
+    {
+      "path": "apps/web/app/predictions/page.tsx",
+      "sha256": "0607c63028c0695ad275dd46709fb4c5f295610e86190a996ce79b745bd396af",
+      "bytes": 52522
+    },
+    {
+      "path": "backend/scripts/test_market_data_providers.py",
+      "sha256": "7b190133952fc23fcea33326577ff280e872fb82f75e907763420f948e42d8e5",
+      "bytes": 14461
+    },
+    {
+      "path": "backend/scripts/package_mission_13.py",
+      "sha256": "d61330ba357f3eaadb673b0ad29570b666b862bc38dae6495479bf245564320d",
+      "bytes": 7351
+    }
+  ],
+  "verification_summary": {
+    "frontend_eslint_clean": true,
+    "frontend_typescript_clean": true,
+    "frontend_production_build_clean": true,
+    "static_pages_compiled": 15,
+    "backend_regression_tests_passed": 313,
+    "backend_regression_tests_failed": 0,
+    "providers_empirically_tested": 5,
+    "all_gates_passed": true
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "mission": "MISSION_11",
+  "title": "Indian Market Data Scale & 10-Year Historical Ingestion",
+  "file_count": 18,
+  "files": [
+    {
+      "relative_path": "REPORTS/MISSION_11_DATA_HYGIENE_REPORT.md",
+      "size_bytes": 4389,
+      "sha256": "f87fac7209a0f6648b1b1e80ad6e3587232253b2ff1633ad393ac752a74a2a1d"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_EXECUTIVE_SUMMARY.md",
+      "size_bytes": 4985,
+      "sha256": "eb381f1d89867ed245586dc5944e39dbe8672aab11168c7729c985b3ff2d7a67"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_INGESTION_PIPELINE_AUDIT.md",
+      "size_bytes": 3814,
+      "sha256": "76b7cf997d69902ef99896aae03c2cdaa3c48c18520e1247ff8701c28b52e2e9"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_MARKET_CLOSE_SCHEDULER_AUDIT.md",
+      "size_bytes": 4032,
+      "sha256": "b6dca0312d8b2685bce8a08d84dd791c23267d9d1989689d4855821dc3d345dc"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_NEXT_MILESTONE_PLAN.md",
+      "size_bytes": 4529,
+      "sha256": "e551f7a925e026d78fff86d9875960d6c2d95452b1dd76dfd6467744e3d142a3"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_TEST_EXECUTION_REPORT.md",
+      "size_bytes": 4910,
+      "sha256": "7abbaeb8ee4d7c624f5d800220e36ed99dc6e976a4cc6fb85d7753ba55905cd9"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_11_UNIVERSE_CATALOG_SPECIFICATION.md",
+      "size_bytes": 5421,
+      "sha256": "2327eb127732ea3aecce8e9d4637c42177fbc20049ca765d517491ae5b907fec"
+    },
+    {
+      "relative_path": "EVIDENCE/database_hygiene_audit.json",
+      "size_bytes": 292,
+      "sha256": "8dbf4c2e756c84dd745e95cb8518871b5eacb1f911dc1a6f17d9e9f76b25a642"
+    },
+    {
+      "relative_path": "EVIDENCE/generate_mission_11_evidence.py",
+      "size_bytes": 3272,
+      "sha256": "d74a3f09cc30f5a4682281941ff3816720c4d770bc35f01652a1ecb8b61061d4"
+    },
+    {
+      "relative_path": "EVIDENCE/git_commit_history.txt",
+      "size_bytes": 8808,
+      "sha256": "c41068b94e2c4cf879bbfb1900d8d2a484cee8af7ff4ad4220514e2e05cd72f5"
+    },
+    {
+      "relative_path": "EVIDENCE/git_status.txt",
+      "size_bytes": 2240,
+      "sha256": "813b6930db5fd4c064bea34c953cd2884eb40c19dd0ed8ec99812e114037b738"
+    },
+    {
+      "relative_path": "EVIDENCE/ingested_candle_summary.json",
+      "size_bytes": 26582,
+      "sha256": "d683f2c058c619f18caa29fb6697b0a608d170a59de78ced0cf71b7865742b2e"
+    },
+    {
+      "relative_path": "EVIDENCE/nifty100_universe_catalog.json",
+      "size_bytes": 31515,
+      "sha256": "12e50628a5b7244578debdcd89fdc4f3071fcb974efafdd9b6f9be5ce862ea9b"
+    },
+    {
+      "relative_path": "EVIDENCE/scheduler_status.json",
+      "size_bytes": 170,
+      "sha256": "7f6bda6c93f11337957b5e996008216e48eca14a78326ef7ee952fc30231ebd9"
+    },
+    {
+      "relative_path": "TEST_RESULTS/eslint_output.txt",
+      "size_bytes": 146,
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964"
+    },
+    {
+      "relative_path": "TEST_RESULTS/frontend_build_output.txt",
+      "size_bytes": 1762,
+      "sha256": "c32cf9733f29a0c8dacf6e52d6b6e2ce9e089a0dd7c26276a54771694503c478"
+    },
+    {
+      "relative_path": "TEST_RESULTS/pytest_output.txt",
+      "size_bytes": 3640,
+      "sha256": "f47041005d120a588b68267e88e31391a3d65dbfdd8f89ef04022cfd98bd1409"
+    },
+    {
+      "relative_path": "TEST_RESULTS/tsc_output.txt",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

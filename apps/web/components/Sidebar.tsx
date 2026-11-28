@@ -15,6 +15,8 @@ import {
   Radar,
   SlidersHorizontal,
   ShieldCheck,
+  Compass,
+  Microscope,
 } from "lucide-react";
 
 interface NavItem {
@@ -25,6 +27,8 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
+  { label: "Autonomous Discovery", href: "/discovery", icon: Compass },
+  { label: "Deep Stock Analysis", href: "/instruments/1", icon: Microscope },
   { label: "Markets", href: "/markets", icon: TrendingUp },
   { label: "Market Scanner", href: "/scanner", icon: SlidersHorizontal },
   { label: "Validation Ledger", href: "/predictions", icon: ShieldCheck },

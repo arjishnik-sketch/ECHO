@@ -1,0 +1,1055 @@
+[
+  {
+    "instrument_id": 1,
+    "symbol": "RELIANCE",
+    "exchange_code": "NSE",
+    "provider_ticker": "RELIANCE.NS",
+    "candles_count": 3519,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-28"
+  },
+  {
+    "instrument_id": 2,
+    "symbol": "TCS",
+    "exchange_code": "NSE",
+    "provider_ticker": "TCS.NS",
+    "candles_count": 3183,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 3,
+    "symbol": "INFY",
+    "exchange_code": "NSE",
+    "provider_ticker": "INFY.NS",
+    "candles_count": 3433,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 4,
+    "symbol": "HDFCBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "HDFCBANK.NS",
+    "candles_count": 3183,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 5,
+    "symbol": "NIFTY50",
+    "exchange_code": "NSE",
+    "provider_ticker": "^NSEI",
+    "candles_count": 3169,
+    "earliest_date": "2014-01-02",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 6,
+    "symbol": "AAPL",
+    "exchange_code": "NASDAQ",
+    "provider_ticker": "AAPL",
+    "candles_count": 256,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-11-28"
+  },
+  {
+    "instrument_id": 7,
+    "symbol": "MSFT",
+    "exchange_code": "NASDAQ",
+    "provider_ticker": "MSFT",
+    "candles_count": 251,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-10-23"
+  },
+  {
+    "instrument_id": 8,
+    "symbol": "SPY",
+    "exchange_code": "NYSE",
+    "provider_ticker": "SPY",
+    "candles_count": 251,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-10-23"
+  },
+  {
+    "instrument_id": 9,
+    "symbol": "QQQ",
+    "exchange_code": "NASDAQ",
+    "provider_ticker": "QQQ",
+    "candles_count": 251,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-10-23"
+  },
+  {
+    "instrument_id": 10,
+    "symbol": "BAJAJINDEF",
+    "exchange_code": "NSE",
+    "provider_ticker": "BAJAJINDEF.NS",
+    "candles_count": 269,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 11,
+    "symbol": "VIPCLOTHNG",
+    "exchange_code": "NSE",
+    "provider_ticker": "VIPCLOTHNG.NS",
+    "candles_count": 268,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 12,
+    "symbol": "NESTLEIND",
+    "exchange_code": "NSE",
+    "provider_ticker": "NESTLEIND.NS",
+    "candles_count": 270,
+    "earliest_date": "2025-10-24",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 13,
+    "symbol": "RELIANCE",
+    "exchange_code": "BSE",
+    "provider_ticker": "RELIANCE.BO",
+    "candles_count": 10,
+    "earliest_date": "2026-10-23",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 14,
+    "symbol": "TCS",
+    "exchange_code": "BSE",
+    "provider_ticker": "TCS.BO",
+    "candles_count": 3179,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 107,
+    "symbol": "TESTSTREAM",
+    "exchange_code": "NSE",
+    "provider_ticker": "TESTSTREAM.NS",
+    "candles_count": 49,
+    "earliest_date": "2026-10-24",
+    "latest_date": "2026-11-28"
+  },
+  {
+    "instrument_id": 534,
+    "symbol": "NIFTYBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "^NSEBANK",
+    "candles_count": 3176,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 535,
+    "symbol": "INDIAVIX",
+    "exchange_code": "NSE",
+    "provider_ticker": "^INDIAVIX",
+    "candles_count": 3160,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 536,
+    "symbol": "HCLTECH",
+    "exchange_code": "NSE",
+    "provider_ticker": "HCLTECH.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 537,
+    "symbol": "WIPRO",
+    "exchange_code": "NSE",
+    "provider_ticker": "WIPRO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 538,
+    "symbol": "TECHM",
+    "exchange_code": "NSE",
+    "provider_ticker": "TECHM.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 540,
+    "symbol": "PERSISTENT",
+    "exchange_code": "NSE",
+    "provider_ticker": "PERSISTENT.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 541,
+    "symbol": "COFORGE",
+    "exchange_code": "NSE",
+    "provider_ticker": "COFORGE.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 542,
+    "symbol": "MPHASIS",
+    "exchange_code": "NSE",
+    "provider_ticker": "MPHASIS.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 543,
+    "symbol": "TATAELXSI",
+    "exchange_code": "NSE",
+    "provider_ticker": "TATAELXSI.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 544,
+    "symbol": "ICICIBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "ICICIBANK.NS",
+    "candles_count": 3183,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 545,
+    "symbol": "SBIN",
+    "exchange_code": "NSE",
+    "provider_ticker": "SBIN.NS",
+    "candles_count": 3183,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 546,
+    "symbol": "KOTAKBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "KOTAKBANK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 547,
+    "symbol": "AXISBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "AXISBANK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 548,
+    "symbol": "INDUSINDBK",
+    "exchange_code": "NSE",
+    "provider_ticker": "INDUSINDBK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 549,
+    "symbol": "BANKBARODA",
+    "exchange_code": "NSE",
+    "provider_ticker": "BANKBARODA.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 550,
+    "symbol": "PNB",
+    "exchange_code": "NSE",
+    "provider_ticker": "PNB.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 551,
+    "symbol": "CANBK",
+    "exchange_code": "NSE",
+    "provider_ticker": "CANBK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 552,
+    "symbol": "FEDERALBNK",
+    "exchange_code": "NSE",
+    "provider_ticker": "FEDERALBNK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 553,
+    "symbol": "IDFCFIRSTB",
+    "exchange_code": "NSE",
+    "provider_ticker": "IDFCFIRSTB.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 554,
+    "symbol": "AUBANK",
+    "exchange_code": "NSE",
+    "provider_ticker": "AUBANK.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 555,
+    "symbol": "BAJFINANCE",
+    "exchange_code": "NSE",
+    "provider_ticker": "BAJFINANCE.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 556,
+    "symbol": "BAJAJFINSV",
+    "exchange_code": "NSE",
+    "provider_ticker": "BAJAJFINSV.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 557,
+    "symbol": "CHOLAFIN",
+    "exchange_code": "NSE",
+    "provider_ticker": "CHOLAFIN.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 558,
+    "symbol": "SHRIRAMFIN",
+    "exchange_code": "NSE",
+    "provider_ticker": "SHRIRAMFIN.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 559,
+    "symbol": "MUTHOOTFIN",
+    "exchange_code": "NSE",
+    "provider_ticker": "MUTHOOTFIN.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 560,
+    "symbol": "HDFCLIFE",
+    "exchange_code": "NSE",
+    "provider_ticker": "HDFCLIFE.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 561,
+    "symbol": "SBILIFE",
+    "exchange_code": "NSE",
+    "provider_ticker": "SBILIFE.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 562,
+    "symbol": "ICICIPRULI",
+    "exchange_code": "NSE",
+    "provider_ticker": "ICICIPRULI.NS",
+    "candles_count": 91,
+    "earliest_date": "2026-07-17",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 563,
+    "symbol": "ICICIGI",
+    "exchange_code": "NSE",
+    "provider_ticker": "ICICIGI.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 564,
+    "symbol": "PFC",
+    "exchange_code": "NSE",
+    "provider_ticker": "PFC.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 565,
+    "symbol": "RECLTD",
+    "exchange_code": "NSE",
+    "provider_ticker": "RECLTD.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 566,
+    "symbol": "ONGC",
+    "exchange_code": "NSE",
+    "provider_ticker": "ONGC.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 567,
+    "symbol": "BPCL",
+    "exchange_code": "NSE",
+    "provider_ticker": "BPCL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 568,
+    "symbol": "IOC",
+    "exchange_code": "NSE",
+    "provider_ticker": "IOC.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 569,
+    "symbol": "NTPC",
+    "exchange_code": "NSE",
+    "provider_ticker": "NTPC.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 570,
+    "symbol": "POWERGRID",
+    "exchange_code": "NSE",
+    "provider_ticker": "POWERGRID.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 571,
+    "symbol": "TATAPOWER",
+    "exchange_code": "NSE",
+    "provider_ticker": "TATAPOWER.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 572,
+    "symbol": "ADANIGREEN",
+    "exchange_code": "NSE",
+    "provider_ticker": "ADANIGREEN.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 573,
+    "symbol": "ADANIPOWER",
+    "exchange_code": "NSE",
+    "provider_ticker": "ADANIPOWER.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 574,
+    "symbol": "COALINDIA",
+    "exchange_code": "NSE",
+    "provider_ticker": "COALINDIA.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 575,
+    "symbol": "GAIL",
+    "exchange_code": "NSE",
+    "provider_ticker": "GAIL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 576,
+    "symbol": "PETRONET",
+    "exchange_code": "NSE",
+    "provider_ticker": "PETRONET.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 578,
+    "symbol": "MARUTI",
+    "exchange_code": "NSE",
+    "provider_ticker": "MARUTI.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 579,
+    "symbol": "M&M",
+    "exchange_code": "NSE",
+    "provider_ticker": "M&M.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 580,
+    "symbol": "BAJAJ-AUTO",
+    "exchange_code": "NSE",
+    "provider_ticker": "BAJAJ-AUTO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 581,
+    "symbol": "HEROMOTOCO",
+    "exchange_code": "NSE",
+    "provider_ticker": "HEROMOTOCO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 582,
+    "symbol": "EICHERMOT",
+    "exchange_code": "NSE",
+    "provider_ticker": "EICHERMOT.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 583,
+    "symbol": "TVSMOTOR",
+    "exchange_code": "NSE",
+    "provider_ticker": "TVSMOTOR.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 584,
+    "symbol": "BHARATFORG",
+    "exchange_code": "NSE",
+    "provider_ticker": "BHARATFORG.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 586,
+    "symbol": "BOSCHLTD",
+    "exchange_code": "NSE",
+    "provider_ticker": "BOSCHLTD.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 587,
+    "symbol": "HINDUNILVR",
+    "exchange_code": "NSE",
+    "provider_ticker": "HINDUNILVR.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 588,
+    "symbol": "ITC",
+    "exchange_code": "NSE",
+    "provider_ticker": "ITC.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 589,
+    "symbol": "BRITANNIA",
+    "exchange_code": "NSE",
+    "provider_ticker": "BRITANNIA.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 590,
+    "symbol": "TATACONSUM",
+    "exchange_code": "NSE",
+    "provider_ticker": "TATACONSUM.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 591,
+    "symbol": "DABUR",
+    "exchange_code": "NSE",
+    "provider_ticker": "DABUR.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 592,
+    "symbol": "MARICO",
+    "exchange_code": "NSE",
+    "provider_ticker": "MARICO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 593,
+    "symbol": "GODREJCP",
+    "exchange_code": "NSE",
+    "provider_ticker": "GODREJCP.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 594,
+    "symbol": "COLPAL",
+    "exchange_code": "NSE",
+    "provider_ticker": "COLPAL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 595,
+    "symbol": "VBL",
+    "exchange_code": "NSE",
+    "provider_ticker": "VBL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 596,
+    "symbol": "TATASTEEL",
+    "exchange_code": "NSE",
+    "provider_ticker": "TATASTEEL.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 597,
+    "symbol": "JSWSTEEL",
+    "exchange_code": "NSE",
+    "provider_ticker": "JSWSTEEL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 598,
+    "symbol": "HINDALCO",
+    "exchange_code": "NSE",
+    "provider_ticker": "HINDALCO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 599,
+    "symbol": "VEDL",
+    "exchange_code": "NSE",
+    "provider_ticker": "VEDL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 600,
+    "symbol": "JINDALSTEL",
+    "exchange_code": "NSE",
+    "provider_ticker": "JINDALSTEL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 601,
+    "symbol": "NMDC",
+    "exchange_code": "NSE",
+    "provider_ticker": "NMDC.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 602,
+    "symbol": "SAIL",
+    "exchange_code": "NSE",
+    "provider_ticker": "SAIL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 603,
+    "symbol": "SUNPHARMA",
+    "exchange_code": "NSE",
+    "provider_ticker": "SUNPHARMA.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 604,
+    "symbol": "DRREDDY",
+    "exchange_code": "NSE",
+    "provider_ticker": "DRREDDY.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 605,
+    "symbol": "CIPLA",
+    "exchange_code": "NSE",
+    "provider_ticker": "CIPLA.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 606,
+    "symbol": "APOLLOHOSP",
+    "exchange_code": "NSE",
+    "provider_ticker": "APOLLOHOSP.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 607,
+    "symbol": "DIVISLAB",
+    "exchange_code": "NSE",
+    "provider_ticker": "DIVISLAB.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 608,
+    "symbol": "LUPIN",
+    "exchange_code": "NSE",
+    "provider_ticker": "LUPIN.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 609,
+    "symbol": "MANKIND",
+    "exchange_code": "NSE",
+    "provider_ticker": "MANKIND.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 610,
+    "symbol": "ZYDUSLIFE",
+    "exchange_code": "NSE",
+    "provider_ticker": "ZYDUSLIFE.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 611,
+    "symbol": "TORNTPHARM",
+    "exchange_code": "NSE",
+    "provider_ticker": "TORNTPHARM.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 612,
+    "symbol": "AUROPHARMA",
+    "exchange_code": "NSE",
+    "provider_ticker": "AUROPHARMA.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 613,
+    "symbol": "LT",
+    "exchange_code": "NSE",
+    "provider_ticker": "LT.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 614,
+    "symbol": "ADANIENT",
+    "exchange_code": "NSE",
+    "provider_ticker": "ADANIENT.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 615,
+    "symbol": "ADANIPORTS",
+    "exchange_code": "NSE",
+    "provider_ticker": "ADANIPORTS.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 616,
+    "symbol": "SIEMENS",
+    "exchange_code": "NSE",
+    "provider_ticker": "SIEMENS.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 617,
+    "symbol": "ABB",
+    "exchange_code": "NSE",
+    "provider_ticker": "ABB.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 618,
+    "symbol": "BEL",
+    "exchange_code": "NSE",
+    "provider_ticker": "BEL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 619,
+    "symbol": "HAL",
+    "exchange_code": "NSE",
+    "provider_ticker": "HAL.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 620,
+    "symbol": "POLYCAB",
+    "exchange_code": "NSE",
+    "provider_ticker": "POLYCAB.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 621,
+    "symbol": "HAVELLS",
+    "exchange_code": "NSE",
+    "provider_ticker": "HAVELLS.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 622,
+    "symbol": "CUMMINSIND",
+    "exchange_code": "NSE",
+    "provider_ticker": "CUMMINSIND.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 623,
+    "symbol": "TITAN",
+    "exchange_code": "NSE",
+    "provider_ticker": "TITAN.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 624,
+    "symbol": "TRENT",
+    "exchange_code": "NSE",
+    "provider_ticker": "TRENT.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 625,
+    "symbol": "ASIANPAINT",
+    "exchange_code": "NSE",
+    "provider_ticker": "ASIANPAINT.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 626,
+    "symbol": "BERGEPAINT",
+    "exchange_code": "NSE",
+    "provider_ticker": "BERGEPAINT.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 627,
+    "symbol": "BHARTIARTL",
+    "exchange_code": "NSE",
+    "provider_ticker": "BHARTIARTL.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 628,
+    "symbol": "INDIGO",
+    "exchange_code": "NSE",
+    "provider_ticker": "INDIGO.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 630,
+    "symbol": "NAUKRI",
+    "exchange_code": "NSE",
+    "provider_ticker": "NAUKRI.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 631,
+    "symbol": "DLF",
+    "exchange_code": "NSE",
+    "provider_ticker": "DLF.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 632,
+    "symbol": "GODREJPROP",
+    "exchange_code": "NSE",
+    "provider_ticker": "GODREJPROP.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 633,
+    "symbol": "PIDILITIND",
+    "exchange_code": "NSE",
+    "provider_ticker": "PIDILITIND.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 634,
+    "symbol": "SRF",
+    "exchange_code": "NSE",
+    "provider_ticker": "SRF.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 635,
+    "symbol": "GRASIM",
+    "exchange_code": "NSE",
+    "provider_ticker": "GRASIM.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 636,
+    "symbol": "ULTRACEMCO",
+    "exchange_code": "NSE",
+    "provider_ticker": "ULTRACEMCO.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 637,
+    "symbol": "AMBUJACEM",
+    "exchange_code": "NSE",
+    "provider_ticker": "AMBUJACEM.NS",
+    "candles_count": 246,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-27"
+  },
+  {
+    "instrument_id": 638,
+    "symbol": "SHREECEM",
+    "exchange_code": "NSE",
+    "provider_ticker": "SHREECEM.NS",
+    "candles_count": 245,
+    "earliest_date": "2025-11-28",
+    "latest_date": "2026-11-26"
+  },
+  {
+    "instrument_id": 639,
+    "symbol": "ASHOKLEY",
+    "exchange_code": "NSE",
+    "provider_ticker": "ASHOKLEY.NS",
+    "candles_count": 3182,
+    "earliest_date": "2014-01-01",
+    "latest_date": "2026-11-26"
+  }
+]

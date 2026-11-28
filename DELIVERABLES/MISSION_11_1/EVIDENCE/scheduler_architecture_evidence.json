@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-28T04:33:03.355615",
+  "daemon_status": "READY_FOR_DEPLOYMENT",
+  "state_storage": "D:\\AI\\Projects\\ECHO\\backend\\data\\scheduler_state.json",
+  "duplicate_suppression_rule": "Asia/Kolkata date matching",
+  "missed_run_recovery_rule": "Trigger if past 18:00 IST on weekday and last_sync_date != today",
+  "prediction_lifecycle": [
+    "ingest_ohlcv",
+    "evaluate_pending_predictions",
+    "batch_create_universe_predictions"
+  ],
+  "unit_test_status": "PASSED (test_market_close_scheduler_duplicate_suppression, test_market_close_scheduler_missed_run_recovery)"
+}

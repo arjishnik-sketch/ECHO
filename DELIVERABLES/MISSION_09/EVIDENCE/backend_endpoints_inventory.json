@@ -1,0 +1,391 @@
+[
+  {
+    "path": "/",
+    "name": "root",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/analogues/cross-market",
+    "name": "get_cross_market_analogues",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/analogues/{run_id}",
+    "name": "get_analogue_run",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/backtesting/run",
+    "name": "run_backtest",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/backtesting/runs",
+    "name": "get_backtest_runs",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/backtesting/runs/{run_id}",
+    "name": "get_backtest_details",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/docs",
+    "name": "swagger_ui_html",
+    "methods": [
+      "GET",
+      "HEAD"
+    ]
+  },
+  {
+    "path": "/api/v1/health",
+    "name": "get_health",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments",
+    "name": "list_instruments",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}",
+    "name": "get_instrument",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/analogues",
+    "name": "get_analogues",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/analysis",
+    "name": "get_analysis",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/candles",
+    "name": "get_candles",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/forecast",
+    "name": "get_forecast",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/quote",
+    "name": "get_quote",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/research-envelopes",
+    "name": "get_envelopes",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/signal",
+    "name": "get_signal",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/markets",
+    "name": "list_markets",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/openapi.json",
+    "name": "openapi",
+    "methods": [
+      "GET",
+      "HEAD"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions",
+    "name": "create_prediction",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions",
+    "name": "get_predictions",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/batch",
+    "name": "batch_create_predictions",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/evaluate",
+    "name": "trigger_evaluation",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/evaluator/health",
+    "name": "get_health",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/metrics/summary",
+    "name": "get_validation_metrics",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/metrics/versions",
+    "name": "get_engine_version_comparison",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/predictions/{prediction_id}",
+    "name": "get_prediction",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/providers",
+    "name": "list_providers",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/providers/active",
+    "name": "get_active_provider_status",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/providers/diagnostic",
+    "name": "diagnose_provider",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/providers/qualification",
+    "name": "get_provider_qualification",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/providers/select",
+    "name": "select_provider",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/ready",
+    "name": "get_ready",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/redoc",
+    "name": "redoc_html",
+    "methods": [
+      "GET",
+      "HEAD"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/coverage",
+    "name": "get_coverage",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/results",
+    "name": "list_results",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/runs",
+    "name": "create_run",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/runs",
+    "name": "list_runs",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/runs/{run_id}",
+    "name": "get_run",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/scanner/runs/{run_id}/cancel",
+    "name": "cancel_run",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/signals",
+    "name": "list_signals",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/events",
+    "name": "stream_quote_events",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/indicators/{instrument_id}",
+    "name": "get_live_indicators",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/quotes",
+    "name": "list_latest_quotes",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/quotes/{instrument_id}",
+    "name": "get_latest_quote_for_instrument",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/status",
+    "name": "get_streaming_status",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/subscribe",
+    "name": "subscribe_instruments",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/subscriptions",
+    "name": "get_active_subscriptions",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/streaming/unsubscribe",
+    "name": "unsubscribe_instruments",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/universe/backfill",
+    "name": "queue_backfill",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/universe/import",
+    "name": "import_universe",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "path": "/api/v1/universe/jobs",
+    "name": "list_jobs",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/universe/jobs/{job_id}",
+    "name": "get_job",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/api/v1/universe/status",
+    "name": "get_universe_status",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "path": "/docs/oauth2-redirect",
+    "name": "swagger_ui_redirect",
+    "methods": [
+      "GET",
+      "HEAD"
+    ]
+  }
+]

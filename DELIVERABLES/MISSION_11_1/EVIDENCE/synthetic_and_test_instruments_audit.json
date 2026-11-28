@@ -1,0 +1,21 @@
+[
+  {
+    "id": 107,
+    "symbol": "TESTSTREAM",
+    "exchange": "NSE",
+    "provider_ticker": "TESTSTREAM.NS",
+    "name": "Test Stream Ltd",
+    "is_active": true,
+    "candle_count": 49,
+    "earliest_timestamp": "2026-10-24T13:30:00+05:30",
+    "latest_timestamp": "2026-11-28T09:33:00+05:30",
+    "sources": {
+      "LIVE_AGGREGATED": 49
+    },
+    "timeframes": {
+      "15m": 13,
+      "1m": 20,
+      "5m": 16
+    }
+  }
+]

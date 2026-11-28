@@ -24,6 +24,22 @@ logger = logging.getLogger("echo.main")
 async def lifespan(app: FastAPI):
     """Application startup and shutdown lifecycle handler."""
     logger.info("Initializing ECHO Intelligence service...")
+
+    # Production Security Guard: strictly forbid starting unauthenticated in production
+    env_str = getattr(settings, "ENVIRONMENT", "").lower()
+    if env_str == "production":
+        auth_enabled = getattr(settings, "ECHO_AUTH_ENABLED", False)
+        api_key = getattr(settings, "ECHO_API_KEY", None)
+        admin_key = getattr(settings, "ECHO_ADMIN_KEY", None)
+        if not auth_enabled and not api_key:
+            raise RuntimeError(
+                "FATAL: Production environment cannot start with authentication disabled or missing ECHO_API_KEY."
+            )
+        if not admin_key:
+            raise RuntimeError(
+                "FATAL: Production environment cannot start without ECHO_ADMIN_KEY configured."
+            )
+
     # Verify DB connectivity and bootstrap baseline data if DB is available
     if check_db_connection():
         logger.info("PostgreSQL connection confirmed. Seeding reference data...")
@@ -37,7 +53,21 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("PostgreSQL connection check failed during startup; running with degraded DB capability.")
     
+    # Start Market Close Scheduler Daemon if not in testing environment
+    from backend.app.api.v1.endpoints.market_data import _scheduler
+    if env_str not in ["test", "testing"]:
+        try:
+            _scheduler.start_daemon()
+            logger.info("Market Close Scheduler daemon started via application lifecycle.")
+        except Exception as exc:
+            logger.error(f"Failed to start Market Close Scheduler daemon: {exc}")
+
     yield
+
+    # Shutdown
+    if _scheduler.is_running:
+        _scheduler.stop_daemon()
+        logger.info("Market Close Scheduler daemon stopped.")
     logger.info("ECHO Intelligence shutting down.")
 
 

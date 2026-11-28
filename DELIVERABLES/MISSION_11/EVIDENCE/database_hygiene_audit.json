@@ -1,0 +1,10 @@
+{
+  "total_candles": 90471,
+  "active_instruments": 121,
+  "earliest_timestamp": "2014-01-01T00:00:00+05:30",
+  "latest_timestamp": "2026-11-28T09:33:00+05:30",
+  "inverted_candles_count": 0,
+  "invalid_prices_count": 0,
+  "negative_volume_count": 0,
+  "hygiene_status": "PRISTINE"
+}

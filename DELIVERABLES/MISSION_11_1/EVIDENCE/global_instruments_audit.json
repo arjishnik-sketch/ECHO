@@ -1,0 +1,46 @@
+[
+  {
+    "id": 6,
+    "symbol": "AAPL",
+    "exchange": "NASDAQ",
+    "provider_ticker": "AAPL",
+    "name": "Apple Inc.",
+    "is_active": true,
+    "candle_count": 256,
+    "earliest_timestamp": "2025-10-24T09:30:00+05:30",
+    "latest_timestamp": "2026-11-28T09:23:00+05:30"
+  },
+  {
+    "id": 7,
+    "symbol": "MSFT",
+    "exchange": "NASDAQ",
+    "provider_ticker": "MSFT",
+    "name": "Microsoft Corporation",
+    "is_active": true,
+    "candle_count": 251,
+    "earliest_timestamp": "2025-10-24T09:30:00+05:30",
+    "latest_timestamp": "2026-10-23T09:30:00+05:30"
+  },
+  {
+    "id": 8,
+    "symbol": "SPY",
+    "exchange": "NYSE",
+    "provider_ticker": "SPY",
+    "name": "SPDR S&P 500 ETF Trust",
+    "is_active": true,
+    "candle_count": 251,
+    "earliest_timestamp": "2025-10-24T09:30:00+05:30",
+    "latest_timestamp": "2026-10-23T09:30:00+05:30"
+  },
+  {
+    "id": 9,
+    "symbol": "QQQ",
+    "exchange": "NASDAQ",
+    "provider_ticker": "QQQ",
+    "name": "Invesco QQQ Trust",
+    "is_active": true,
+    "candle_count": 251,
+    "earliest_timestamp": "2025-10-24T09:30:00+05:30",
+    "latest_timestamp": "2026-10-23T09:30:00+05:30"
+  }
+]

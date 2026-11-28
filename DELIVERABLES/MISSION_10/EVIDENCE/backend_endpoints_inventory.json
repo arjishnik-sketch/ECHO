@@ -1,0 +1,486 @@
+[
+  {
+    "path": "/api/v1/openapi.json",
+    "name": "openapi",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "summary": ""
+  },
+  {
+    "path": "/api/v1/docs",
+    "name": "swagger_ui_html",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "summary": ""
+  },
+  {
+    "path": "/docs/oauth2-redirect",
+    "name": "swagger_ui_redirect",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "summary": ""
+  },
+  {
+    "path": "/api/v1/redoc",
+    "name": "redoc_html",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "summary": ""
+  },
+  {
+    "path": "/api/v1/health",
+    "name": "get_health",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Service Health Check"
+  },
+  {
+    "path": "/api/v1/ready",
+    "name": "get_ready",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Readiness Probe"
+  },
+  {
+    "path": "/api/v1/discovery",
+    "name": "get_market_discovery",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Independently scans the market universe and returns ranked opportunities across categories."
+  },
+  {
+    "path": "/api/v1/deep-intelligence/{instrument_id}",
+    "name": "get_deep_stock_intelligence",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Execute a comprehensive, multi-layered investigation of a user-selected stock."
+  },
+  {
+    "path": "/api/v1/deep-intelligence/{instrument_id}/probabilities",
+    "name": "calculate_custom_target_probabilities",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Answers: What is the probability that this stock touches or closes beyond specific price targets?"
+  },
+  {
+    "path": "/api/v1/deep-intelligence/{instrument_id}/news",
+    "name": "get_instrument_news_feed",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Retrieve point-in-time verified corporate filings, announcements, and news."
+  },
+  {
+    "path": "/api/v1/deep-intelligence/{instrument_id}/fundamentals",
+    "name": "get_instrument_fundamentals",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Retrieve detailed fundamental health scorecard, financial ratios, and red flags."
+  },
+  {
+    "path": "/api/v1/markets",
+    "name": "list_markets",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Supported Markets"
+  },
+  {
+    "path": "/api/v1/instruments",
+    "name": "list_instruments",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Instruments"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}",
+    "name": "get_instrument",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Instrument by ID"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/candles",
+    "name": "get_candles",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get OHLCV Candlesticks"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/quote",
+    "name": "get_quote",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Latest Price Snapshot"
+  },
+  {
+    "path": "/api/v1/universe/status",
+    "name": "get_universe_status",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Universe Ingestion & Backfill Status"
+  },
+  {
+    "path": "/api/v1/universe/import",
+    "name": "import_universe",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Import Instrument Master"
+  },
+  {
+    "path": "/api/v1/universe/backfill",
+    "name": "queue_backfill",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Queue Historical Candle Backfill"
+  },
+  {
+    "path": "/api/v1/universe/jobs",
+    "name": "list_jobs",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Universe Jobs"
+  },
+  {
+    "path": "/api/v1/universe/jobs/{job_id}",
+    "name": "get_job",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Job Details"
+  },
+  {
+    "path": "/api/v1/providers",
+    "name": "list_providers",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Registered Market Data Providers"
+  },
+  {
+    "path": "/api/v1/providers/qualification",
+    "name": "get_provider_qualification",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Indian Market Data Provider Qualification Report"
+  },
+  {
+    "path": "/api/v1/providers/diagnostic",
+    "name": "diagnose_provider",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Diagnose Single Provider Connectivity"
+  },
+  {
+    "path": "/api/v1/providers/active",
+    "name": "get_active_provider_status",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Active Provider Operational State"
+  },
+  {
+    "path": "/api/v1/providers/select",
+    "name": "select_provider",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Switch Active Market Data Provider"
+  },
+  {
+    "path": "/api/v1/streaming/status",
+    "name": "get_streaming_status",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Inspect streaming service health, operational state, and active subscriptions count."
+  },
+  {
+    "path": "/api/v1/streaming/subscriptions",
+    "name": "get_active_subscriptions",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List currently active streaming subscriptions."
+  },
+  {
+    "path": "/api/v1/streaming/subscribe",
+    "name": "subscribe_instruments",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Subscribe to a bounded batch of instruments for real-time streaming."
+  },
+  {
+    "path": "/api/v1/streaming/unsubscribe",
+    "name": "unsubscribe_instruments",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Unsubscribe from specified instruments."
+  },
+  {
+    "path": "/api/v1/streaming/quotes/{instrument_id}",
+    "name": "get_latest_quote_for_instrument",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Retrieve the latest verified quote snapshot and freshness provenance for an instrument."
+  },
+  {
+    "path": "/api/v1/streaming/quotes",
+    "name": "list_latest_quotes",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Retrieve latest price quotes across all subscribed instruments."
+  },
+  {
+    "path": "/api/v1/streaming/indicators/{instrument_id}",
+    "name": "get_live_indicators",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Calculate supported technical indicators from verified OHLCV and live ticks."
+  },
+  {
+    "path": "/api/v1/streaming/events",
+    "name": "stream_quote_events",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Server-Sent Events (SSE) streaming live quotes and updates to frontend clients."
+  },
+  {
+    "path": "/api/v1/scanner/runs",
+    "name": "create_run",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Create Bounded Market Scan Run"
+  },
+  {
+    "path": "/api/v1/scanner/runs",
+    "name": "list_runs",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Recent Scanner Runs"
+  },
+  {
+    "path": "/api/v1/scanner/runs/{run_id}",
+    "name": "get_run",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Scanner Run Details"
+  },
+  {
+    "path": "/api/v1/scanner/runs/{run_id}/cancel",
+    "name": "cancel_run",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Cancel In-Progress Scan"
+  },
+  {
+    "path": "/api/v1/scanner/results",
+    "name": "list_results",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Paginated Scan Results"
+  },
+  {
+    "path": "/api/v1/scanner/coverage",
+    "name": "get_coverage",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Scanner Universe Coverage"
+  },
+  {
+    "path": "/api/v1/analogues/cross-market",
+    "name": "get_cross_market_analogues",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Discover Cross-Market Historical Analogues"
+  },
+  {
+    "path": "/api/v1/predictions",
+    "name": "create_prediction",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Create Prospective Prediction"
+  },
+  {
+    "path": "/api/v1/predictions/batch",
+    "name": "batch_create_predictions",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Batch Create Universe Prospective Predictions"
+  },
+  {
+    "path": "/api/v1/predictions",
+    "name": "get_predictions",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Prediction Ledger Records"
+  },
+  {
+    "path": "/api/v1/predictions/{prediction_id}",
+    "name": "get_prediction",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Prediction Detail & Provenance"
+  },
+  {
+    "path": "/api/v1/predictions/evaluate",
+    "name": "trigger_evaluation",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Trigger Prospective Outcome Evaluation"
+  },
+  {
+    "path": "/api/v1/predictions/metrics/summary",
+    "name": "get_validation_metrics",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Prospective Validation Performance Metrics"
+  },
+  {
+    "path": "/api/v1/predictions/metrics/versions",
+    "name": "get_engine_version_comparison",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Compare Engine Rule Versions"
+  },
+  {
+    "path": "/api/v1/predictions/evaluator/health",
+    "name": "get_health",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Evaluator Pipeline Health"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/analysis",
+    "name": "get_analysis",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Current Market State Features"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/analogues",
+    "name": "get_analogues",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Search Historical Analogues"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/forecast",
+    "name": "get_forecast",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Historical Analogue Forecast"
+  },
+  {
+    "path": "/api/v1/analogues/{run_id}",
+    "name": "get_analogue_run",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Stored Analogue Run by ID"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/research-envelopes",
+    "name": "get_envelopes",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Multi-Horizon Research Envelopes"
+  },
+  {
+    "path": "/api/v1/signals",
+    "name": "list_signals",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Cross-Market Signals"
+  },
+  {
+    "path": "/api/v1/instruments/{instrument_id}/signal",
+    "name": "get_signal",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Instrument Signal"
+  },
+  {
+    "path": "/api/v1/backtesting/run",
+    "name": "run_backtest",
+    "methods": [
+      "POST"
+    ],
+    "summary": "Execute Historical Backtest"
+  },
+  {
+    "path": "/api/v1/backtesting/runs",
+    "name": "get_backtest_runs",
+    "methods": [
+      "GET"
+    ],
+    "summary": "List Backtest Runs"
+  },
+  {
+    "path": "/api/v1/backtesting/runs/{run_id}",
+    "name": "get_backtest_details",
+    "methods": [
+      "GET"
+    ],
+    "summary": "Get Backtest Run Details"
+  },
+  {
+    "path": "/",
+    "name": "root",
+    "methods": [
+      "GET"
+    ],
+    "summary": ""
+  }
+]

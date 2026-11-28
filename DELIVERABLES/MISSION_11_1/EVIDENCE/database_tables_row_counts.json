@@ -1,0 +1,17 @@
+{
+  "alembic_version": 1,
+  "data_sources": 1,
+  "market_sessions": 4,
+  "instruments": 121,
+  "ohlcv_candles": 90471,
+  "analogue_runs": 1931,
+  "scanner_results": 122,
+  "scanner_runs": 49,
+  "backtest_runs": 28,
+  "prediction_records": 6,
+  "universe_import_runs": 120,
+  "instrument_backfill_status": 25,
+  "universe_jobs": 72,
+  "realtime_quotes": 3,
+  "streaming_subscriptions": 2
+}

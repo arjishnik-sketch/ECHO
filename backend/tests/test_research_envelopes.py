@@ -105,7 +105,7 @@ def test_empty_and_insufficient_candidate_sets(db: Session, test_instrument: Ins
 def test_insufficient_history_rejection(db: Session):
     """Verify that querying an instrument with fewer than 50 bars raises InsufficientHistoryException."""
     # Find or verify an instrument with insufficient bars, or simulate using a very early as_of
-    early_ts = datetime(2025, 10, 25, tzinfo=timezone.utc)  # Only ~2 bars into dataset
+    early_ts = datetime(2014, 1, 10, tzinfo=timezone.utc)  # Only ~5 bars into 10-year dataset
     inst = db.query(Instrument).filter(Instrument.symbol == "RELIANCE", Instrument.exchange_code == "NSE").first()
 
     with pytest.raises(InsufficientHistoryException) as exc_info:

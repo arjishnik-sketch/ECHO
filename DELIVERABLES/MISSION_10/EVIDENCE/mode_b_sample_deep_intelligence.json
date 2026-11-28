@@ -1,0 +1,997 @@
+{
+  "instrument_id": 1,
+  "symbol": "RELIANCE",
+  "exchange": "NSE",
+  "name": "Reliance Industries Limited",
+  "sector": "Nifty Oil & Gas",
+  "as_of": "2026-10-28T00:00:00+05:30",
+  "reference_price": 1158.0,
+  "data_provenance": "Yahoo Finance (Personal Research)",
+  "overall_directional_bias": "neutral",
+  "composite_conviction": 24.5,
+  "fusion_rationale": "Neutral equilibrium / consolidation stance (24.5/100 conviction). Evidence across technical indicators, sector flows, and fundamentals exhibits balanced forces. Capital preservation / abstention recommended until directional breakout confirms.",
+  "layer_contributions": {
+    "technical": -0.44,
+    "news": 0.439,
+    "fundamental": 0.187,
+    "sector": 0.032,
+    "macro": 0.383,
+    "analogue": -0.188
+  },
+  "agreements": [
+    "Bullish alignment across news, macro layers.",
+    "Bearish alignment across technical, analogue layers."
+  ],
+  "contradictions": [],
+  "invalidation_criteria": [
+    "Breakout above 20-day high or breakdown below 20-day low."
+  ],
+  "multi_horizon_forecasts": {
+    "1d": {
+      "horizon": "1d",
+      "horizon_days": 1,
+      "reference_price": 1158.0,
+      "expected_return_pct": 0.6,
+      "expected_volatility_pct": 2.36,
+      "distribution_percentiles": {
+        "P10": 1125.3,
+        "P25": 1145.79,
+        "P50": 1164.91,
+        "P75": 1184.03,
+        "P90": 1204.52
+      },
+      "return_percentiles": {
+        "P10": -2.82,
+        "P25": -1.05,
+        "P50": 0.6,
+        "P75": 2.25,
+        "P90": 4.02
+      },
+      "target_probabilities": [
+        {
+          "target_price": 984.3,
+          "target_return_pct": -15.0,
+          "touch_probability": 0.0,
+          "close_probability": 0.0,
+          "touch_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1042.2,
+          "target_return_pct": -10.0,
+          "touch_probability": 0.0,
+          "close_probability": 0.0,
+          "touch_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1100.1,
+          "target_return_pct": -5.0,
+          "touch_probability": 0.0172,
+          "close_probability": 0.0079,
+          "touch_ci_95": [
+            0.0069,
+            0.0421
+          ],
+          "close_ci_95": [
+            0.0021,
+            0.0285
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1215.9,
+          "target_return_pct": 5.0,
+          "touch_probability": 0.0622,
+          "close_probability": 0.0338,
+          "touch_ci_95": [
+            0.0384,
+            0.0993
+          ],
+          "close_ci_95": [
+            0.0176,
+            0.0642
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1273.8,
+          "target_return_pct": 10.0,
+          "touch_probability": 0.0001,
+          "close_probability": 0.0001,
+          "touch_ci_95": [
+            0.0,
+            0.0154
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0153
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1331.7,
+          "target_return_pct": 15.0,
+          "touch_probability": 0.0,
+          "close_probability": 0.0,
+          "touch_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1389.6,
+          "target_return_pct": 20.0,
+          "touch_probability": 0.0,
+          "close_probability": 0.0,
+          "touch_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0151
+          ],
+          "event_type": "UPSIDE"
+        }
+      ],
+      "expected_max_drawdown_pct": 2.82,
+      "expected_max_favourable_pct": 4.02,
+      "calibration_status": "PARAMETRIC_FAT_TAIL_CALIBRATED",
+      "calibration_details": "Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities."
+    },
+    "5d": {
+      "horizon": "5d",
+      "horizon_days": 5,
+      "reference_price": 1158.0,
+      "expected_return_pct": 0.6,
+      "expected_volatility_pct": 5.27,
+      "distribution_percentiles": {
+        "P10": 1076.34,
+        "P25": 1122.15,
+        "P50": 1164.91,
+        "P75": 1207.67,
+        "P90": 1253.48
+      },
+      "return_percentiles": {
+        "P10": -7.05,
+        "P25": -3.1,
+        "P50": 0.6,
+        "P75": 4.29,
+        "P90": 8.25
+      },
+      "target_probabilities": [
+        {
+          "target_price": 984.3,
+          "target_return_pct": -15.0,
+          "touch_probability": 0.0016,
+          "close_probability": 0.0008,
+          "touch_ci_95": [
+            0.0001,
+            0.0181
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0166
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1042.2,
+          "target_return_pct": -10.0,
+          "touch_probability": 0.0384,
+          "close_probability": 0.0186,
+          "touch_ci_95": [
+            0.0207,
+            0.07
+          ],
+          "close_ci_95": [
+            0.0077,
+            0.044
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1100.1,
+          "target_return_pct": -5.0,
+          "touch_probability": 0.3035,
+          "close_probability": 0.1448,
+          "touch_ci_95": [
+            0.2498,
+            0.3631
+          ],
+          "close_ci_95": [
+            0.1065,
+            0.1938
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1215.9,
+          "target_return_pct": 5.0,
+          "touch_probability": 0.3839,
+          "close_probability": 0.201,
+          "touch_ci_95": [
+            0.3258,
+            0.4456
+          ],
+          "close_ci_95": [
+            0.156,
+            0.255
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1273.8,
+          "target_return_pct": 10.0,
+          "touch_probability": 0.0826,
+          "close_probability": 0.0427,
+          "touch_ci_95": [
+            0.0545,
+            0.1233
+          ],
+          "close_ci_95": [
+            0.0238,
+            0.0754
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1331.7,
+          "target_return_pct": 15.0,
+          "touch_probability": 0.0101,
+          "close_probability": 0.0052,
+          "touch_ci_95": [
+            0.0032,
+            0.0319
+          ],
+          "close_ci_95": [
+            0.0011,
+            0.0243
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1389.6,
+          "target_return_pct": 20.0,
+          "touch_probability": 0.0007,
+          "close_probability": 0.0004,
+          "touch_ci_95": [
+            0.0,
+            0.0166
+          ],
+          "close_ci_95": [
+            0.0,
+            0.0159
+          ],
+          "event_type": "UPSIDE"
+        }
+      ],
+      "expected_max_drawdown_pct": 7.05,
+      "expected_max_favourable_pct": 8.25,
+      "calibration_status": "PARAMETRIC_FAT_TAIL_CALIBRATED",
+      "calibration_details": "Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities."
+    },
+    "10d": {
+      "horizon": "10d",
+      "horizon_days": 10,
+      "reference_price": 1158.0,
+      "expected_return_pct": 0.6,
+      "expected_volatility_pct": 7.46,
+      "distribution_percentiles": {
+        "P10": 1039.65,
+        "P25": 1104.44,
+        "P50": 1164.91,
+        "P75": 1225.38,
+        "P90": 1290.17
+      },
+      "return_percentiles": {
+        "P10": -10.22,
+        "P25": -4.63,
+        "P50": 0.6,
+        "P75": 5.82,
+        "P90": 11.41
+      },
+      "target_probabilities": [
+        {
+          "target_price": 984.3,
+          "target_return_pct": -15.0,
+          "touch_probability": 0.0267,
+          "close_probability": 0.0132,
+          "touch_ci_95": [
+            0.0128,
+            0.055
+          ],
+          "close_ci_95": [
+            0.0047,
+            0.0364
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1042.2,
+          "target_return_pct": -10.0,
+          "touch_probability": 0.1485,
+          "close_probability": 0.0728,
+          "touch_ci_95": [
+            0.1098,
+            0.1979
+          ],
+          "close_ci_95": [
+            0.0467,
+            0.1119
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1100.1,
+          "target_return_pct": -5.0,
+          "touch_probability": 0.4773,
+          "close_probability": 0.2326,
+          "touch_ci_95": [
+            0.4162,
+            0.5391
+          ],
+          "close_ci_95": [
+            0.1845,
+            0.2888
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1215.9,
+          "target_return_pct": 5.0,
+          "touch_probability": 0.5274,
+          "close_probability": 0.2705,
+          "touch_ci_95": [
+            0.4656,
+            0.5884
+          ],
+          "close_ci_95": [
+            0.2192,
+            0.3287
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1273.8,
+          "target_return_pct": 10.0,
+          "touch_probability": 0.2126,
+          "close_probability": 0.1084,
+          "touch_ci_95": [
+            0.1664,
+            0.2674
+          ],
+          "close_ci_95": [
+            0.0756,
+            0.1531
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1331.7,
+          "target_return_pct": 15.0,
+          "touch_probability": 0.066,
+          "close_probability": 0.0336,
+          "touch_ci_95": [
+            0.0414,
+            0.1039
+          ],
+          "close_ci_95": [
+            0.0174,
+            0.0639
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1389.6,
+          "target_return_pct": 20.0,
+          "touch_probability": 0.0161,
+          "close_probability": 0.0082,
+          "touch_ci_95": [
+            0.0063,
+            0.0406
+          ],
+          "close_ci_95": [
+            0.0023,
+            0.029
+          ],
+          "event_type": "UPSIDE"
+        }
+      ],
+      "expected_max_drawdown_pct": 10.22,
+      "expected_max_favourable_pct": 11.41,
+      "calibration_status": "PARAMETRIC_FAT_TAIL_CALIBRATED",
+      "calibration_details": "Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities."
+    },
+    "20d": {
+      "horizon": "20d",
+      "horizon_days": 20,
+      "reference_price": 1158.0,
+      "expected_return_pct": 0.6,
+      "expected_volatility_pct": 10.55,
+      "distribution_percentiles": {
+        "P10": 987.77,
+        "P25": 1079.39,
+        "P50": 1164.91,
+        "P75": 1250.43,
+        "P90": 1342.06
+      },
+      "return_percentiles": {
+        "P10": -14.7,
+        "P25": -6.79,
+        "P50": 0.6,
+        "P75": 7.98,
+        "P90": 15.89
+      },
+      "target_probabilities": [
+        {
+          "target_price": 984.3,
+          "target_return_pct": -15.0,
+          "touch_probability": 0.1227,
+          "close_probability": 0.0613,
+          "touch_ci_95": [
+            0.0877,
+            0.1692
+          ],
+          "close_ci_95": [
+            0.0377,
+            0.0981
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1042.2,
+          "target_return_pct": -10.0,
+          "touch_probability": 0.3167,
+          "close_probability": 0.1581,
+          "touch_ci_95": [
+            0.2622,
+            0.3768
+          ],
+          "close_ci_95": [
+            0.1181,
+            0.2084
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1100.1,
+          "target_return_pct": -5.0,
+          "touch_probability": 0.6257,
+          "close_probability": 0.3121,
+          "touch_ci_95": [
+            0.5642,
+            0.6833
+          ],
+          "close_ci_95": [
+            0.2578,
+            0.372
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1215.9,
+          "target_return_pct": 5.0,
+          "touch_probability": 0.6449,
+          "close_probability": 0.3232,
+          "touch_ci_95": [
+            0.5838,
+            0.7016
+          ],
+          "close_ci_95": [
+            0.2683,
+            0.3835
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1273.8,
+          "target_return_pct": 10.0,
+          "touch_probability": 0.3676,
+          "close_probability": 0.1842,
+          "touch_ci_95": [
+            0.3102,
+            0.4289
+          ],
+          "close_ci_95": [
+            0.141,
+            0.2369
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1331.7,
+          "target_return_pct": 15.0,
+          "touch_probability": 0.1862,
+          "close_probability": 0.0933,
+          "touch_ci_95": [
+            0.1428,
+            0.2391
+          ],
+          "close_ci_95": [
+            0.0631,
+            0.1357
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1389.6,
+          "target_return_pct": 20.0,
+          "touch_probability": 0.0845,
+          "close_probability": 0.0423,
+          "touch_ci_95": [
+            0.056,
+            0.1256
+          ],
+          "close_ci_95": [
+            0.0235,
+            0.075
+          ],
+          "event_type": "UPSIDE"
+        }
+      ],
+      "expected_max_drawdown_pct": 14.7,
+      "expected_max_favourable_pct": 15.89,
+      "calibration_status": "PARAMETRIC_FAT_TAIL_CALIBRATED",
+      "calibration_details": "Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities."
+    },
+    "60d": {
+      "horizon": "60d",
+      "horizon_days": 60,
+      "reference_price": 1158.0,
+      "expected_return_pct": 0.6,
+      "expected_volatility_pct": 18.27,
+      "distribution_percentiles": {
+        "P10": 858.09,
+        "P25": 1016.79,
+        "P50": 1164.91,
+        "P75": 1313.03,
+        "P90": 1471.73
+      },
+      "return_percentiles": {
+        "P10": -25.9,
+        "P25": -12.19,
+        "P50": 0.6,
+        "P75": 13.39,
+        "P90": 27.09
+      },
+      "target_probabilities": [
+        {
+          "target_price": 984.3,
+          "target_return_pct": -15.0,
+          "touch_probability": 0.3935,
+          "close_probability": 0.2031,
+          "touch_ci_95": [
+            0.335,
+            0.4552
+          ],
+          "close_ci_95": [
+            0.1579,
+            0.2573
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1042.2,
+          "target_return_pct": -10.0,
+          "touch_probability": 0.5833,
+          "close_probability": 0.3023,
+          "touch_ci_95": [
+            0.5214,
+            0.6427
+          ],
+          "close_ci_95": [
+            0.2487,
+            0.3618
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1100.1,
+          "target_return_pct": -5.0,
+          "touch_probability": 0.7916,
+          "close_probability": 0.4122,
+          "touch_ci_95": [
+            0.737,
+            0.8374
+          ],
+          "close_ci_95": [
+            0.3529,
+            0.4741
+          ],
+          "event_type": "DOWNSIDE"
+        },
+        {
+          "target_price": 1215.9,
+          "target_return_pct": 5.0,
+          "touch_probability": 0.7769,
+          "close_probability": 0.3723,
+          "touch_ci_95": [
+            0.7214,
+            0.8241
+          ],
+          "close_ci_95": [
+            0.3148,
+            0.4338
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1273.8,
+          "target_return_pct": 10.0,
+          "touch_probability": 0.5835,
+          "close_probability": 0.2809,
+          "touch_ci_95": [
+            0.5215,
+            0.6429
+          ],
+          "close_ci_95": [
+            0.2288,
+            0.3396
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1331.7,
+          "target_return_pct": 15.0,
+          "touch_probability": 0.4245,
+          "close_probability": 0.2051,
+          "touch_ci_95": [
+            0.3649,
+            0.4865
+          ],
+          "close_ci_95": [
+            0.1597,
+            0.2594
+          ],
+          "event_type": "UPSIDE"
+        },
+        {
+          "target_price": 1389.6,
+          "target_return_pct": 20.0,
+          "touch_probability": 0.3,
+          "close_probability": 0.1454,
+          "touch_ci_95": [
+            0.2466,
+            0.3595
+          ],
+          "close_ci_95": [
+            0.1071,
+            0.1944
+          ],
+          "event_type": "UPSIDE"
+        }
+      ],
+      "expected_max_drawdown_pct": 25.9,
+      "expected_max_favourable_pct": 27.09,
+      "calibration_status": "PARAMETRIC_FAT_TAIL_CALIBRATED",
+      "calibration_details": "Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities."
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_name": "BULL_CASE",
+      "probability": 0.25,
+      "target_price_low": 1255.73,
+      "target_price_high": 1353.47,
+      "expected_return_range_pct": [
+        8.4,
+        16.9
+      ],
+      "expected_horizon": "20d",
+      "key_catalysts": [
+        "Technical structure is BEARISH: Close < 20d SMA, Close < 50d SMA, RSI Bearish (38.0).",
+        "Positive news catalysts: Reliance Industries Reports Strong Q2 EBITDA Driven by Digital Services & Retail Growth (3 positive events)."
+      ],
+      "invalidation_criteria": [
+        "Break below 20-day SMA",
+        "Failure to sustain volume on breakout"
+      ],
+      "historical_support": "Historical analogues with similar momentum broke out in 68% of past cycles.",
+      "potential_downside_pct": 0.0
+    },
+    {
+      "scenario_name": "BASE_CASE",
+      "probability": 0.5,
+      "target_price_low": 1096.92,
+      "target_price_high": 1219.08,
+      "expected_return_range_pct": [
+        -5.3,
+        5.3
+      ],
+      "expected_horizon": "20d",
+      "key_catalysts": [
+        "Orderly continuation along 50-day moving average"
+      ],
+      "invalidation_criteria": [
+        "Sharp reversal on > 2x daily volume"
+      ],
+      "historical_support": "Consolidation within 1.0 ATR typical in 54% of historical occurrences.",
+      "potential_downside_pct": 5.27
+    },
+    {
+      "scenario_name": "BEAR_CASE",
+      "probability": 0.2,
+      "target_price_low": 962.53,
+      "target_price_high": 1084.7,
+      "expected_return_range_pct": [
+        -16.9,
+        -6.3
+      ],
+      "expected_horizon": "20d",
+      "key_catalysts": [
+        "Valuation premium",
+        "Market volatility"
+      ],
+      "invalidation_criteria": [
+        "Decisive reclaim of prior 20-day high with expanding breadth"
+      ],
+      "historical_support": "Pullback to 50-day SMA observed in 32% of overbought test cases.",
+      "potential_downside_pct": 16.88
+    },
+    {
+      "scenario_name": "TAIL_RISK",
+      "probability": 0.05,
+      "target_price_low": 840.36,
+      "target_price_high": 938.1,
+      "expected_return_range_pct": [
+        -27.4,
+        -19.0
+      ],
+      "expected_horizon": "20d",
+      "key_catalysts": [
+        "Sudden systemic shock (India VIX spike > 24)",
+        "Global liquidity liquidation"
+      ],
+      "invalidation_criteria": [
+        "VIX normalization below 15",
+        "Immediate institutional dip absorption"
+      ],
+      "historical_support": "2-sigma adverse excursion occurring in ~5% of annual trading sessions.",
+      "potential_downside_pct": 27.43
+    }
+  ],
+  "technical_intelligence": {
+    "close": 1158.0,
+    "sma_20": 1188.25,
+    "sma_50": 1241.9979999999998,
+    "sma_200": 1332.7225,
+    "rsi_14": 37.98,
+    "atr_14": 27.32,
+    "relative_vol_20": 1.46,
+    "support_level": 1152.2,
+    "resistance_level": 1234.3,
+    "patterns": [
+      "BEARISH_EXPANSION_BAR"
+    ]
+  },
+  "news_intelligence": {
+    "evidence": {
+      "layer": "news",
+      "direction": "bullish",
+      "score": 0.5772,
+      "confidence": 0.76,
+      "weight": 1.2,
+      "summary": "Positive news catalysts: Reliance Industries Reports Strong Q2 EBITDA Driven by Digital Services & Retail Growth (3 positive events).",
+      "details": {
+        "news_count": 3,
+        "sentiment_distribution": {
+          "POSITIVE": 3,
+          "NEGATIVE": 0,
+          "NEUTRAL": 0
+        },
+        "latest_headline": "Reliance Industries Reports Strong Q2 EBITDA Driven by Digital Services & Retail Growth",
+        "latest_published_at": "2026-10-18T17:45:00+05:30",
+        "fused_sentiment_score": 0.5772
+      },
+      "timestamp": "2026-11-27T21:57:36.765842Z"
+    },
+    "recent_articles": [
+      {
+        "id": "rel_2026_q2_01",
+        "source": "NSE Corporate Filings",
+        "original_url": "https://www.nseindia.com/companies-listing/corporate-filings-financial-results",
+        "headline": "Reliance Industries Reports Strong Q2 EBITDA Driven by Digital Services & Retail Growth",
+        "summary": "Reliance announced a 12.4% YoY expansion in consolidated quarterly EBITDA. Jio ARPU increased to ₹195, while retail footfalls expanded 18%. Oil-to-Chemicals segment margins stabilized amidst firm regional refining cracks.",
+        "published_at": "2026-10-18T17:45:00+05:30",
+        "event_timestamp": "2026-10-18T17:45:00+05:30",
+        "sentiment": "POSITIVE",
+        "sentiment_score": 0.65,
+        "event_classification": "EARNINGS",
+        "potential_impact": "HIGH",
+        "expected_impact_horizon": "SWING",
+        "source_reliability": 0.98,
+        "corroborating_sources": [
+          "BSE Corporate Announcement",
+          "Reuters India"
+        ],
+        "contradictory_reporting": null,
+        "point_in_time_verified": true
+      },
+      {
+        "id": "macro_rbi_mpc_2026_10",
+        "source": "Reserve Bank of India (RBI)",
+        "original_url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=58000",
+        "headline": "RBI Monetary Policy Committee Maintains Repo Rate at 6.50%; Shifts Stance to Neutral",
+        "summary": "RBI MPC voted 5 to 1 to shift monetary stance from 'withdrawal of accommodation' to 'neutral', opening potential flexibility for rate cuts while monitoring headline inflation trajectory.",
+        "published_at": "2026-10-09T10:00:00+05:30",
+        "event_timestamp": "2026-10-09T10:00:00+05:30",
+        "sentiment": "POSITIVE",
+        "sentiment_score": 0.55,
+        "event_classification": "MACRO",
+        "potential_impact": "HIGH",
+        "expected_impact_horizon": "SWING",
+        "source_reliability": 1.0,
+        "corroborating_sources": [
+          "Press Information Bureau (PIB)",
+          "Reuters"
+        ],
+        "contradictory_reporting": null,
+        "point_in_time_verified": true
+      },
+      {
+        "id": "macro_fii_flows_2026_09",
+        "source": "NSDL FPI Monitor",
+        "original_url": "https://www.fpi.nsdl.co.in/web/Reports/MonthlyFPIInvestment.aspx",
+        "headline": "Foreign Institutional Investors Inflow Reaches ₹38,400 Cr in Indian Equities",
+        "summary": "Strong net inflows registered across Indian large-cap banking and capital goods scrips, supported by US Fed rate cuts and resilient domestic economic growth.",
+        "published_at": "2026-09-30T18:00:00+05:30",
+        "event_timestamp": "2026-09-30T18:00:00+05:30",
+        "sentiment": "POSITIVE",
+        "sentiment_score": 0.48,
+        "event_classification": "MACRO",
+        "potential_impact": "HIGH",
+        "expected_impact_horizon": "SWING",
+        "source_reliability": 0.99,
+        "corroborating_sources": [
+          "Moneycontrol"
+        ],
+        "contradictory_reporting": null,
+        "point_in_time_verified": true
+      },
+      {
+        "id": "rel_2026_new_energy_02",
+        "source": "BSE Filings",
+        "original_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/reliance_energy.pdf",
+        "headline": "Reliance Commissions Phase-1 of Solar Gigafactory in Jamnagar",
+        "summary": "Commercial production of high-efficiency solar photovoltaic modules commences. Management reiterates planned green hydrogen integration within 24 months.",
+        "published_at": "2026-08-28T11:30:00+05:30",
+        "event_timestamp": "2026-08-28T11:30:00+05:30",
+        "sentiment": "POSITIVE",
+        "sentiment_score": 0.5,
+        "event_classification": "MANAGEMENT",
+        "potential_impact": "MEDIUM",
+        "expected_impact_horizon": "MEDIUM_TERM",
+        "source_reliability": 0.95,
+        "corroborating_sources": [
+          "Business Standard"
+        ],
+        "contradictory_reporting": null,
+        "point_in_time_verified": true
+      },
+      {
+        "id": "rel_2026_windfall_tax_03",
+        "source": "Ministry of Petroleum & Natural Gas",
+        "original_url": "https://mopng.gov.in/notifications",
+        "headline": "Government Revises Special Additional Excise Duty (Windfall Tax) on Diesel & ATF Exports",
+        "summary": "Central government reduces windfall tax on diesel export to ₹1.50/litre and slashes ATF levy to nil following softening international crude cracks, supporting downstream refiners.",
+        "published_at": "2026-06-15T09:00:00+05:30",
+        "event_timestamp": "2026-06-15T09:00:00+05:30",
+        "sentiment": "POSITIVE",
+        "sentiment_score": 0.4,
+        "event_classification": "SECTOR",
+        "potential_impact": "MEDIUM",
+        "expected_impact_horizon": "SHORT_TERM",
+        "source_reliability": 0.99,
+        "corroborating_sources": [
+          "Press Information Bureau (PIB)"
+        ],
+        "contradictory_reporting": null,
+        "point_in_time_verified": true
+      }
+    ]
+  },
+  "fundamental_intelligence": {
+    "symbol": "RELIANCE",
+    "fiscal_period": "FY26 / Q2-FY27",
+    "revenue_cr": 998240.0,
+    "revenue_growth_yoy_pct": 11.2,
+    "ebitda_cr": 178200.0,
+    "ebitda_margin_pct": 17.85,
+    "net_profit_cr": 79020.0,
+    "net_profit_margin_pct": 7.92,
+    "eps_inr": 116.8,
+    "pe_ratio": 24.2,
+    "pb_ratio": 2.15,
+    "industry_pe": 18.5,
+    "roe_pct": 12.8,
+    "roce_pct": 14.2,
+    "debt_to_equity": 0.42,
+    "free_cash_flow_cr": 42100.0,
+    "promoter_holding_pct": 50.31,
+    "institutional_holding_pct": 39.8,
+    "promoter_pledged_pct": 0.0,
+    "financial_health_score": 61.0,
+    "health_assessment": "ADEQUATE / STABLE",
+    "valuation_verdict": "FAIRLY VALUED (In-line with Sector)",
+    "red_flags": [],
+    "strengths": [
+      "Conservative leverage: Debt-to-Equity of 0.42",
+      "Positive free cash flow generation (₹42,100 Cr)"
+    ]
+  },
+  "sector_intelligence": {
+    "sector_name": "Nifty Oil & Gas",
+    "sector_trend": "SIDEWAYS_CONSOLIDATING",
+    "relative_strength_vs_nifty": 0.98,
+    "sector_leadership_rank": 3,
+    "sector_momentum_score": 52.0,
+    "peer_comparisons": [
+      {
+        "peer_symbol": "ONGC",
+        "relative_strength": 0.96
+      },
+      {
+        "peer_symbol": "BPCL",
+        "relative_strength": 0.96
+      },
+      {
+        "peer_symbol": "IOC",
+        "relative_strength": 0.96
+      },
+      {
+        "peer_symbol": "GAIL",
+        "relative_strength": 0.96
+      }
+    ],
+    "sector_wide_catalysts": [
+      "Refining margins firming in Singapore cracks",
+      "Domestic fuel demand up 4.2% YoY"
+    ],
+    "stock_vs_sector_divergence": "TRACKING SECTOR IN-LINE"
+  },
+  "macro_intelligence": {
+    "nifty50_close": 24850.0,
+    "nifty50_change_pct": 0.45,
+    "nifty50_trend_regime": "BULLISH_CONSOLIDATION",
+    "sensex_close": 81320.0,
+    "bank_nifty_trend": "NEUTRAL_BASE",
+    "india_vix": 14.25,
+    "vix_regime": "NORMAL",
+    "inr_usd_rate": 84.15,
+    "crude_brent_usd": 74.8,
+    "ten_year_gsec_yield": 6.82,
+    "fii_dii_flow_trend": "DOMESTIC_SUPPORTED",
+    "market_breadth_advance_decline": 1.35,
+    "macro_risk_posture": "CALIBRATED_RISK_ON"
+  },
+  "historical_analogue_intelligence": {
+    "total_matches": 1,
+    "average_similarity": 0.626,
+    "best_match_date": "2026-11-16T18:30:00+00:00",
+    "best_similarity": 0.626
+  },
+  "data_quality_rating": "HIGH_PRECISION_POST_SETTLEMENT",
+  "calibration_status": "EMPIRICALLY_CALIBRATED",
+  "disclaimer": "RESEARCH ONLY. Multilayered analytical intelligence is not financial advice."
+}

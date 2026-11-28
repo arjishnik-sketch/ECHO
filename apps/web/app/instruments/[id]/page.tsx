@@ -43,6 +43,7 @@ import { useProvider } from "@/context/ProviderContext";
 import { MovementBadge } from "@/components/MovementBadge";
 import { DataProvenanceBadge } from "@/components/DataProvenanceBadge";
 import { ResearchEnvelopesCard } from "@/components/ResearchEnvelopesCard";
+import { DeepIntelligenceView } from "@/components/DeepIntelligenceView";
 
 export default function InstrumentDetailPage() {
   const params = useParams();
@@ -444,6 +445,9 @@ export default function InstrumentDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Mode B: Deep Stock Intelligence Investigation */}
+      <DeepIntelligenceView instrumentId={instrumentId} />
 
       {/* Multi-Horizon Research Envelopes Card (Phase 8.3 Integration) */}
       <ResearchEnvelopesCard envelopesData={envelopes} loading={loading} />

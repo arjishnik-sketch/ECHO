@@ -1,0 +1,233 @@
+"""Automated Market-Close Scheduler Daemon for ECHO Intelligence.
+
+Runs post-market sync (scheduled daily at 18:00 IST / 12:30 UTC after NSE cash market settlement)
+to fetch finalized daily candles, evaluate mature prospective predictions, generate fresh forecasts,
+and maintain persistence across restarts.
+"""
+
+import json
+import logging
+import threading
+import time
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from typing import Dict, Any, Optional
+from sqlalchemy.orm import Session
+
+from backend.app.db.session import SessionLocal
+from backend.app.models.instrument import Instrument
+from backend.app.market_data.historical_ingestion_service import HistoricalIngestionService
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_STATE_FILE = Path(r"D:\AI\Projects\ECHO\backend\data\scheduler_state.json")
+
+
+class MarketCloseScheduler:
+    """Daemon and on-demand runner for post-market closing data ingestion and pipeline triggers."""
+
+    def __init__(
+        self,
+        target_hour_ist: int = 18,
+        target_minute_ist: int = 0,
+        state_file: Optional[Path] = None,
+    ):
+        self.target_hour_ist = target_hour_ist
+        self.target_minute_ist = target_minute_ist
+        self.state_file = state_file or DEFAULT_STATE_FILE
+        self.is_running = False
+        self._thread: Optional[threading.Thread] = None
+        self.last_sync_timestamp: Optional[datetime] = None
+        self.last_sync_result: Optional[Dict[str, Any]] = None
+
+        self._load_state()
+
+    def _load_state(self):
+        """Load persistent execution state from disk across application restarts."""
+        try:
+            if self.state_file.exists():
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if data.get("last_sync_timestamp"):
+                        self.last_sync_timestamp = datetime.fromisoformat(data["last_sync_timestamp"])
+                    self.last_sync_result = data.get("last_sync_result")
+                    logger.info(f"Loaded persistent scheduler state from {self.state_file}")
+        except Exception as exc:
+            logger.warning(f"Could not load scheduler state from {self.state_file}: {exc}")
+
+    def _save_state(self):
+        """Save persistent execution state to disk."""
+        try:
+            self.state_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.state_file, "w", encoding="utf-8") as f:
+                json.dump({
+                    "last_sync_timestamp": self.last_sync_timestamp.isoformat() if self.last_sync_timestamp else None,
+                    "last_sync_result": self.last_sync_result,
+                    "target_hour_ist": self.target_hour_ist,
+                    "target_minute_ist": self.target_minute_ist,
+                }, f, indent=2)
+        except Exception as exc:
+            logger.warning(f"Could not persist scheduler state to {self.state_file}: {exc}")
+
+    def execute_post_market_sync(
+        self,
+        db: Optional[Session] = None,
+        generate_predictions: bool = True,
+    ) -> Dict[str, Any]:
+        """Execute complete post-market pipeline:
+        1. Ingest finalized daily candles for active instruments.
+        2. Evaluate mature prospective predictions whose horizon has elapsed.
+        3. Generate prospective predictions for top opportunities.
+        """
+        close_db = False
+        if db is None:
+            db = SessionLocal()
+            close_db = True
+
+        start_time = time.time()
+        logger.info("Executing post-market close synchronization...")
+
+        try:
+            service = HistoricalIngestionService(db)
+            now_utc = datetime.now(timezone.utc)
+            start_date = (now_utc - timedelta(days=5)).strftime("%Y-%m-%d")
+
+            # 1. Ingest finalized daily candles
+            active_instruments = db.query(Instrument).filter(Instrument.is_active == True).all()
+            total_active = len(active_instruments)
+            synced_count = 0
+            candles_added = 0
+            errors = []
+
+            for inst in active_instruments:
+                try:
+                    res = service.ingest_instrument_history(
+                        instrument=inst,
+                        start_date=start_date,
+                    )
+                    if res.get("status") == "SUCCESS":
+                        synced_count += 1
+                        candles_added += res.get("ingested", 0)
+                except Exception as exc:
+                    errors.append(f"{inst.symbol}: {str(exc)}")
+
+            # 2. Automatically evaluate mature pending predictions
+            eval_metrics = {"evaluated": 0, "expired": 0}
+            try:
+                from backend.app.services.evaluator_service import evaluate_pending_predictions
+                eval_res = evaluate_pending_predictions(db=db, batch_size=100)
+                eval_metrics["evaluated"] = eval_res.newly_evaluated_count
+                eval_metrics["expired"] = eval_res.newly_expired_count
+                logger.info(f"Post-market prediction evaluation: {eval_res.newly_evaluated_count} evaluated, {eval_res.newly_expired_count} expired.")
+            except Exception as exc:
+                logger.warning(f"Post-market prediction evaluation error: {exc}")
+
+            # 3. Automatically generate prospective predictions if requested
+            preds_generated = 0
+            if generate_predictions:
+                try:
+                    from backend.app.services.prediction_service import (
+                        batch_create_universe_predictions,
+                        PredictionBatchCreateRequest,
+                    )
+                    # Generate prospective predictions for core liquid scrips on 1d horizon
+                    gen_recs = batch_create_universe_predictions(
+                        db=db,
+                        request=PredictionBatchCreateRequest(
+                            exchange="NSE",
+                            horizon="1d",
+                            max_instruments=10,
+                            allow_duplicate=False,
+                        ),
+                        created_by="market_close_scheduler",
+                    )
+                    preds_generated = len(gen_recs)
+                    logger.info(f"Post-market prospective predictions generated: {preds_generated} new forecasts.")
+                except Exception as exc:
+                    logger.warning(f"Post-market prospective prediction generation error: {exc}")
+
+            duration = round(time.time() - start_time, 2)
+            sync_result = {
+                "timestamp": now_utc.isoformat(),
+                "total_active_instruments": total_active,
+                "successfully_synced": synced_count,
+                "candles_updated": candles_added,
+                "predictions_evaluated": eval_metrics["evaluated"],
+                "predictions_expired": eval_metrics["expired"],
+                "predictions_generated": preds_generated,
+                "errors_count": len(errors),
+                "duration_seconds": duration,
+                "status": "COMPLETED" if len(errors) == 0 else "PARTIAL",
+            }
+
+            self.last_sync_timestamp = now_utc
+            self.last_sync_result = sync_result
+            self._save_state()
+
+            logger.info(f"Post-market sync complete: {sync_result}")
+            return sync_result
+
+        finally:
+            if close_db:
+                db.close()
+
+    def _scheduler_loop(self):
+        """Internal background loop checking for scheduled market close window and missed runs."""
+        logger.info("Market-close scheduler daemon loop active.")
+        while self.is_running:
+            try:
+                now_utc = datetime.now(timezone.utc)
+                ist_offset = timedelta(hours=5, minutes=30)
+                now_ist = now_utc + ist_offset
+
+                is_weekday = now_ist.weekday() < 5
+                
+                # Check duplicate suppression: has it already synced today in IST?
+                already_synced_today = False
+                if self.last_sync_timestamp:
+                    last_ist = self.last_sync_timestamp + ist_offset
+                    if last_ist.date() == now_ist.date():
+                        already_synced_today = True
+
+                # Check on-time trigger (18:00 IST)
+                is_target_time = (
+                    now_ist.hour == self.target_hour_ist and 
+                    now_ist.minute == self.target_minute_ist
+                )
+
+                # Check missed-run recovery: weekday, past target hour, but not yet synced today
+                is_missed_run = (
+                    is_weekday and 
+                    (now_ist.hour > self.target_hour_ist or (now_ist.hour == self.target_hour_ist and now_ist.minute > self.target_minute_ist)) and
+                    not already_synced_today
+                )
+
+                if is_weekday and not already_synced_today:
+                    if is_target_time or is_missed_run:
+                        reason = "Scheduled Run" if is_target_time else "Missed-Run Recovery"
+                        logger.info(f"Triggering post-market sync ({reason}) at IST {now_ist.strftime('%Y-%m-%d %H:%M:%S')}...")
+                        self.execute_post_market_sync()
+
+            except Exception as exc:
+                logger.error(f"Scheduler daemon loop error: {exc}")
+
+            # Sleep 30 seconds between checks
+            time.sleep(30)
+
+    def start_daemon(self):
+        """Start the scheduler daemon thread in the background."""
+        if self.is_running:
+            logger.warning("MarketCloseScheduler daemon is already running.")
+            return
+
+        self.is_running = True
+        self._thread = threading.Thread(target=self._scheduler_loop, daemon=True)
+        self._thread.start()
+        logger.info("MarketCloseScheduler background daemon started.")
+
+    def stop_daemon(self):
+        """Stop the background scheduler daemon."""
+        self.is_running = False
+        if self._thread and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+        logger.info("MarketCloseScheduler background daemon stopped.")

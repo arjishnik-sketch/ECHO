@@ -1322,3 +1322,267 @@ export async function fetchEvaluatorHealth(): Promise<EvaluatorHealthStatus> {
   if (!res.ok) throw new Error(`Failed to fetch evaluator health: ${res.statusText}`);
   return res.json();
 }
+
+// -------------------------------------------------------------
+// Unified Intelligence Architecture Types & Client Functions (Mission 10)
+// -------------------------------------------------------------
+
+export interface PriceTargetProbability {
+  target_price: number;
+  target_return_pct: number;
+  touch_probability: number;
+  close_probability: number;
+  touch_ci_95: [number, number];
+  close_ci_95: [number, number];
+  event_type: "UPSIDE" | "DOWNSIDE";
+}
+
+export interface MultiHorizonTargetProbabilities {
+  horizon: string;
+  horizon_days: number;
+  reference_price: number;
+  expected_return_pct: number;
+  expected_volatility_pct: number;
+  distribution_percentiles: Record<string, number>;
+  return_percentiles: Record<string, number>;
+  target_probabilities: PriceTargetProbability[];
+  expected_max_drawdown_pct: number;
+  expected_max_favourable_pct: number;
+  calibration_status: string;
+  calibration_details: string;
+}
+
+export interface ScenarioOutcome {
+  scenario_name: string;
+  probability: number;
+  target_price_low: number;
+  target_price_high: number;
+  expected_return_range_pct: [number, number];
+  expected_horizon: string;
+  key_catalysts: string[];
+  invalidation_criteria: string[];
+  historical_support: string;
+  potential_downside_pct: number;
+}
+
+export interface ModeADiscoveryOpportunity {
+  instrument_id: number;
+  symbol: string;
+  exchange: string;
+  name: string;
+  sector?: string | null;
+  latest_price: number;
+  data_timestamp: string;
+  data_provenance: string;
+  directional_bias: "bullish" | "bearish" | "neutral" | "insufficient_evidence";
+  primary_horizon: string;
+  expected_attractiveness_score: number;
+  rank: number;
+  discovery_category: string;
+  signals: string[];
+  expected_return_pct: number;
+  downside_risk_pct: number;
+  touch_probability_target: number;
+  volatility_regime: "low" | "normal" | "expanding" | "extreme";
+  supporting_evidence: string[];
+  contradictory_evidence: string[];
+  relevant_catalysts: string[];
+  analogues_count: number;
+  top_analogue_similarity?: number | null;
+  calibration_status: string;
+}
+
+export interface ModeADiscoveryResponse {
+  scan_id: string;
+  scan_timestamp: string;
+  exchange: string;
+  total_instruments_scanned: number;
+  matched_opportunities_count: number;
+  market_regime: string;
+  benchmark_status: {
+    nifty50: number;
+    change_pct: number;
+    india_vix: number;
+    macro_posture: string;
+  };
+  top_ranked: ModeADiscoveryOpportunity[];
+  bullish_candidates: ModeADiscoveryOpportunity[];
+  bearish_candidates: ModeADiscoveryOpportunity[];
+  emerging_momentum: ModeADiscoveryOpportunity[];
+  unusual_volume: ModeADiscoveryOpportunity[];
+  sector_opportunities: ModeADiscoveryOpportunity[];
+  high_risk_candidates: ModeADiscoveryOpportunity[];
+  disclaimer: string;
+}
+
+export interface NewsIntelligenceItem {
+  id: string;
+  source: string;
+  original_url?: string | null;
+  headline: string;
+  summary: string;
+  published_at: string;
+  event_timestamp?: string | null;
+  sentiment: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+  sentiment_score: number;
+  event_classification: string;
+  potential_impact: "HIGH" | "MEDIUM" | "LOW";
+  expected_impact_horizon: string;
+  source_reliability: number;
+  corroborating_sources: string[];
+  contradictory_reporting?: string | null;
+  point_in_time_verified: boolean;
+}
+
+export interface FundamentalIntelligence {
+  symbol: string;
+  fiscal_period: string;
+  revenue_cr?: number | null;
+  revenue_growth_yoy_pct?: number | null;
+  ebitda_cr?: number | null;
+  ebitda_margin_pct?: number | null;
+  net_profit_cr?: number | null;
+  net_profit_margin_pct?: number | null;
+  eps_inr?: number | null;
+  pe_ratio?: number | null;
+  pb_ratio?: number | null;
+  industry_pe?: number | null;
+  roe_pct?: number | null;
+  roce_pct?: number | null;
+  debt_to_equity?: number | null;
+  free_cash_flow_cr?: number | null;
+  promoter_holding_pct?: number | null;
+  institutional_holding_pct?: number | null;
+  promoter_pledged_pct?: number | null;
+  financial_health_score: number;
+  health_assessment: string;
+  valuation_verdict: string;
+  red_flags: string[];
+  strengths: string[];
+}
+
+export interface SectorIntelligence {
+  sector_name: string;
+  sector_trend: string;
+  relative_strength_vs_nifty: number;
+  sector_leadership_rank: number;
+  sector_momentum_score: number;
+  peer_comparisons: Array<Record<string, any>>;
+  sector_wide_catalysts: string[];
+  stock_vs_sector_divergence: string;
+}
+
+export interface MacroIntelligence {
+  nifty50_close: number;
+  nifty50_change_pct: number;
+  nifty50_trend_regime: string;
+  sensex_close: number;
+  bank_nifty_trend: string;
+  india_vix: number;
+  vix_regime: string;
+  inr_usd_rate: number;
+  crude_brent_usd: number;
+  ten_year_gsec_yield: number;
+  fii_dii_flow_trend: string;
+  market_breadth_advance_decline: number;
+  macro_risk_posture: string;
+}
+
+export interface ModeBDeepIntelligenceReport {
+  instrument_id: number;
+  symbol: string;
+  exchange: string;
+  name: string;
+  sector?: string | null;
+  as_of: string;
+  reference_price: number;
+  data_provenance: string;
+  overall_directional_bias: "bullish" | "bearish" | "neutral" | "insufficient_evidence";
+  composite_conviction: number;
+  fusion_rationale: string;
+  layer_contributions: Record<string, number>;
+  agreements: string[];
+  contradictions: string[];
+  invalidation_criteria: string[];
+  multi_horizon_forecasts: Record<string, MultiHorizonTargetProbabilities>;
+  scenarios: ScenarioOutcome[];
+  technical_intelligence: Record<string, any>;
+  news_intelligence: {
+    evidence: Record<string, any>;
+    recent_articles: NewsIntelligenceItem[];
+  };
+  fundamental_intelligence?: FundamentalIntelligence | null;
+  sector_intelligence?: SectorIntelligence | null;
+  macro_intelligence?: MacroIntelligence | null;
+  historical_analogue_intelligence: Record<string, any>;
+  data_quality_rating: string;
+  calibration_status: string;
+  disclaimer: string;
+}
+
+export async function fetchMarketDiscovery(params?: {
+  exchange?: string;
+  min_candles?: number;
+  provider?: string;
+}): Promise<ModeADiscoveryResponse> {
+  const query = new URLSearchParams();
+  if (params?.exchange) query.set("exchange", params.exchange);
+  if (params?.min_candles) query.set("min_candles", String(params.min_candles));
+  if (params?.provider) query.set("provider", params.provider);
+
+  const res = await fetch(`${API_BASE_URL}/discovery?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch autonomous discovery: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchDeepStockIntelligence(
+  instrumentId: number,
+  provider?: string
+): Promise<ModeBDeepIntelligenceReport> {
+  const query = new URLSearchParams();
+  if (provider) query.set("provider", provider);
+
+  const res = await fetch(`${API_BASE_URL}/deep-intelligence/${instrumentId}?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) {
+    const err = await res.json().catch(() => null);
+    throw new Error(err?.detail || `Failed to fetch deep stock intelligence: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function fetchCustomTargetProbabilities(
+  instrumentId: number,
+  horizonDays: number = 30,
+  targets?: string
+): Promise<PriceTargetProbability[]> {
+  const query = new URLSearchParams();
+  query.set("horizon_days", String(horizonDays));
+  if (targets) query.set("targets", targets);
+
+  const res = await fetch(`${API_BASE_URL}/deep-intelligence/${instrumentId}/probabilities?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to calculate target probabilities: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchInstrumentNews(
+  instrumentId: number,
+  lookbackDays: number = 90
+): Promise<NewsIntelligenceItem[]> {
+  const query = new URLSearchParams();
+  query.set("lookback_days", String(lookbackDays));
+
+  const res = await fetch(`${API_BASE_URL}/deep-intelligence/${instrumentId}/news?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch instrument news: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchInstrumentFundamentals(
+  instrumentId: number
+): Promise<FundamentalIntelligence | null> {
+  const res = await fetch(`${API_BASE_URL}/deep-intelligence/${instrumentId}/fundamentals`, { cache: "no-store" });
+  if (!res.ok) {
+    if (res.status === 404) return null;
+    throw new Error(`Failed to fetch fundamentals: ${res.statusText}`);
+  }
+  return res.json();
+}

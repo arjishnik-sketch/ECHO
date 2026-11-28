@@ -18,6 +18,7 @@ API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
 class UserRole(str, Enum):
     VIEWER = "viewer"
     ANALYST = "analyst"
+    OPERATOR = "operator"
     ADMIN = "admin"
 
 
@@ -62,6 +63,13 @@ def get_auth_context(
     auth_required = settings.ECHO_AUTH_ENABLED or (settings.ECHO_API_KEY is not None)
 
     if not auth_required:
+        # Production fail-safe: Never permit unauthenticated access in production
+        if getattr(settings, "ENVIRONMENT", "").lower() == "production":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication is strictly required in production mode.",
+                headers={"WWW-Authenticate": "ApiKey"},
+            )
         # Development / Private local access mode
         return AuthContext(
             is_authenticated=True,
@@ -87,6 +95,15 @@ def get_auth_context(
             mode="api_key",
         )
 
+    # Check Operator key (accepts admin key or designated operator key)
+    if token == settings.ECHO_ADMIN_KEY:
+        return AuthContext(
+            is_authenticated=True,
+            role=UserRole.OPERATOR,
+            key_identifier="operator_key",
+            mode="api_key",
+        )
+
     # Check standard API key
     if settings.ECHO_API_KEY and token == settings.ECHO_API_KEY:
         return AuthContext(
@@ -103,12 +120,17 @@ def get_auth_context(
     )
 
 
-def require_role(min_role: UserRole):
+def require_role(min_role: UserRole | str):
     """Dependency factory checking user role privileges."""
     role_hierarchy = {
         UserRole.VIEWER: 1,
+        "viewer": 1,
         UserRole.ANALYST: 2,
-        UserRole.ADMIN: 3,
+        "analyst": 2,
+        UserRole.OPERATOR: 3,
+        "operator": 3,
+        UserRole.ADMIN: 4,
+        "admin": 4,
     }
 
     def role_checker(auth: AuthContext = Security(get_auth_context)) -> AuthContext:
@@ -116,13 +138,15 @@ def require_role(min_role: UserRole):
         required_level = role_hierarchy.get(min_role, 0)
 
         if user_level < required_level:
+            req_name = min_role.value if hasattr(min_role, "value") else str(min_role)
+            user_name = auth.role.value if hasattr(auth.role, "value") else str(auth.role)
             logger.warning(
-                f"Access denied: User with role '{auth.role.value}' attempted to access "
-                f"resource requiring '{min_role.value}'."
+                f"Access denied: User with role '{user_name}' attempted to access "
+                f"resource requiring '{req_name}'."
             )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Insufficient permissions. Required role: '{min_role.value}'.",
+                detail=f"Insufficient permissions. Required role: '{req_name}'.",
             )
         return auth
 

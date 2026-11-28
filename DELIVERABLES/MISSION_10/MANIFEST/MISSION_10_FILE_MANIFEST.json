@@ -1,0 +1,92 @@
+{
+  "mission": "MISSION_10",
+  "title": "Unified Intelligence Architecture (Mode A & Mode B)",
+  "file_count": 17,
+  "files": [
+    {
+      "relative_path": "REPORTS/MISSION_10_ARCHITECTURE_SPECIFICATION.md",
+      "size_bytes": 10427,
+      "sha256": "dccb739152fadda784c6b0eb54f4e6ecd77a5b043efbb4f50156d2cc3a9e33ae"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_AUTONOMOUS_DISCOVERY_AUDIT.md",
+      "size_bytes": 4889,
+      "sha256": "fe01535db2367274382b4569648ce066b967fdbbc0fbc5552b1ef286bdf77759"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_DEEP_INTELLIGENCE_AUDIT.md",
+      "size_bytes": 7236,
+      "sha256": "4131bc4e3128fbea636a9ee31740c68e1e579f11ff1068516b87690384e1a206"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_EXECUTIVE_SUMMARY.md",
+      "size_bytes": 6896,
+      "sha256": "1c4e9bd76009067165e61fbbbbb88a9e0a52dcc02cc8cc71d9ae665b14fa3de1"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_NEXT_MILESTONE_PLAN.md",
+      "size_bytes": 5008,
+      "sha256": "6f8cb765cba39c37a2744c610440730a952a15ff4764a7b3f9d2d273704fa7d2"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_PROBABILISTIC_TARGET_ANALYSIS.md",
+      "size_bytes": 6546,
+      "sha256": "4aacf90ea1baa5c63e974c1b449912ec7b12cbd071d998c28622967264902f3c"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_10_TEST_EXECUTION_REPORT.md",
+      "size_bytes": 6347,
+      "sha256": "5f6a24f7038fce6f4c41d3133e47fdc0e5b632084bc15b9601720f149537f2b8"
+    },
+    {
+      "relative_path": "EVIDENCE/backend_endpoints_inventory.json",
+      "size_bytes": 11121,
+      "sha256": "f68bf5ed3fb6e94a1e09ca37dd5bb69c294195417f27e0424823f80060947c46"
+    },
+    {
+      "relative_path": "EVIDENCE/generate_mission_10_evidence.py",
+      "size_bytes": 2423,
+      "sha256": "0266cb8521278a51e2f60e447ec06d4b55c29a6de0cd90c962bb2383e73cd1ba"
+    },
+    {
+      "relative_path": "EVIDENCE/git_commit_history.txt",
+      "size_bytes": 8808,
+      "sha256": "c41068b94e2c4cf879bbfb1900d8d2a484cee8af7ff4ad4220514e2e05cd72f5"
+    },
+    {
+      "relative_path": "EVIDENCE/git_status.txt",
+      "size_bytes": 1666,
+      "sha256": "9c392cede743e1510d4efaa77debd83e130ea66268c9c141680a76e296d3af4c"
+    },
+    {
+      "relative_path": "EVIDENCE/mode_a_sample_discovery.json",
+      "size_bytes": 25209,
+      "sha256": "9a3f5882d1ebb32b5c4c9806ef430e72d9552e7de97279752176b6f36c964f30"
+    },
+    {
+      "relative_path": "EVIDENCE/mode_b_sample_deep_intelligence.json",
+      "size_bytes": 30028,
+      "sha256": "d8614a8b1ecb7a01b528737ee86de46b2965127f305c6b99847f118b304b1c4a"
+    },
+    {
+      "relative_path": "TEST_RESULTS/eslint_output.txt",
+      "size_bytes": 146,
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964"
+    },
+    {
+      "relative_path": "TEST_RESULTS/frontend_build_output.txt",
+      "size_bytes": 3344,
+      "sha256": "3ca3a2c60ee5827fc804b1874d71b262088c731720071617d9d2044b0b5c01db"
+    },
+    {
+      "relative_path": "TEST_RESULTS/pytest_output.txt",
+      "size_bytes": 29484,
+      "sha256": "2db98b95283edbde27d41a68e3f148bccf51adddd7fab2e450f1983df7b4267a"
+    },
+    {
+      "relative_path": "TEST_RESULTS/tsc_output.txt",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

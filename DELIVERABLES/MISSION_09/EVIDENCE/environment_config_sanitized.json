@@ -1,0 +1,81 @@
+{
+  "active_provider": "yfinance",
+  "registered_providers": [
+    "yfinance",
+    "samco",
+    "breeze"
+  ],
+  "provider_telemetry": {
+    "yfinance": {
+      "name": "Yahoo Finance (Personal Research)",
+      "data_freshness": "delayed_15m",
+      "feed_status": "DELAYED",
+      "quote_delay_minutes": 15,
+      "permitted_usage": "Personal research and analytical prototyping only; no commercial redistribution.",
+      "capabilities": {
+        "instrument_discovery": true,
+        "historical_ohlcv": true,
+        "latest_quote": true,
+        "intraday_data": true,
+        "supported_exchanges": [
+          "NSE",
+          "BSE",
+          "NASDAQ",
+          "NYSE",
+          "AMEX"
+        ],
+        "realtime_streaming": false,
+        "scrip_master_download": false
+      }
+    },
+    "samco": {
+      "name": "Samco Trade API v3.2",
+      "data_freshness": "historical_only",
+      "feed_status": "UNAVAILABLE",
+      "quote_delay_minutes": null,
+      "permitted_usage": "Personal analytical research on client's own account; commercial redistribution prohibited.",
+      "capabilities": {
+        "instrument_discovery": true,
+        "historical_ohlcv": true,
+        "latest_quote": true,
+        "intraday_data": true,
+        "supported_exchanges": [
+          "NSE",
+          "BSE"
+        ],
+        "realtime_streaming": true,
+        "scrip_master_download": true
+      }
+    },
+    "breeze": {
+      "name": "ICICI Direct Breeze API",
+      "data_freshness": "historical_only",
+      "feed_status": "UNAVAILABLE",
+      "quote_delay_minutes": null,
+      "permitted_usage": "Personal analytical research on client's own account; commercial redistribution prohibited.",
+      "capabilities": {
+        "instrument_discovery": true,
+        "historical_ohlcv": true,
+        "latest_quote": true,
+        "intraday_data": true,
+        "supported_exchanges": [
+          "NSE"
+        ],
+        "realtime_streaming": true,
+        "scrip_master_download": true
+      }
+    }
+  },
+  "samco_credentials_present": false,
+  "breeze_credentials_present": false,
+  "auth_enabled": false,
+  "cors_origins": [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+  ],
+  "postgres_server": "localhost",
+  "postgres_port": 5432,
+  "postgres_db": "echo_db",
+  "api_key_configured": false,
+  "admin_key_configured": false
+}

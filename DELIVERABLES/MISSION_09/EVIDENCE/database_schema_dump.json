@@ -1,0 +1,1157 @@
+{
+  "alembic_version": [
+    {
+      "column": "version_num",
+      "type": "character varying",
+      "nullable": "NO"
+    }
+  ],
+  "analogue_runs": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "query_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "cross_instrument",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "min_similarity",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "raw_matches_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "independent_matches_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "forecast_data",
+      "type": "json",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "backtest_runs": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "initial_capital",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_return",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "sharpe_ratio",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "max_drawdown",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "win_rate",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_trades",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "parameters",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "metrics",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "equity_curve",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "trades",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "data_sources": [
+    {
+      "column": "id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "name",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "provider_type",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "base_url",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "is_active",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "notes",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "instrument_backfill_status": [
+    {
+      "column": "id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "requested_start",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "requested_end",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "last_backfilled_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "earliest_available_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "total_candles_ingested",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "retry_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_error",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "provider_source",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "instruments": [
+    {
+      "column": "id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "symbol",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "provider_ticker",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "name",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "asset_type",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "currency",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "data_source_id",
+      "type": "integer",
+      "nullable": "YES"
+    },
+    {
+      "column": "is_active",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_token",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "trading_symbol",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "lot_size",
+      "type": "integer",
+      "nullable": "YES"
+    },
+    {
+      "column": "tick_size",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "exchange_segment",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "listing_status",
+      "type": "character varying",
+      "nullable": "NO"
+    }
+  ],
+  "market_sessions": [
+    {
+      "column": "id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "name",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "country",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timezone",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "currency",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "open_time",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "close_time",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "is_active",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "ohlcv_candles": [
+    {
+      "column": "id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "open",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "high",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "low",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "close",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "volume",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "adjusted_close",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "is_final",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_timezone",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_type",
+      "type": "character varying",
+      "nullable": "NO"
+    }
+  ],
+  "prediction_records": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "symbol",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "market",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "market_timezone",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at_market_tz",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "forecast_horizon",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "forecast_window_start",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "forecast_window_end",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "earliest_evaluation_time",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "directional_forecast",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "forecasted_return",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "forecasted_range_low",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "forecasted_range_high",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "composite_score",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "rationale",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "column": "evidence_snapshot",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "input_candle_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "input_candle_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "input_data_hash",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "reference_price",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "data_source",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "feed_mode",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "data_available_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "feature_engine_version",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "prediction_engine_version",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "config_version",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "evaluated_at",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "evaluation_status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "outcome_price",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "realized_return",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "realized_direction",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "is_direction_correct",
+      "type": "boolean",
+      "nullable": "YES"
+    },
+    {
+      "column": "absolute_error",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "squared_error",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "outcome_candle_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "outcome_candle_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "evaluation_reason",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "retry_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "realtime_quotes": [
+    {
+      "column": "id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "symbol",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "price",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "change",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "percent_change",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "volume",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "open_price",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "high_price",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "low_price",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "close_price",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "source_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "receive_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "provider",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "feed_status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "scanner_results": [
+    {
+      "column": "id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "run_id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "symbol",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "observation_timestamp",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "close_price",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "change_percent",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "matched_conditions",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "indicator_values",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "composite_score",
+      "type": "numeric",
+      "nullable": "NO"
+    },
+    {
+      "column": "rank",
+      "type": "integer",
+      "nullable": "YES"
+    },
+    {
+      "column": "analogue_matches_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "analogue_top_similarity",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "analogue_forward_expectation",
+      "type": "numeric",
+      "nullable": "YES"
+    },
+    {
+      "column": "provider_source",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "feed_mode",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "scanner_runs": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "conditions",
+      "type": "json",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "scanned_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "matched_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "error_count",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "checkpoint_instrument_id",
+      "type": "integer",
+      "nullable": "YES"
+    },
+    {
+      "column": "cancel_requested",
+      "type": "boolean",
+      "nullable": "NO"
+    },
+    {
+      "column": "provider_source",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "feed_mode",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "started_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_at",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_by",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "error_log",
+      "type": "json",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    }
+  ],
+  "streaming_subscriptions": [
+    {
+      "column": "id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "symbol",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange_code",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "instrument_token",
+      "type": "character varying",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "subscribed_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_tick_at",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    }
+  ],
+  "universe_import_runs": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "source",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_rows",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "accepted_rows",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "skipped_rows",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "rejection_summary",
+      "type": "json",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "error_message",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "started_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_at",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_by",
+      "type": "character varying",
+      "nullable": "NO"
+    }
+  ],
+  "universe_jobs": [
+    {
+      "column": "id",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "job_type",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "provider",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "exchange",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "timeframe",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "start_date",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "end_date",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    },
+    {
+      "column": "batch_size",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "character varying",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "processed_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "failed_instruments",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "column": "checkpoint_instrument_id",
+      "type": "integer",
+      "nullable": "YES"
+    },
+    {
+      "column": "error_message",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "metadata_json",
+      "type": "json",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_by",
+      "type": "character varying",
+      "nullable": "NO"
+    }
+  ]
+}

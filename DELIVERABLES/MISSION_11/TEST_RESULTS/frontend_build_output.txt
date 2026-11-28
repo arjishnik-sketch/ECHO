@@ -1,0 +1,43 @@
+> echo-web@0.1.0 lint
+> next lint
+
+✔ No ESLint warnings or errors
+
+> echo-web@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/14) ...
+   Generating static pages (3/14) 
+   Generating static pages (6/14) 
+   Generating static pages (10/14) 
+ ✓ Generating static pages (14/14)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    5.47 kB         105 kB
+├ ○ /_not-found                          873 B          88.2 kB
+├ ○ /analogue                            5.51 kB        98.6 kB
+├ ○ /backtesting                         4.98 kB        94.8 kB
+├ ○ /discovery                           4.8 kB          105 kB
+├ ○ /forecast                            4.84 kB        94.7 kB
+├ ƒ /instruments/[id]                    11.2 kB         165 kB
+├ ○ /markets                             5.07 kB         155 kB
+├ ○ /predictions                         10.4 kB         100 kB
+├ ○ /scanner                             8.77 kB         108 kB
+├ ○ /settings                            9.43 kB        99.3 kB
+├ ○ /signals                             4.78 kB        94.6 kB
+└ ○ /universe                            6.51 kB        96.4 kB
++ First Load JS shared by all            87.3 kB
+  ├ chunks/117-2b5f8e9a6f50682c.js       31.7 kB
+  ├ chunks/fd9d1056-13f2035e4b026c54.js  53.6 kB
+  └ other shared chunks (total)          1.95 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

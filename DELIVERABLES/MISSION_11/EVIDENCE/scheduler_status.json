@@ -1,0 +1,6 @@
+{
+  "target_hour_ist": 18,
+  "target_minute_ist": 0,
+  "is_daemon_running": false,
+  "execution_frequency": "Every business day (Mon-Fri) at 18:00 IST / 12:30 UTC"
+}

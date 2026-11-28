@@ -1,9 +1,12 @@
 """Instruments and historical market data API endpoints."""
 
+import logging
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from backend.app.db.session import get_db
 from backend.app.schemas.instrument import InstrumentListResponse, InstrumentRead

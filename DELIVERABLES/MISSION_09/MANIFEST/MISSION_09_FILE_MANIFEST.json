@@ -1,0 +1,112 @@
+{
+  "manifest_version": "1.0",
+  "mission": "MISSION_09",
+  "total_files": 21,
+  "files": [
+    {
+      "relative_path": "EVIDENCE/backend_endpoints_inventory.json",
+      "size_bytes": 6985,
+      "sha256": "3bef30f015a0fe3eb15d33693d09d40b1d627c57e95989621039941020e219ae"
+    },
+    {
+      "relative_path": "EVIDENCE/database_schema_dump.json",
+      "size_bytes": 23937,
+      "sha256": "d2d5cfbcb0fbc6611e91eb5b5ecbeba01bbdd066b73317cc7c868efb93637444"
+    },
+    {
+      "relative_path": "EVIDENCE/environment_config_sanitized.json",
+      "size_bytes": 2425,
+      "sha256": "458445a84efaf8381ae8bb986753c16dc1f816d74058908a3be179446e5a106f"
+    },
+    {
+      "relative_path": "EVIDENCE/git_commit_history.txt",
+      "size_bytes": 46894,
+      "sha256": "36a67b7254dbb3a73553a70d0313d217fd75ae97845a1a034333c7096eb5550c"
+    },
+    {
+      "relative_path": "EVIDENCE/git_status.txt",
+      "size_bytes": 504,
+      "sha256": "36652049ec091c92cc51f915bf427a46d78a889e2b44db1b319adbe5421eb6ff"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_EXECUTIVE_SUMMARY.md",
+      "size_bytes": 8506,
+      "sha256": "caf229860118f45893ecea4a87886c4c7780b5ae3aaa41d5a6d63741fa0fefd1"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_GAP_ANALYSIS.md",
+      "size_bytes": 6971,
+      "sha256": "55d21611130f42cd6c4f3af8fa9cca6315e56230d9b3f48873d93f5c3de22837"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_MILESTONE_RECONSTRUCTION.md",
+      "size_bytes": 10391,
+      "sha256": "29fd6bc034699336afa2ff303dd3f4d77d8c54230981809977e9fdd087e02979"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_NEXT_MILESTONE_PLAN.md",
+      "size_bytes": 11900,
+      "sha256": "af7ee7d213eb0c217c4707632f6f32d486c634ff1390b26da564925e37790c71"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_QUANTITATIVE_VALIDATION_AUDIT.md",
+      "size_bytes": 9217,
+      "sha256": "5f3e38d1ac11ff5b1ccfd1d9e3e18eace055af4de1a9c252cc961f48e359a90e"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_REPOSITORY_INVENTORY.md",
+      "size_bytes": 15414,
+      "sha256": "c05f8205428e21e32572bafb7d93219e4c0a79d25e9c2150da675b0a80b41ee0"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_SECURITY_AND_PRODUCTION_READINESS.md",
+      "size_bytes": 7670,
+      "sha256": "c038bccb9a438b8de681fc80aca0a1415b4e664b1e7494b78dc1767736b94365"
+    },
+    {
+      "relative_path": "REPORTS/MISSION_09_TEST_EXECUTION_REPORT.md",
+      "size_bytes": 9142,
+      "sha256": "e70b2cce72f7e5c824915f42a6b3301353eeecddb6f129bf786c1dce486aa674"
+    },
+    {
+      "relative_path": "TEST_RESULTS/alembic_output.txt",
+      "size_bytes": 1050,
+      "sha256": "53ed37213f66dad222a53f51495036ca949b78976b9b15de5ea33c7371d08d23"
+    },
+    {
+      "relative_path": "TEST_RESULTS/database_audit_output.txt",
+      "size_bytes": 15054,
+      "sha256": "55b9e286f7416e30917289d8cfaa37295370ceb029880c021f21336acc4a9699"
+    },
+    {
+      "relative_path": "TEST_RESULTS/eslint_output.txt",
+      "size_bytes": 146,
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964"
+    },
+    {
+      "relative_path": "TEST_RESULTS/frontend_build_output.txt",
+      "size_bytes": 3212,
+      "sha256": "b9658891bbc78acd0c57cd9c131de7aeebbf1f8fe1b3d4455fc1ed6f0c0e2571"
+    },
+    {
+      "relative_path": "TEST_RESULTS/pytest_output.txt",
+      "size_bytes": 27372,
+      "sha256": "cddf3c352f8174cbcd1b720933ee929cb9b71d009e4afd8137d680a9a2a72237"
+    },
+    {
+      "relative_path": "TEST_RESULTS/tsc_output.txt",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "MANIFEST/MISSION_09_FILE_MANIFEST.json",
+      "size_bytes": 3696,
+      "sha256": "1a14c76baad7a79974504e51046e290897afe74703ffff0762ad54b8706d77c4"
+    },
+    {
+      "relative_path": "CHECKSUMS/MISSION_09_SHA256SUMS.txt",
+      "size_bytes": 2114,
+      "sha256": "e9db94b9efe2db4072c4437b73f8eaa337dfd6d99d00a49417c8d4d7b03512d2"
+    }
+  ]
+}

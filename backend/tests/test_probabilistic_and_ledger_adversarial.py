@@ -50,7 +50,23 @@ def test_wilson_ci_degrees_of_freedom_no_default_150():
 
 def test_validation_artifact_tampering_and_sample_size_enforcement():
     """Verify ValidationArtifact rejects forged signatures and sample sizes under 50."""
-    # 1. Sample size < 50
+    # 0. Blank signature rejection
+    blank_art = ValidationArtifact(
+        artifact_id="art_blank",
+        model_version="echo-v1",
+        dataset_id="ds_01",
+        dataset_content_hash="sha256_abcdef1234567890",
+        effective_sample_size=80,
+        brier_score=0.18,
+        log_loss=0.50,
+        directional_accuracy=65.0,
+        artifact_signature="",
+    )
+    ok_b, reason_b = verify_validation_artifact(blank_art)
+    assert ok_b is False
+    assert "missing or blank" in reason_b
+
+    # 1. Sample size < 50 with valid signature
     small_art = ValidationArtifact(
         artifact_id="art_small",
         model_version="echo-v1",
@@ -61,6 +77,7 @@ def test_validation_artifact_tampering_and_sample_size_enforcement():
         log_loss=0.50,
         directional_accuracy=65.0,
     )
+    small_art.artifact_signature = small_art.compute_signature()
     ok, reason = verify_validation_artifact(small_art)
     assert ok is False
     assert "below minimum required threshold (50)" in reason

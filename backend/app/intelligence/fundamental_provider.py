@@ -8,7 +8,7 @@ with explicit missing-data handling, point-in-time filing date tagging, and prov
 import logging
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
-from typing import Dict, Optional, Any
+from typing import Dict, Optional, Any, Tuple, List
 
 import yfinance as yf
 from backend.app.intelligence.provenance import (
@@ -20,6 +20,60 @@ from backend.app.intelligence.provenance import (
 from backend.app.intelligence.fixtures.fundamental_fixtures import FIXTURE_FUNDAMENTALS
 
 logger = logging.getLogger(__name__)
+
+
+def normalize_financial_amount(
+    value_raw: Optional[float],
+    source_currency: str = "INR",
+    target_currency: str = "INR",
+    fx_rate: Optional[float] = None,
+) -> Tuple[Optional[float], Dict[str, Any]]:
+    """Convert raw monetary amounts into INR Crores with explicit FX source and unit auditing.
+    
+    1 INR Crore = 10,000,000 INR
+    """
+    if value_raw is None:
+        return None, {"status": "MISSING"}
+
+    norm_src_curr = (source_currency or "INR").upper().strip()
+    norm_tgt_curr = (target_currency or "INR").upper().strip()
+
+    if norm_src_curr == "INR":
+        converted = value_raw / 1e7
+        metadata = {
+            "source_currency": "INR",
+            "target_currency": "INR",
+            "source_unit": "RAW_INR",
+            "target_unit": "INR_CRORE",
+            "conversion_factor": 1e-7,
+            "fx_rate": 1.0,
+            "fx_source": "DIRECT_DOMESTIC_INR",
+        }
+        return round(converted, 2), metadata
+
+    if norm_src_curr == "USD":
+        effective_fx = fx_rate if (fx_rate is not None and fx_rate > 0) else 84.50
+        inr_val = value_raw * effective_fx
+        converted = inr_val / 1e7
+        metadata = {
+            "source_currency": "USD",
+            "target_currency": "INR",
+            "source_unit": "RAW_USD",
+            "target_unit": "INR_CRORE",
+            "conversion_factor": (effective_fx / 1e7),
+            "fx_rate": effective_fx,
+            "fx_source": "RBI_REF_BENCHMARK" if fx_rate is None else "CALLER_SUPPLIED",
+            "fx_observation_timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        return round(converted, 2), metadata
+
+    # Other / unhandled currency without FX: do not silently assume INR
+    metadata = {
+        "status": "UNSUPPORTED_CURRENCY_CONVERSION",
+        "source_currency": norm_src_curr,
+        "target_currency": norm_tgt_curr,
+    }
+    return None, metadata
 
 
 class BaseFundamentalProvider(ABC):
@@ -56,28 +110,15 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
                 logger.info(f"No fundamental metrics returned for {clean_sym} from {self.provider_id}")
                 return None
 
-            # Conversions from INR to INR Crores (1 Crore = 10,000,000)
-            rev_raw = info.get("totalRevenue")
-            rev_cr = round(rev_raw / 1e7, 2) if rev_raw is not None else None
-
-            net_income_raw = info.get("netIncomeToCommon")
-            net_profit_cr = round(net_income_raw / 1e7, 2) if net_income_raw is not None else None
-
-            ebitda_raw = info.get("ebitda")
-            ebitda_cr = round(ebitda_raw / 1e7, 2) if ebitda_raw is not None else None
-
-            cfo_raw = info.get("operatingCashflow")
-            cfo_cr = round(cfo_raw / 1e7, 2) if cfo_raw is not None else None
-
-            # Truthful Free Cash Flow: only use genuine reported freeCashflow, never fabricate as 75% of CFO
-            fcf_raw = info.get("freeCashflow")
-            fcf_cr = round(fcf_raw / 1e7, 2) if fcf_raw is not None else None
-
-            mcap_raw = info.get("marketCap")
-            mcap_cr = round(mcap_raw / 1e7, 2) if mcap_raw is not None else None
-
-            total_debt_raw = info.get("totalDebt")
-            total_debt_cr = round(total_debt_raw / 1e7, 2) if total_debt_raw is not None else None
+            # Explicit Currency and Unit Normalization
+            source_curr = info.get("financialCurrency") or info.get("currency") or "INR"
+            rev_cr, _ = normalize_financial_amount(info.get("totalRevenue"), source_currency=source_curr)
+            net_profit_cr, _ = normalize_financial_amount(info.get("netIncomeToCommon"), source_currency=source_curr)
+            ebitda_cr, _ = normalize_financial_amount(info.get("ebitda"), source_currency=source_curr)
+            cfo_cr, _ = normalize_financial_amount(info.get("operatingCashflow"), source_currency=source_curr)
+            fcf_cr, _ = normalize_financial_amount(info.get("freeCashflow"), source_currency=source_curr)
+            mcap_cr, _ = normalize_financial_amount(info.get("marketCap"), source_currency=source_curr)
+            total_debt_cr, _ = normalize_financial_amount(info.get("totalDebt"), source_currency=source_curr)
 
             # Ratios without fabricated defaults (None if missing)
             pe = round(float(info["trailingPE"]), 2) if info.get("trailingPE") is not None else None
@@ -151,9 +192,11 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
                     "present_fields": sorted(present_fields),
                 }),
                 provider_response_metadata={
-                    "currency": info.get("currency"),
+                    "currency": source_curr,
                     "exchange": info.get("exchange"),
                     "missing_fields": missing_fields,
+                    "point_in_time_suitability": "PIT_UNSUPPORTED",
+                    "source_provenance": "yfinance_ticker_snapshot",
                 },
             )
 

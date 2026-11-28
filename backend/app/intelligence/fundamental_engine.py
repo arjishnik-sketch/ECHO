@@ -44,9 +44,23 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "roe_pct": 12.8,
         "roce_pct": 14.2,
         "debt_to_equity": 0.42,
+        "debt_to_equity_prior": 0.48,
+        "current_ratio": 1.25,
+        "current_ratio_prior": 1.18,
+        "gross_margin_pct": 32.5,
+        "gross_margin_prior_pct": 31.0,
+        "asset_turnover": 0.55,
+        "asset_turnover_prior": 0.52,
+        "shares_diluted_yoy": False,
+        "roa_pct": 4.45,
+        "roa_prior_pct": 4.10,
+        "net_profit_prior_cr": 67600.0,
         "free_cash_flow_cr": 42100.0,
         "cfo_cr": 142000.0,
+        "ebit_cr": 128000.0,
         "total_assets_cr": 1780000.0,
+        "total_assets_prior_cr": 1650000.0,
+        "total_liabilities_cr": 620000.0,
         "working_capital_cr": 125000.0,
         "retained_earnings_cr": 540000.0,
         "market_cap_cr": 1950000.0,
@@ -70,13 +84,25 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "roe_pct": 48.5,
         "roce_pct": 59.2,
         "debt_to_equity": 0.0,
+        "debt_to_equity_prior": 0.0,
         "current_ratio": 2.85,
         "current_ratio_prior": 2.65,
+        "gross_margin_pct": 45.2,
+        "gross_margin_prior_pct": 44.1,
+        "asset_turnover": 1.71,
+        "asset_turnover_prior": 1.68,
+        "shares_diluted_yoy": False,
+        "roa_pct": 33.24,
+        "roa_prior_pct": 31.50,
+        "net_profit_prior_cr": 43500.0,
         "ebitda_margin_prior_pct": 26.50,
         "roe_prior_pct": 46.80,
         "free_cash_flow_cr": 44800.0,
         "cfo_cr": 52400.0,
+        "ebit_cr": 62500.0,
         "total_assets_cr": 145000.0,
+        "total_assets_prior_cr": 138000.0,
+        "total_liabilities_cr": 35000.0,
         "working_capital_cr": 58000.0,
         "retained_earnings_cr": 92000.0,
         "market_cap_cr": 1450000.0,
@@ -352,7 +378,12 @@ class FundamentalIntelligenceEngine:
             if r not in red_flags:
                 red_flags.append(r)
 
-        final_health_score = round(0.40 * score + 0.60 * composite_score, 1)
+        if composite_score is not None:
+            final_health_score = round(0.40 * score + 0.60 * composite_score, 1)
+        elif metrics_evaluated >= 1:
+            final_health_score = round(score, 1)
+        else:
+            final_health_score = None
 
         return FundamentalIntelligence(
             symbol=sym,

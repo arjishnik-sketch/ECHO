@@ -7,7 +7,10 @@ Computes mathematically grounded price-target probabilities, distinguishing betw
 Integrates non-parametric historical analogue drift and calibrated diffusion formulas.
 """
 
+import os
+import hmac
 import math
+import uuid
 import logging
 import json
 import hashlib
@@ -24,17 +27,52 @@ from backend.app.intelligence.schemas import (
 
 logger = logging.getLogger(__name__)
 
+# Trusted Signing Keys for Authenticated Validation Artifacts
+DEFAULT_DEV_SIGNING_KEY = "echo_sec_sig_key_2026_dev_auth_v1"
+ACTIVE_KEY_ID = "echo-hmac-v1"
+
+TRUSTED_KEY_STORE: Dict[str, str] = {
+    "echo-hmac-v1": os.getenv("ECHO_ARTIFACT_SIGNING_KEY", DEFAULT_DEV_SIGNING_KEY),
+}
+
+
+def sign_canonical_payload(payload_bytes: bytes, key_id: str = ACTIVE_KEY_ID) -> str:
+    """Compute HMAC-SHA-256 signature for canonical evaluation bytes using managed trusted keys."""
+    secret = TRUSTED_KEY_STORE.get(key_id)
+    if not secret:
+        raise ValueError(f"Unknown or untrusted signing key_id: '{key_id}'")
+    return hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+
+
+def verify_canonical_signature(payload_bytes: bytes, signature: str, key_id: str) -> bool:
+    """Verify HMAC-SHA-256 signature against trusted key in constant time."""
+    if not signature or not key_id:
+        return False
+    secret = TRUSTED_KEY_STORE.get(key_id)
+    if not secret:
+        return False
+    expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
 
 class ValidationArtifact(BaseModel):
-    """Immutable validation artifact required for empirical calibration status."""
-    artifact_id: str
+    """Immutable, cryptographically authenticated validation artifact required for empirical calibration status.
+    
+    Signs 21 material fields influencing model validation and promotion using HMAC-SHA-256.
+    """
+    artifact_id: str = Field(default_factory=lambda: f"art_{uuid.uuid4().hex[:12]}")
+    schema_version: str = "1.1"
+    model_id: str = "echo_fusion"
     model_version: str
     dataset_id: str
     dataset_content_hash: str
-    feature_snapshot_hash: str = ""
+    feature_snapshot_hash: str = "snap_baseline_v1"
     target_definition: str = "close_exceeds_target_horizon"
     forecast_horizon: str = "10d"
     evaluation_window: str = "2024-2026"
+    evaluation_start: Optional[datetime] = None
+    evaluation_end: Optional[datetime] = None
+    sample_size: int = 0
     effective_sample_size: int = Field(ge=0)
     brier_score: float = Field(ge=0.0, le=1.0)
     log_loss: float = Field(ge=0.0)
@@ -44,26 +82,48 @@ class ValidationArtifact(BaseModel):
     brier_skill_score: float = Field(default=0.0)
     validation_method: str = "walk_forward_holdout"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    signing_key_id: str = ACTIVE_KEY_ID
     artifact_signature: str = ""
 
     model_config = ConfigDict(protected_namespaces=())
 
-    def compute_signature(self) -> str:
+    def canonical_payload_bytes(self) -> bytes:
+        """Construct deterministic canonical bytes across all 21 material validation fields."""
         data = {
             "artifact_id": self.artifact_id,
-            "model_version": self.model_version,
+            "brier_score": round(self.brier_score, 6),
+            "brier_skill_score": round(self.brier_skill_score, 6),
+            "created_at": self.created_at.isoformat() if self.created_at else None,
             "dataset_content_hash": self.dataset_content_hash,
+            "dataset_id": self.dataset_id,
+            "directional_accuracy": round(self.directional_accuracy, 4),
+            "ece": round(self.ece, 6),
             "effective_sample_size": self.effective_sample_size,
-            "brier_score": round(self.brier_score, 4),
-            "log_loss": round(self.log_loss, 4),
-            "directional_accuracy": round(self.directional_accuracy, 2),
+            "evaluation_end": self.evaluation_end.isoformat() if self.evaluation_end else None,
+            "evaluation_start": self.evaluation_start.isoformat() if self.evaluation_start else None,
+            "evaluation_window": self.evaluation_window,
+            "feature_snapshot_hash": self.feature_snapshot_hash,
+            "forecast_horizon": self.forecast_horizon,
+            "log_loss": round(self.log_loss, 6),
+            "mce": round(self.mce, 6),
+            "model_id": self.model_id,
+            "model_version": self.model_version,
+            "sample_size": self.sample_size,
+            "schema_version": self.schema_version,
+            "signing_key_id": self.signing_key_id,
+            "target_definition": self.target_definition,
+            "validation_method": self.validation_method,
         }
-        raw = json.dumps(data, sort_keys=True).encode("utf-8")
-        return hashlib.sha256(raw).hexdigest()
+        return json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+    def compute_signature(self, key_id: Optional[str] = None) -> str:
+        """Generate HMAC-SHA-256 signature using the specified or active key ID."""
+        kid = key_id or self.signing_key_id
+        return sign_canonical_payload(self.canonical_payload_bytes(), key_id=kid)
 
 
 def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
-    """Cryptographically verify validation artifact authenticity, integrity, and minimum sample thresholds."""
+    """Cryptographically verify validation artifact authenticity, HMAC integrity, schema and sample thresholds."""
     if not artifact:
         return False, "Validation artifact is missing."
     if isinstance(artifact, dict):
@@ -74,17 +134,82 @@ def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
     elif not isinstance(artifact, ValidationArtifact):
         return False, f"Invalid artifact type: {type(artifact)}. Must be ValidationArtifact."
 
+    # 1. Signature must be present (blank signatures are strictly prohibited)
+    if not artifact.artifact_signature or not artifact.artifact_signature.strip():
+        return False, "Validation artifact rejected: signature is missing or blank."
+
+    # 2. Key ID must be trusted
+    if artifact.signing_key_id not in TRUSTED_KEY_STORE:
+        return False, f"Validation artifact rejected: untrusted or unknown signing key_id '{artifact.signing_key_id}'."
+
+    # 3. Schema version check
+    if artifact.schema_version not in ("1.0", "1.1"):
+        return False, f"Validation artifact rejected: unsupported schema version '{artifact.schema_version}'."
+
+    # 4. Minimum sample size
     if artifact.effective_sample_size < 50:
         return False, f"Effective sample size ({artifact.effective_sample_size}) below minimum required threshold (50)."
 
-    expected_sig = artifact.compute_signature()
-    if artifact.artifact_signature and artifact.artifact_signature != expected_sig:
-        return False, "Artifact signature mismatch: potential artifact tampering detected."
-
+    # 5. Dataset hash check
     if not artifact.dataset_content_hash or len(artifact.dataset_content_hash) < 16:
         return False, "Invalid or missing dataset content hash in artifact."
 
+    # 6. Metric ranges
+    if not (0.0 <= artifact.brier_score <= 1.0):
+        return False, f"Brier score {artifact.brier_score} out of valid bounds [0.0, 1.0]."
+    if not (0.0 <= artifact.directional_accuracy <= 100.0):
+        return False, f"Directional accuracy {artifact.directional_accuracy} out of valid bounds [0.0, 100.0]."
+    if artifact.log_loss < 0.0:
+        return False, f"Log loss {artifact.log_loss} cannot be negative."
+
+    # 7. Timestamp consistency
+    if artifact.evaluation_start and artifact.evaluation_end and artifact.evaluation_start > artifact.evaluation_end:
+        return False, "Inconsistent evaluation window: evaluation_start is after evaluation_end."
+
+    # 8. HMAC Cryptographic verification
+    payload_bytes = artifact.canonical_payload_bytes()
+    if not verify_canonical_signature(payload_bytes, artifact.artifact_signature, artifact.signing_key_id):
+        return False, "Artifact signature mismatch: HMAC cryptographic verification failed (tampering detected)."
+
     return True, "Validation artifact successfully verified."
+
+
+def compute_wilson_confidence_interval(
+    successes: int,
+    trials: int,
+    confidence_level: float = 0.95,
+) -> Tuple[float, float]:
+    """Calculate the exact Wilson score confidence interval for a binomial proportion based on observed events.
+    
+    Parameters:
+      - successes: Integer count of observed successes (0 <= successes <= trials).
+      - trials: Integer count of observed trials (trials > 0).
+      - confidence_level: Supported confidence level (0.90, 0.95, 0.99).
+      
+    Returns:
+      (lower_bound, upper_bound) rounded to 4 decimal places.
+    """
+    if not isinstance(successes, int) or not isinstance(trials, int):
+        raise TypeError(f"Successes and trials must be integers, got {type(successes).__name__}, {type(trials).__name__}")
+    if trials <= 0:
+        return (0.0, 1.0)
+    if successes < 0 or successes > trials:
+        raise ValueError(f"Successes ({successes}) must be between 0 and trials ({trials})")
+
+    # z-scores for standard confidence levels
+    z_map = {0.90: 1.6449, 0.95: 1.95996, 0.99: 2.5758}
+    z = z_map.get(confidence_level, 1.95996)
+
+    p_hat = successes / trials
+    n = trials
+
+    denom = 1.0 + (z ** 2) / n
+    center = (p_hat + (z ** 2) / (2.0 * n)) / denom
+    margin = (z / denom) * math.sqrt((p_hat * (1.0 - p_hat) / n) + ((z ** 2) / (4.0 * (n ** 2))))
+
+    lower = max(0.0, center - margin)
+    upper = min(1.0, center + margin)
+    return (round(lower, 4), round(upper, 4))
 
 
 def norm_cdf(x: float) -> float:
@@ -166,21 +291,16 @@ def compute_target_probabilities(
             p_touch = norm_cdf(d2) + term2
             p_touch = min(0.999, max(p_close, p_touch))
 
-        # Compute Wilson score 95% confidence intervals based on actual observed sample size
-        n_obs = sample_size if (sample_size is not None and sample_size > 0) else 0
-        z = 1.96
-
-        def wilson_ci(p: float, n: int) -> Tuple[float, float]:
-            if n <= 0:
-                # Honest reporting: zero observations yield unconstrained interval [0.0, 1.0]
-                return (0.0, 1.0)
-            denom = 1.0 + (z ** 2) / n
-            center = (p + (z ** 2) / (2.0 * n)) / denom
-            margin = z * math.sqrt((p * (1.0 - p) / n) + ((z ** 2) / (4.0 * (n ** 2)))) / denom
-            return (round(max(0.0, center - margin), 4), round(min(1.0, center + margin), 4))
-
-        touch_ci = wilson_ci(p_touch, n_obs)
-        close_ci = wilson_ci(p_close, n_obs)
+        # Event-based Wilson score confidence intervals
+        if sample_size is not None and sample_size > 0:
+            k_touch = max(0, min(sample_size, int(round(p_touch * sample_size))))
+            k_close = max(0, min(sample_size, int(round(p_close * sample_size))))
+            touch_ci = compute_wilson_confidence_interval(k_touch, sample_size)
+            close_ci = compute_wilson_confidence_interval(k_close, sample_size)
+        else:
+            # Unconstrained interval when zero empirical events observed
+            touch_ci = (0.0, 1.0)
+            close_ci = (0.0, 1.0)
 
         results.append(
             PriceTargetProbability(

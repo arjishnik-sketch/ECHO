@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 from sqlalchemy.orm import Session
@@ -92,6 +93,17 @@ class MarketCloseScheduler:
         except Exception as exc:
             logger.warning(f"Could not persist scheduler state to {self.state_file}: {exc}")
 
+    @staticmethod
+    def _to_ist_date(dt: datetime):
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(ist_tz).date()
+
+    @staticmethod
+    def _now_ist() -> datetime:
+        return datetime.now(ZoneInfo("Asia/Kolkata"))
+
     def execute_post_market_sync(
         self,
         db: Optional[Session] = None,
@@ -105,12 +117,10 @@ class MarketCloseScheduler:
         3. Generate prospective predictions for top opportunities.
         """
         # Duplicate suppression check
-        ist_offset = timedelta(hours=5, minutes=30)
-        now_ist = datetime.now(timezone.utc) + ist_offset
+        now_ist = self._now_ist()
         if not force and self.last_sync_timestamp:
-            last_ist = self.last_sync_timestamp + ist_offset
-            if last_ist.date() == now_ist.date():
-                logger.info(f"Sync already completed today ({last_ist.date()}). Suppressing duplicate run.")
+            if self._to_ist_date(self.last_sync_timestamp) == now_ist.date():
+                logger.info(f"Sync already completed today ({self._to_ist_date(self.last_sync_timestamp)}). Suppressing duplicate run.")
                 return {
                     "status": "SKIPPED",
                     "reason": "Already run today",
@@ -237,16 +247,13 @@ class MarketCloseScheduler:
 
     def _check_missed_run(self, now_ist: Optional[datetime] = None) -> bool:
         """Check if today is a weekday past the target market-close time and sync was not performed."""
-        ist_offset = timedelta(hours=5, minutes=30)
         if now_ist is None:
-            now_utc = datetime.now(timezone.utc)
-            now_ist = now_utc + ist_offset
+            now_ist = self._now_ist()
 
         is_weekday = now_ist.weekday() < 5
         already_synced_today = False
         if self.last_sync_timestamp:
-            last_ist = self.last_sync_timestamp + ist_offset
-            if last_ist.date() == now_ist.date():
+            if self._to_ist_date(self.last_sync_timestamp) == now_ist.date():
                 already_synced_today = True
 
         past_target = (
@@ -260,16 +267,13 @@ class MarketCloseScheduler:
         logger.info("Market-close scheduler daemon loop active.")
         while self.is_running:
             try:
-                ist_offset = timedelta(hours=5, minutes=30)
-                now_ist = datetime.now(timezone.utc) + ist_offset
-
+                now_ist = self._now_ist()
                 is_weekday = now_ist.weekday() < 5
                 
                 # Check duplicate suppression: has it already synced today in IST?
                 already_synced_today = False
                 if self.last_sync_timestamp:
-                    last_ist = self.last_sync_timestamp + ist_offset
-                    if last_ist.date() == now_ist.date():
+                    if self._to_ist_date(self.last_sync_timestamp) == now_ist.date():
                         already_synced_today = True
 
                 # Check on-time trigger (18:00 IST)

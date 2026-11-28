@@ -196,17 +196,17 @@ class NewsIntelligenceItem(BaseModel):
     original_url: Optional[str] = None
     headline: str
     summary: str
-    published_at: datetime
+    published_at: Optional[datetime] = None
     event_timestamp: Optional[datetime] = None
     sentiment: str = Field(..., description="'POSITIVE', 'NEGATIVE', 'NEUTRAL'")
     sentiment_score: float = Field(..., ge=-1.0, le=1.0)
     event_classification: str = Field(..., description="e.g. 'EARNINGS', 'MANAGEMENT', 'SEBI', 'SECTOR', 'MACRO'")
     potential_impact: str = Field(..., description="'HIGH', 'MEDIUM', 'LOW'")
     expected_impact_horizon: str = Field(..., description="'SHORT_TERM', 'SWING', 'MEDIUM_TERM'")
-    source_reliability: float = Field(default=0.9, ge=0.0, le=1.0)
+    source_reliability: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     corroborating_sources: List[str] = Field(default_factory=list)
     contradictory_reporting: Optional[str] = None
-    point_in_time_verified: bool = True
+    point_in_time_verified: bool = False
 
     model_config = ConfigDict(extra="ignore")
 
@@ -238,7 +238,7 @@ class FundamentalIntelligence(BaseModel):
     altman_model_used: Optional[str] = None
     altman_zone: Optional[str] = None
     altman_components: Dict[str, Any] = Field(default_factory=dict)
-    financial_health_score: float = Field(..., ge=0.0, le=100.0)
+    financial_health_score: Optional[float] = Field(default=None, ge=0.0, le=100.0)
     health_assessment: str
     valuation_verdict: str
     red_flags: List[str] = Field(default_factory=list)

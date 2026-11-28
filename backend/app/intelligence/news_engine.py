@@ -31,7 +31,6 @@ from backend.app.intelligence.fixtures.news_fixtures import FIXTURE_HISTORICAL_N
 
 logger = logging.getLogger(__name__)
 
-# Expose for backward-compatibility in test suites
 _HISTORICAL_NEWS_ARCHIVE = FIXTURE_HISTORICAL_NEWS
 
 
@@ -119,65 +118,78 @@ class DeepNewsIntelligenceEngine:
                 continue
 
             pub_val = item.get("published_at")
-            if isinstance(pub_val, str):
+            pub_dt = None
+            if isinstance(pub_val, str) and pub_val.strip():
                 try:
-                    pub_dt = datetime.fromisoformat(pub_val)
+                    pub_dt = datetime.fromisoformat(pub_val.strip())
                 except Exception:
-                    pub_dt = now_utc
+                    pub_dt = None
             elif isinstance(pub_val, datetime):
                 pub_dt = pub_val
-            else:
-                pub_dt = now_utc
 
-            if pub_dt.tzinfo is None:
+            if pub_dt is not None and pub_dt.tzinfo is None:
                 pub_dt = pub_dt.replace(tzinfo=timezone.utc)
 
-            # Strict point-in-time filter
-            if pub_dt <= cutoff_utc and pub_dt >= earliest_utc:
-                item_id = str(item.get("id"))
-                if item_id in seen_ids:
+            # Strict point-in-time filter: never fabricate missing timestamps as now_utc
+            if pub_dt is None:
+                is_pit_verified = False
+                # If point-in-time filter as_of is specified, undated items cannot enter PIT evaluation
+                if as_of is not None:
                     continue
-                seen_ids.add(item_id)
+            else:
+                is_pit_verified = True
+                if pub_dt > cutoff_utc or pub_dt < earliest_utc:
+                    continue
 
-                sentiment = item.get("sentiment")
-                sentiment_score = item.get("sentiment_score")
-                if sentiment is None or sentiment_score is None:
-                    sentiment, sentiment_score = self._score_headline_sentiment(item.get("headline", ""))
+            item_id = str(item.get("id"))
+            if item_id in seen_ids:
+                continue
+            seen_ids.add(item_id)
 
-                event_dt = pub_dt
-                if item.get("event_timestamp"):
-                    try:
-                        ev_val = item["event_timestamp"]
-                        event_dt = datetime.fromisoformat(ev_val) if isinstance(ev_val, str) else ev_val
-                        if event_dt.tzinfo is None:
-                            event_dt = event_dt.replace(tzinfo=timezone.utc)
-                    except Exception:
-                        event_dt = pub_dt
+            sentiment = item.get("sentiment")
+            sentiment_score = item.get("sentiment_score")
+            if sentiment is None or sentiment_score is None:
+                sentiment, sentiment_score = self._score_headline_sentiment(item.get("headline", ""))
 
-                matched.append(
-                    NewsIntelligenceItem(
-                        id=item_id,
-                        source=item.get("source", "Financial News"),
-                        original_url=item.get("original_url"),
-                        headline=item.get("headline", "News Announcement"),
-                        summary=item.get("summary", item.get("headline", "")),
-                        published_at=pub_dt,
-                        event_timestamp=event_dt,
-                        sentiment=sentiment,
-                        sentiment_score=float(sentiment_score),
-                        event_classification=item.get("event_classification", "GENERAL"),
-                        potential_impact=item.get("potential_impact", "MEDIUM"),
-                        expected_impact_horizon=item.get("expected_impact_horizon", "SWING"),
-                        source_reliability=float(item.get("source_reliability", 0.95)),
-                        corroborating_sources=item.get("corroborating_sources", []),
-                        contradictory_reporting=item.get("contradictory_reporting"),
-                        point_in_time_verified=True,
-                    )
+            event_dt = pub_dt
+            if item.get("event_timestamp"):
+                try:
+                    ev_val = item["event_timestamp"]
+                    event_dt = datetime.fromisoformat(ev_val) if isinstance(ev_val, str) else ev_val
+                    if event_dt.tzinfo is None:
+                        event_dt = event_dt.replace(tzinfo=timezone.utc)
+                except Exception:
+                    event_dt = pub_dt
+
+            rel_val = item.get("source_reliability")
+            source_rel = float(rel_val) if rel_val is not None else None
+
+            matched.append(
+                NewsIntelligenceItem(
+                    id=item_id,
+                    source=item.get("source", "Financial News"),
+                    original_url=item.get("original_url"),
+                    headline=item.get("headline", "News Announcement"),
+                    summary=item.get("summary", item.get("headline", "")),
+                    published_at=pub_dt,
+                    event_timestamp=event_dt,
+                    sentiment=sentiment,
+                    sentiment_score=float(sentiment_score),
+                    event_classification=item.get("event_classification", "GENERAL"),
+                    potential_impact=item.get("potential_impact", "MEDIUM"),
+                    expected_impact_horizon=item.get("expected_impact_horizon", "SWING"),
+                    source_reliability=source_rel,
+                    corroborating_sources=item.get("corroborating_sources", []),
+                    contradictory_reporting=item.get("contradictory_reporting"),
+                    point_in_time_verified=is_pit_verified,
                 )
+            )
 
-        # Sort newest first
-        matched.sort(key=lambda x: x.published_at, reverse=True)
+        # Sort newest first (undated items placed at end)
+        matched.sort(key=lambda x: x.published_at or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
         return matched
+
+    get_news_for_symbol = get_news_for_instrument
 
     def evaluate_news_evidence(
         self,
@@ -211,10 +223,12 @@ class DeepNewsIntelligenceEngine:
         sentiment_counts = {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0}
 
         for item in items:
-            age_days = max(0.1, (cutoff_utc - item.published_at).total_seconds() / 86400.0)
+            pub_time = item.published_at or cutoff_utc
+            age_days = max(0.1, (cutoff_utc - pub_time).total_seconds() / 86400.0)
             time_decay = 0.5 ** (age_days / 20.0)
             impact_multiplier = 1.5 if item.potential_impact == "HIGH" else (1.0 if item.potential_impact == "MEDIUM" else 0.6)
-            effective_weight = item.source_reliability * time_decay * impact_multiplier
+            source_rel = item.source_reliability if item.source_reliability is not None else 0.80
+            effective_weight = source_rel * time_decay * impact_multiplier
 
             weighted_score_sum += item.sentiment_score * effective_weight
             total_weight += effective_weight
@@ -250,3 +264,7 @@ class DeepNewsIntelligenceEngine:
                 "fused_sentiment_score": round(fused_score, 4),
             },
         )
+
+
+# Backward-compatible alias
+NewsIntelligenceEngine = DeepNewsIntelligenceEngine

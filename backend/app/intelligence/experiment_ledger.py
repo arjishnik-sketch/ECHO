@@ -7,6 +7,7 @@ enforces out-of-sample promotion criteria, and preserves model lineage.
 import os
 import json
 import uuid
+import hashlib
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,87 @@ from backend.app.intelligence.probabilistic_engine import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class FrozenHoldoutDataset(BaseModel):
+    """Immutable registered holdout dataset for out-of-sample quantitative evaluation."""
+    dataset_id: str
+    dataset_content_hash: str
+    schema_version: str = "1.0"
+    instrument_universe: List[str]
+    observation_count: int
+    target_definition: str = "close_exceeds_target_horizon"
+    forecast_horizon: str = "10d"
+    holdout_start: Optional[datetime] = None
+    holdout_end: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    source_provenance: str = "internal_walk_forward_partition"
+    feature_generation_version: str = "v1"
+    leakage_overlap_policy: str = "STRICT_CHRONOLOGICAL_NO_OVERLAP"
+    records: List[Dict[str, Any]] = Field(default_factory=list)
+    is_frozen: bool = True
+
+    model_config = ConfigDict(extra="ignore")
+
+
+class HoldoutDatasetRegistry:
+    """Registry maintaining frozen, content-hashed holdout datasets for model evaluation."""
+    _datasets: Dict[str, FrozenHoldoutDataset] = {}
+
+    @classmethod
+    def register_dataset(
+        cls,
+        dataset_id: str,
+        records: List[Dict[str, Any]],
+        instrument_universe: List[str],
+        forecast_horizon: str = "10d",
+        target_definition: str = "close_exceeds_target_horizon",
+        source_provenance: str = "internal_walk_forward_partition",
+        feature_generation_version: str = "v1",
+        holdout_start: Optional[datetime] = None,
+        holdout_end: Optional[datetime] = None,
+    ) -> FrozenHoldoutDataset:
+        """Register and freeze a holdout dataset, recomputing the SHA-256 hash strictly from records content."""
+        if not records or len(records) < 50:
+            raise ValueError(f"Holdout dataset must have >= 50 observations (got {len(records) if records else 0}).")
+
+        # Canonical hashing of actual records content
+        canonical_raw = json.dumps(records, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        computed_hash = hashlib.sha256(canonical_raw).hexdigest()
+
+        frozen = FrozenHoldoutDataset(
+            dataset_id=dataset_id,
+            dataset_content_hash=computed_hash,
+            instrument_universe=sorted(list(set(instrument_universe))),
+            observation_count=len(records),
+            target_definition=target_definition,
+            forecast_horizon=forecast_horizon,
+            holdout_start=holdout_start,
+            holdout_end=holdout_end,
+            source_provenance=source_provenance,
+            feature_generation_version=feature_generation_version,
+            records=records,
+            is_frozen=True,
+        )
+        cls._datasets[dataset_id] = frozen
+        return frozen
+
+    @classmethod
+    def get_dataset(cls, dataset_id: str) -> Optional[FrozenHoldoutDataset]:
+        """Retrieve a registered dataset, validating its cryptographic content hash."""
+        ds = cls._datasets.get(dataset_id)
+        if not ds:
+            return None
+        # Verify content hash has not been modified
+        canonical_raw = json.dumps(ds.records, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        current_hash = hashlib.sha256(canonical_raw).hexdigest()
+        if current_hash != ds.dataset_content_hash:
+            raise ValueError(f"Integrity violation: registered dataset '{dataset_id}' content hash mismatch!")
+        return ds
+
+    @classmethod
+    def clear(cls):
+        cls._datasets.clear()
 
 
 class ModelExperimentRecord(BaseModel):

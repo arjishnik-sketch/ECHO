@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_
 
 from backend.app.models.candle import OHLCVCandle
+from backend.app.models.instrument import Instrument
 from backend.app.streaming.parser import ParsedTick
 
 logger = logging.getLogger(__name__)
@@ -101,6 +102,13 @@ class CandleAggregator:
                 tick_vol = tick.volume - last_total_vol
             self._last_session_volume[instrument_id] = tick.volume
 
+        inst = db.query(Instrument).filter(Instrument.id == instrument_id).first()
+        inst_tz = (
+            inst.market_session.timezone
+            if (inst and inst.market_session)
+            else ("America/New_York" if (inst and inst.exchange_code in ["NASDAQ", "NYSE"]) else "Asia/Kolkata")
+        )
+
         for tf in self.supported_timeframes:
             bucket_start = compute_interval_bucket_start(tick.source_timestamp, tf)
 
@@ -129,7 +137,7 @@ class CandleAggregator:
                     adjusted_close=tick.price,
                     is_final=False,
                     source_type="LIVE_AGGREGATED",
-                    exchange_timezone="Asia/Kolkata",
+                    exchange_timezone=inst_tz,
                 )
                 db.add(new_candle)
                 updated_candles.append(new_candle)
@@ -143,6 +151,7 @@ class CandleAggregator:
                 latest_candle.adjusted_close = tick.price
                 latest_candle.is_final = False
                 latest_candle.source_type = "LIVE_AGGREGATED"
+                latest_candle.exchange_timezone = inst_tz
                 updated_candles.append(latest_candle)
 
             elif latest_candle.timestamp < bucket_start:
@@ -162,7 +171,7 @@ class CandleAggregator:
                     adjusted_close=tick.price,
                     is_final=False,
                     source_type="LIVE_AGGREGATED",
-                    exchange_timezone="Asia/Kolkata",
+                    exchange_timezone=inst_tz,
                 )
                 db.add(new_candle)
                 updated_candles.append(new_candle)

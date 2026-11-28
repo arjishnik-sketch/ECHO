@@ -1,0 +1,93 @@
+# ECHO INTELLIGENCE — MISSION 12.1 DATA PROVENANCE ARCHITECTURE
+## End-to-End Cryptographic Auditability, Lineage Tracking & Quality State Model
+
+**Document Version:** 1.0.0  
+**Implementation File:** `backend/app/intelligence/provenance.py`  
+**Classification:** Core Data Architecture Specification  
+**Milestone:** Mission 12.1  
+**Author:** Principal Software Architect & Quantitative Data Engineer  
+
+---
+
+## 1. Architectural Purpose
+
+Prior to Mission 12.1, analytical subsystems relied on static in-memory fixtures without uniform metadata to establish whether a data point was freshly ingested from an authentic external provider, retrieved from historical database storage, or synthesized as a test fixture.
+
+The Mission 12.1 Data Provenance Architecture enforces complete, auditable traceability across all analytical layers. Every piece of intelligence consumed by Mode A (Discovery) or Mode B (Deep Dossier) retains explicit cryptographic and temporal provenance:
+
+`Original Source URL / Document → Raw Payload SHA-256 → Normalized Record SHA-256 → Point-in-Time Temporal Gate → Intelligence Synthesis → API Lineage Envelope → UI Data Quality Badge`
+
+---
+
+## 2. Standardized Provenance Model
+
+The canonical schema is implemented in `backend/app/intelligence/provenance.py` as `ProvenanceRecord`:
+
+```python
+class ProvenanceRecord(BaseModel):
+    record_id: str                          # Unique identifier
+    instrument_id: Optional[int]            # Foreign key to instruments.id
+    symbol: Optional[str]                   # Ticker symbol (e.g. RELIANCE)
+    exchange: Optional[str]                 # Primary exchange (NSE / BSE)
+    provider_id: str                        # Provider code (e.g. yfinance, nse_feed, bse_feed)
+    original_source_url: Optional[str]      # URL of original filing / disclosure / article
+    source_document_id: Optional[str]       # Document ID or accession number
+    original_publication_timestamp: Optional[datetime]  # When first published externally (UTC)
+    source_timestamp: Optional[datetime]    # Timestamp claimed by data provider (UTC)
+    retrieval_timestamp: datetime           # When fetched over network (UTC)
+    effective_as_of_timestamp: Optional[datetime]       # When valid in market history (UTC)
+    ingestion_timestamp: datetime           # When stored in PostgreSQL/Engine (UTC)
+    data_period: Optional[str]              # e.g., "Q2-FY27"
+    currency: Optional[str] = "INR"         # Denomination
+    timezone_name: str = "UTC"              # Native source timezone
+    quality_status: DataQualityStatus       # Machine-readable state
+    verification_status: VerificationStatus # Operational status
+    original_payload_hash: Optional[str]    # SHA-256 of raw downloaded bytes
+    normalized_record_hash: Optional[str]   # SHA-256 of canonical normalized dictionary
+    provider_response_metadata: Dict[str, Any] # HTTP headers, status codes, rate limit state
+```
+
+---
+
+## 3. Explicit Data Quality Classifications
+
+ECHO forbids silent substitution of test fixtures into production paths. The system mandates 9 discrete, machine-readable quality states:
+
+| Quality Status | Definition & Operational Treatment |
+|---|---|
+| `VERIFIED` | Originates from an authentic external provider, passed cryptographic hash verification, and verified against exchange timestamps. |
+| `UNVERIFIED` | Ingested from external source but pending secondary cross-validation or corroboration. |
+| `STALE` | Authentic record whose validity horizon has lapsed (e.g., quarterly financials older than 6 months without subsequent filings). |
+| `SYNTHETIC` | Explicitly generated synthetic benchmark (e.g., Instrument 107 `TESTSTREAM`). Completely isolated from production queues. |
+| `FIXTURE` | Hardcoded static sample retained in `backend/app/intelligence/fixtures/`. Available for unit tests or explicit demonstration mode only. |
+| `PARTIAL` | Valid source data with missing non-critical attributes (e.g. balance sheet without quarterly cash flow statement). |
+| `UNAVAILABLE` | External source queried, but no records exist for the instrument. Handled gracefully without fabrication. |
+| `BLOCKED_EXTERNAL_DEPENDENCY` | External API requires unavailable credentials, paid access, or is blocked by network access control / CAPTCHA. |
+| `REJECTED` | Ingested record failed checksum, timestamp consistency checks, or sanity bounds (e.g. negative prices). |
+
+---
+
+## 4. Cryptographic Hashing Protocol
+
+1. **Original Raw Payload Hash (`original_payload_hash`):**
+   Computed strictly over the raw binary bytes received over the HTTP connection using SHA-256 before parsing:
+   $$\text{Hash}_{\text{raw}} = \text{SHA256}(\text{response.content})$$
+2. **Normalized Record Hash (`normalized_record_hash`):**
+   Computed over the canonical JSON representation of extracted structured fields with sorted keys:
+   $$\text{Hash}_{\text{norm}} = \text{SHA256}(\text{canonical\_json}(\text{record\_fields}))$$
+3. **Lineage Envelope:**
+   Outputs generated by Mode A or Mode B bundle an array of `source_provenance_records` and an `output_hash` providing mathematical proof of the inputs that produced the analysis.
+
+---
+
+## 5. Fixture Isolation & Demonstration Mode
+
+The previous hardcoded dictionaries (`_HISTORICAL_NEWS_ARCHIVE`, `_RAW_DISCLOSURES`, `_FUNDAMENTALS_DATABASE`) have been relocated to:
+- `backend/app/intelligence/fixtures/news_fixtures.py`
+- `backend/app/intelligence/fixtures/disclosure_fixtures.py`
+- `backend/app/intelligence/fixtures/fundamental_fixtures.py`
+
+In `backend/app/core/config.py`:
+- `ENABLE_DEMONSTRATION_FIXTURES: bool = False` (defaults strictly to `False`).
+- When `False`, production engines will query real provider adapters. If providers are unreachable or return no data, the system returns `UNAVAILABLE` or `BLOCKED_EXTERNAL_DEPENDENCY`.
+- Fixture data will only be returned if the caller explicitly passes `allow_fixtures=True` or sets `ENABLE_DEMONSTRATION_FIXTURES=True`, and every returned record is explicitly labeled with `quality_status = "FIXTURE"`.

@@ -98,8 +98,8 @@ class MultiHorizonTargetProbabilities(BaseModel):
     target_probabilities: List[PriceTargetProbability] = Field(default_factory=list)
     expected_max_drawdown_pct: float
     expected_max_favourable_pct: float
-    calibration_status: str = Field(default="EMPIRICALLY_CALIBRATED")
-    calibration_details: str = Field(default="Derived from non-parametric historical analogues and calibrated barrier formulas.")
+    calibration_status: str = Field(default="THEORETICAL_MODEL_ESTIMATE")
+    calibration_details: str = Field(default="Theoretical model estimate; pending out-of-sample holdout validation.")
 
     model_config = ConfigDict(extra="ignore")
 
@@ -153,7 +153,7 @@ class ModeADiscoveryOpportunity(BaseModel):
     relevant_catalysts: List[str] = Field(default_factory=list)
     analogues_count: int = 0
     top_analogue_similarity: Optional[float] = None
-    calibration_status: str = "EMPIRICALLY_CALIBRATED"
+    calibration_status: str = "HISTORICAL_ESTIMATE_UNVALIDATED"
 
     model_config = ConfigDict(extra="ignore")
 
@@ -243,6 +243,8 @@ class FundamentalIntelligence(BaseModel):
     valuation_verdict: str
     red_flags: List[str] = Field(default_factory=list)
     strengths: List[str] = Field(default_factory=list)
+    quality_status: str = Field(default="VERIFIED")
+    provenance: Optional[Dict[str, Any]] = None
 
     model_config = ConfigDict(extra="ignore")
 

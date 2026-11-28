@@ -399,5 +399,5 @@ class ModeBDeepIntelligenceEngine:
             macro_intelligence=macro_profile,
             historical_analogue_intelligence=analogue_summary_dict,
             data_quality_rating="HIGH_PRECISION_POST_SETTLEMENT" if len(df) >= 200 else "ADEQUATE",
-            calibration_status="EMPIRICALLY_CALIBRATED",
+            calibration_status="THEORETICAL_MODEL_ESTIMATE" if len(df) < 200 else "HISTORICAL_ESTIMATE_UNVALIDATED",
         )

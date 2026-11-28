@@ -6,6 +6,13 @@ and shareholding patterns to produce a fundamental health verdict and evidence s
 
 import logging
 from typing import Dict, List, Optional, Any
+from backend.app.core.config import settings
+from backend.app.intelligence.provenance import DataQualityStatus
+from backend.app.intelligence.fundamental_provider import (
+    BaseFundamentalProvider,
+    YFinanceFundamentalProvider,
+    FixtureFundamentalProvider,
+)
 from backend.app.intelligence.schemas import (
     FundamentalIntelligence,
     IntelligenceEvidence,
@@ -186,7 +193,18 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
 class FundamentalIntelligenceEngine:
     """Evaluates corporate financial health, operational leverage, and valuation multiples."""
 
-    def __init__(self):
+    def __init__(
+        self,
+        provider: Optional[BaseFundamentalProvider] = None,
+        allow_fixtures: Optional[bool] = None,
+    ):
+        self._provider = provider or YFinanceFundamentalProvider()
+        self._fixture_provider = FixtureFundamentalProvider()
+        self.allow_fixtures = (
+            allow_fixtures
+            if allow_fixtures is not None
+            else getattr(settings, "ENABLE_DEMONSTRATION_FIXTURES", False)
+        )
         self._db = _FUNDAMENTALS_DATABASE
 
     def get_fundamentals(self, symbol: str) -> Optional[FundamentalIntelligence]:
@@ -195,9 +213,24 @@ class FundamentalIntelligenceEngine:
         if sym.endswith(".NS") or sym.endswith(".BO"):
             sym = sym.split(".")[0]
 
-        data = self._db.get(sym)
+        data = None
+        # 1. If demonstration / fixture mode enabled, check fixture first
+        if self.allow_fixtures:
+            data = self._fixture_provider.get_financials(sym)
+
+        # 2. Query authentic external fundamental provider
         if not data:
-            # Fallback for unindexed or newly discovered instruments
+            try:
+                data = self._provider.get_financials(sym)
+            except Exception as exc:
+                logger.warning(f"Error fetching live fundamentals for {sym}: {exc}")
+
+        # 3. Fallback to fixture if live provider returned empty and sym is in fixtures
+        if not data and sym in self._db:
+            data = self._fixture_provider.get_financials(sym)
+
+        if not data:
+            # Explicit missing data handling: return None rather than fabricating numbers
             return None
 
         # Calculate Financial Health Score (0 to 100)
@@ -319,6 +352,8 @@ class FundamentalIntelligenceEngine:
             valuation_verdict=val_verdict,
             red_flags=red_flags,
             strengths=strengths,
+            quality_status=data.get("quality_status", "VERIFIED"),
+            provenance=data.get("provenance"),
         )
 
     def evaluate_fundamental_evidence(self, symbol: str) -> IntelligenceEvidence:

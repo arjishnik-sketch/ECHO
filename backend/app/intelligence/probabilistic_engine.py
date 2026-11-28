@@ -100,11 +100,13 @@ def compute_target_probabilities(
             p_touch = norm_cdf(d2) + term2
             p_touch = min(0.999, max(p_close, p_touch))
 
-        # Compute Wilson score 95% confidence intervals based on effective sample size
-        n = max(30, sample_size)
+        # Compute Wilson score 95% confidence intervals based on actual observed sample size
+        n = max(1, sample_size)
         z = 1.96
 
         def wilson_ci(p: float, n_obs: int) -> Tuple[float, float]:
+            if n_obs <= 0:
+                return (0.0, 1.0)
             denom = 1.0 + (z ** 2) / n_obs
             center = (p + (z ** 2) / (2.0 * n_obs)) / denom
             margin = z * math.sqrt((p * (1.0 - p) / n_obs) + ((z ** 2) / (4.0 * (n_obs ** 2)))) / denom
@@ -137,6 +139,7 @@ def generate_multi_horizon_distribution(
     annual_volatility: float = 0.24,
     historical_analogue_quantiles: Optional[Dict[str, float]] = None,
     sample_size: int = 150,
+    is_empirically_validated: bool = False,
 ) -> MultiHorizonTargetProbabilities:
     """Generate comprehensive probabilistic return and price distribution for a specified horizon."""
     horizon_map = {
@@ -153,6 +156,20 @@ def generate_multi_horizon_distribution(
     T = days / 252.0
     sigma_h = annual_volatility * math.sqrt(T)
 
+    # Determine honest calibration status and details
+    if is_empirically_validated:
+        cal_status = "EMPIRICALLY_VALIDATED"
+        cal_details = "Validated on independent historical walk-forward holdout dataset."
+    elif sample_size < 30:
+        cal_status = "INSUFFICIENT_VALIDATION_DATA"
+        cal_details = f"Effective sample size ({sample_size}) below minimum statistical threshold (30)."
+    elif historical_analogue_quantiles and "p50" in historical_analogue_quantiles:
+        cal_status = "HISTORICAL_ESTIMATE_UNVALIDATED"
+        cal_details = "Derived from historical analogues; unvalidated on live forward holdouts."
+    else:
+        cal_status = "THEORETICAL_MODEL_ESTIMATE"
+        cal_details = "Analytical first-passage diffusion model; unvalidated parametric estimate."
+
     # If historical analogue empirical quantiles are supplied, blend them
     if historical_analogue_quantiles and "p50" in historical_analogue_quantiles:
         q10 = historical_analogue_quantiles.get("p10", -1.282 * sigma_h)
@@ -160,16 +177,14 @@ def generate_multi_horizon_distribution(
         q50 = historical_analogue_quantiles.get("p50", 0.0)
         q75 = historical_analogue_quantiles.get("p75", +0.674 * sigma_h)
         q90 = historical_analogue_quantiles.get("p90", +1.282 * sigma_h)
-        cal_status = "EMPIRICALLY_CALIBRATED_ANALOGUES"
     else:
-        # Standard calibrated parametric quantiles with mild Student-t fat-tail adjustment (df=5)
+        # Standard parametric quantiles with Student-t fat-tail adjustment (df=5)
         # For df=5: t_0.10 = -1.476, t_0.90 = +1.476 (wider tails than Gaussian 1.282)
         q10 = expected_return_pct / 100.0 - 1.45 * sigma_h
         q25 = expected_return_pct / 100.0 - 0.70 * sigma_h
         q50 = expected_return_pct / 100.0
         q75 = expected_return_pct / 100.0 + 0.70 * sigma_h
         q90 = expected_return_pct / 100.0 + 1.45 * sigma_h
-        cal_status = "PARAMETRIC_FAT_TAIL_CALIBRATED"
 
     price_p10 = round(reference_price * (1.0 + q10), 2)
     price_p25 = round(reference_price * (1.0 + q25), 2)
@@ -214,7 +229,7 @@ def generate_multi_horizon_distribution(
         expected_max_drawdown_pct=expected_drawdown,
         expected_max_favourable_pct=expected_upside,
         calibration_status=cal_status,
-        calibration_details="Non-parametric empirical analogue distributions with reflection barrier first-passage touch probabilities.",
+        calibration_details=cal_details,
     )
 
 
@@ -355,6 +370,9 @@ def calculate_forecast_calibration_metrics(
     # 4. Calibration Curve Bins (5 equal intervals: [0, 0.2), [0.2, 0.4), ...)
     bins = np.linspace(0.0, 1.0, 6)
     calibration_bins = []
+    ece_accum = 0.0
+    mce_val = 0.0
+
     for i in range(len(bins) - 1):
         low, high = bins[i], bins[i + 1]
         mask = (probs >= low) & (probs <= high if i == len(bins) - 2 else probs < high)
@@ -362,15 +380,24 @@ def calculate_forecast_calibration_metrics(
         if bin_count > 0:
             avg_pred = float(np.mean(probs[mask]))
             observed_freq = float(np.mean(actuals[mask]))
+            calibration_gap = abs(avg_pred - observed_freq)
+            ece_accum += (bin_count / n) * calibration_gap
+            mce_val = max(mce_val, calibration_gap)
         else:
             avg_pred = float((low + high) / 2.0)
             observed_freq = 0.0
+
         calibration_bins.append({
             "bin_range": f"{low:.1f}-{high:.1f}",
             "sample_count": bin_count,
             "mean_predicted_prob": round(avg_pred, 3),
             "observed_frequency": round(observed_freq, 3),
         })
+
+    # Unconditional Base Rate Benchmark & Brier Skill Score
+    base_rate = float(np.mean(actuals)) if n > 0 else 0.5
+    brier_base = float(np.mean((base_rate - actuals) ** 2)) if n > 0 else 0.25
+    brier_skill_score = float(1.0 - (brier_score / max(1e-6, brier_base)))
 
     # 5. Return Metrics vs Zero-Return Baseline
     return_metrics = {}
@@ -393,6 +420,10 @@ def calculate_forecast_calibration_metrics(
         "status": "CALIBRATED",
         "sample_size": n,
         "brier_score": round(brier_score, 4),
+        "unconditional_brier_baseline": round(brier_base, 4),
+        "brier_skill_score": round(brier_skill_score, 4),
+        "expected_calibration_error": round(ece_accum, 4),
+        "max_calibration_error": round(mce_val, 4),
         "log_loss": round(log_loss, 4),
         "directional_accuracy_pct": round(directional_acc * 100.0, 2),
         "balanced_accuracy_pct": round(balanced_acc * 100.0, 2),
@@ -401,5 +432,3 @@ def calculate_forecast_calibration_metrics(
         "calibration_bins": calibration_bins,
         "return_error_metrics": return_metrics,
     }
-
-    return scenarios

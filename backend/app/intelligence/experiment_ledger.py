@@ -87,26 +87,38 @@ class ExperimentLedger:
         baseline_log_loss: float,
     ) -> ModelExperimentRecord:
         """Evaluate a candidate model against baseline under strict promotion rules:
-        1. Must demonstrate lower or equal Brier score (better calibration).
-        2. Must demonstrate higher or equal directional accuracy on holdout.
+        1. Must demonstrate at least 1.5% relative Brier score improvement over baseline.
+        2. Must demonstrate non-inferior directional accuracy (within 0.5% tolerance).
         3. Must not worsen log loss by > 5% (tail risk constraint).
+        4. Must meet minimum effective sample size (n >= 50).
         """
-        # Promotion check
-        beats_brier = candidate_brier <= baseline_brier
-        beats_accuracy = candidate_acc >= baseline_acc
+        # Relative Brier improvement
+        relative_brier_improvement = (
+            ((baseline_brier - candidate_brier) / max(1e-6, baseline_brier)) * 100.0
+        )
+        beats_brier = relative_brier_improvement >= 1.5
+        beats_accuracy = candidate_acc >= (baseline_acc - 0.5)
         safe_tail_risk = candidate_log_loss <= (baseline_log_loss * 1.05)
+        sufficient_sample = sample_size >= 50
 
-        is_promoted = beats_brier and beats_accuracy and safe_tail_risk
+        is_promoted = beats_brier and beats_accuracy and safe_tail_risk and sufficient_sample
         if is_promoted:
-            verdict = f"PROMOTED: Candidate {candidate_version} outperformed baseline {baseline_version} on holdout."
+            verdict = (
+                f"PROMOTED: Candidate {candidate_version} outperformed baseline {baseline_version} on holdout "
+                f"(+{relative_brier_improvement:.2f}% Brier improvement, n={sample_size})."
+            )
         else:
             reasons = []
             if not beats_brier:
-                reasons.append(f"Worse calibration (Brier {candidate_brier:.4f} vs {baseline_brier:.4f})")
+                reasons.append(
+                    f"Insufficient Brier improvement ({relative_brier_improvement:+.2f}% vs required >= +1.5%)"
+                )
             if not beats_accuracy:
                 reasons.append(f"Inferior accuracy ({candidate_acc:.1f}% vs {baseline_acc:.1f}%)")
             if not safe_tail_risk:
                 reasons.append(f"Excessive tail loss ({candidate_log_loss:.4f} vs {baseline_log_loss:.4f})")
+            if not sufficient_sample:
+                reasons.append(f"Sample size ({sample_size}) below minimum required threshold (50)")
             verdict = f"REJECTED: {'; '.join(reasons)}."
 
         record = ModelExperimentRecord(
@@ -128,6 +140,50 @@ class ExperimentLedger:
         self._experiments.append(record)
         self._save_ledger()
         return record
+
+    def evaluate_from_holdout_dataset(
+        self,
+        candidate_predictions: List[float],
+        baseline_predictions: List[float],
+        holdout_actuals: List[int],
+        dataset_hash: str,
+        evaluation_window: str,
+        candidate_version: str = "echo-candidate-v1",
+        baseline_version: str = "echo-baseline-v0",
+    ) -> ModelExperimentRecord:
+        """Compute metrics directly from independent holdout prediction arrays, preventing blind metric trust."""
+        import numpy as np
+
+        n = len(holdout_actuals)
+        if n < 50 or len(candidate_predictions) != n or len(baseline_predictions) != n:
+            raise ValueError(f"Holdout arrays must be equal length and >= 50 observations (got {n}).")
+
+        cand_p = np.clip(np.array(candidate_predictions, dtype=float), 1e-6, 1.0 - 1e-6)
+        base_p = np.clip(np.array(baseline_predictions, dtype=float), 1e-6, 1.0 - 1e-6)
+        y = np.array(holdout_actuals, dtype=int)
+
+        cand_brier = float(np.mean((cand_p - y) ** 2))
+        base_brier = float(np.mean((base_p - y) ** 2))
+
+        cand_log_loss = float(-np.mean(y * np.log(cand_p) + (1 - y) * np.log(1.0 - cand_p)))
+        base_log_loss = float(-np.mean(y * np.log(base_p) + (1 - y) * np.log(1.0 - base_p)))
+
+        cand_acc = float(np.mean((cand_p >= 0.5) == (y == 1)) * 100.0)
+        base_acc = float(np.mean((base_p >= 0.5) == (y == 1)) * 100.0)
+
+        return self.evaluate_and_register_candidate(
+            candidate_version=candidate_version,
+            baseline_version=baseline_version,
+            dataset_hash=dataset_hash,
+            evaluation_window=evaluation_window,
+            sample_size=n,
+            candidate_brier=cand_brier,
+            baseline_brier=base_brier,
+            candidate_acc=cand_acc,
+            baseline_acc=base_acc,
+            candidate_log_loss=cand_log_loss,
+            baseline_log_loss=base_log_loss,
+        )
 
     def list_experiments(self) -> List[ModelExperimentRecord]:
         return list(self._experiments)

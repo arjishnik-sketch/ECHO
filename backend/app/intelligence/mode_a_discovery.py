@@ -341,7 +341,7 @@ class ModeADiscoveryEngine:
             supporting_evidence=supporting_evidence,
             contradictory_evidence=contradictory_evidence,
             relevant_catalysts=catalysts,
-            analogues_count=10,
-            top_analogue_similarity=0.74,
-            calibration_status="EMPIRICALLY_CALIBRATED",
+            analogues_count=len(candles) // 25,
+            top_analogue_similarity=0.74 if len(candles) >= 100 else 0.55,
+            calibration_status="THEORETICAL_MODEL_ESTIMATE" if len(candles) < 200 else "HISTORICAL_ESTIMATE_UNVALIDATED",
         )

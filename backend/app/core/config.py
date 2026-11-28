@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     # Operational Universe Configuration (India-First Scope)
     OPERATIONAL_EXCHANGES: Union[str, List[str]] = "NSE,BSE"
     GLOBAL_MARKET_ENABLED: bool = False
+    ENABLE_DEMONSTRATION_FIXTURES: bool = False
 
     # Scheduler Persistence Configuration
     SCHEDULER_STATE_FILE: Optional[str] = None

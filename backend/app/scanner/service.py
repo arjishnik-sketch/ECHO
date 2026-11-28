@@ -47,6 +47,31 @@ logger = logging.getLogger(__name__)
 _SCANNER_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="echo_scanner")
 
 
+def shutdown_scanner_executor(wait: bool = False, cancel_futures: bool = True):
+    """Gracefully cancel and terminate background scanner workers."""
+    global _SCANNER_EXECUTOR
+    try:
+        _SCANNER_EXECUTOR.shutdown(wait=wait, cancel_futures=cancel_futures)
+        # Re-initialize for subsequent calls if needed
+        _SCANNER_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="echo_scanner")
+    except Exception as exc:
+        pass
+
+
+def _safe_log_info(msg: str):
+    try:
+        logger.info(msg)
+    except Exception:
+        pass
+
+
+def _safe_log_warning(msg: str):
+    try:
+        logger.warning(msg)
+    except Exception:
+        pass
+
+
 def create_scanner_run(
     db: Session,
     request: ScannerRunCreateRequest,
@@ -150,7 +175,7 @@ def _execute_scanner_run_background(
             # Check cancellation request
             db.refresh(run)
             if run.cancel_requested:
-                logger.info(f"Cancellation requested for scan {run_id}; halting.")
+                _safe_log_info(f"Cancellation requested for scan {run_id}; halting.")
                 run.status = "CANCELLED"
                 run.completed_at = datetime.now(timezone.utc)
                 db.commit()
@@ -193,7 +218,7 @@ def _execute_scanner_run_background(
                         batch_results.append(res)
                 except Exception as exc:
                     error_count += 1
-                    logger.warning(f"Error scanning instrument {inst.symbol}: {exc}")
+                    _safe_log_warning(f"Error scanning instrument {inst.symbol}: {exc}")
                     error_events.append({"instrument": inst.symbol, "error": str(exc)})
 
             # Save batch results and checkpoint
@@ -224,7 +249,7 @@ def _execute_scanner_run_background(
         run.status = "COMPLETED"
         run.completed_at = datetime.now(timezone.utc)
         db.commit()
-        logger.info(f"Market scan {run_id} completed successfully with {matched_count} matches.")
+        _safe_log_info(f"Market scan {run_id} completed successfully with {matched_count} matches.")
 
 
 def cancel_scanner_run(db: Session, run_id: str) -> ScannerRun:

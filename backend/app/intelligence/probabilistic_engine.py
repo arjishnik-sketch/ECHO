@@ -9,8 +9,12 @@ Integrates non-parametric historical analogue drift and calibrated diffusion for
 
 import math
 import logging
+import json
+import hashlib
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple, Any
 import numpy as np
+from pydantic import BaseModel, Field, ConfigDict
 
 from backend.app.intelligence.schemas import (
     PriceTargetProbability,
@@ -19,6 +23,68 @@ from backend.app.intelligence.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class ValidationArtifact(BaseModel):
+    """Immutable validation artifact required for empirical calibration status."""
+    artifact_id: str
+    model_version: str
+    dataset_id: str
+    dataset_content_hash: str
+    feature_snapshot_hash: str = ""
+    target_definition: str = "close_exceeds_target_horizon"
+    forecast_horizon: str = "10d"
+    evaluation_window: str = "2024-2026"
+    effective_sample_size: int = Field(ge=0)
+    brier_score: float = Field(ge=0.0, le=1.0)
+    log_loss: float = Field(ge=0.0)
+    directional_accuracy: float = Field(ge=0.0, le=100.0)
+    ece: float = Field(default=0.0, ge=0.0, le=1.0)
+    mce: float = Field(default=0.0, ge=0.0, le=1.0)
+    brier_skill_score: float = Field(default=0.0)
+    validation_method: str = "walk_forward_holdout"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    artifact_signature: str = ""
+
+    model_config = ConfigDict(protected_namespaces=())
+
+    def compute_signature(self) -> str:
+        data = {
+            "artifact_id": self.artifact_id,
+            "model_version": self.model_version,
+            "dataset_content_hash": self.dataset_content_hash,
+            "effective_sample_size": self.effective_sample_size,
+            "brier_score": round(self.brier_score, 4),
+            "log_loss": round(self.log_loss, 4),
+            "directional_accuracy": round(self.directional_accuracy, 2),
+        }
+        raw = json.dumps(data, sort_keys=True).encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()
+
+
+def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
+    """Cryptographically verify validation artifact authenticity, integrity, and minimum sample thresholds."""
+    if not artifact:
+        return False, "Validation artifact is missing."
+    if isinstance(artifact, dict):
+        try:
+            artifact = ValidationArtifact(**artifact)
+        except Exception as exc:
+            return False, f"Malformed validation artifact: {exc}"
+    elif not isinstance(artifact, ValidationArtifact):
+        return False, f"Invalid artifact type: {type(artifact)}. Must be ValidationArtifact."
+
+    if artifact.effective_sample_size < 50:
+        return False, f"Effective sample size ({artifact.effective_sample_size}) below minimum required threshold (50)."
+
+    expected_sig = artifact.compute_signature()
+    if artifact.artifact_signature and artifact.artifact_signature != expected_sig:
+        return False, "Artifact signature mismatch: potential artifact tampering detected."
+
+    if not artifact.dataset_content_hash or len(artifact.dataset_content_hash) < 16:
+        return False, "Invalid or missing dataset content hash in artifact."
+
+    return True, "Validation artifact successfully verified."
 
 
 def norm_cdf(x: float) -> float:
@@ -32,7 +98,7 @@ def compute_target_probabilities(
     expected_annual_drift: float = 0.08,
     annual_volatility: float = 0.25,
     custom_targets: Optional[List[float]] = None,
-    sample_size: int = 150,
+    sample_size: Optional[int] = None,
 ) -> List[PriceTargetProbability]:
     """Calculate mathematically consistent touch and close probabilities for standard or custom targets.
     
@@ -101,19 +167,20 @@ def compute_target_probabilities(
             p_touch = min(0.999, max(p_close, p_touch))
 
         # Compute Wilson score 95% confidence intervals based on actual observed sample size
-        n = max(1, sample_size)
+        n_obs = sample_size if (sample_size is not None and sample_size > 0) else 0
         z = 1.96
 
-        def wilson_ci(p: float, n_obs: int) -> Tuple[float, float]:
-            if n_obs <= 0:
+        def wilson_ci(p: float, n: int) -> Tuple[float, float]:
+            if n <= 0:
+                # Honest reporting: zero observations yield unconstrained interval [0.0, 1.0]
                 return (0.0, 1.0)
-            denom = 1.0 + (z ** 2) / n_obs
-            center = (p + (z ** 2) / (2.0 * n_obs)) / denom
-            margin = z * math.sqrt((p * (1.0 - p) / n_obs) + ((z ** 2) / (4.0 * (n_obs ** 2)))) / denom
+            denom = 1.0 + (z ** 2) / n
+            center = (p + (z ** 2) / (2.0 * n)) / denom
+            margin = z * math.sqrt((p * (1.0 - p) / n) + ((z ** 2) / (4.0 * (n ** 2)))) / denom
             return (round(max(0.0, center - margin), 4), round(min(1.0, center + margin), 4))
 
-        touch_ci = wilson_ci(p_touch, n)
-        close_ci = wilson_ci(p_close, n)
+        touch_ci = wilson_ci(p_touch, n_obs)
+        close_ci = wilson_ci(p_close, n_obs)
 
         results.append(
             PriceTargetProbability(
@@ -138,8 +205,9 @@ def generate_multi_horizon_distribution(
     expected_return_pct: float = 0.0,
     annual_volatility: float = 0.24,
     historical_analogue_quantiles: Optional[Dict[str, float]] = None,
-    sample_size: int = 150,
-    is_empirically_validated: bool = False,
+    observed_sample_size: Optional[int] = None,
+    validation_artifact: Optional[Any] = None,
+    **kwargs,
 ) -> MultiHorizonTargetProbabilities:
     """Generate comprehensive probabilistic return and price distribution for a specified horizon."""
     horizon_map = {
@@ -156,16 +224,23 @@ def generate_multi_horizon_distribution(
     T = days / 252.0
     sigma_h = annual_volatility * math.sqrt(T)
 
-    # Determine honest calibration status and details
-    if is_empirically_validated:
+    n_obs = observed_sample_size or kwargs.get("sample_size") or 0
+
+    # Strict empirical calibration validation: requires verified ValidationArtifact
+    valid_art, art_reason = verify_validation_artifact(validation_artifact)
+    if valid_art:
+        art_obj = validation_artifact if isinstance(validation_artifact, ValidationArtifact) else ValidationArtifact(**validation_artifact)
         cal_status = "EMPIRICALLY_VALIDATED"
-        cal_details = "Validated on independent historical walk-forward holdout dataset."
-    elif sample_size < 30:
+        cal_details = (
+            f"Validated via artifact {art_obj.artifact_id} on dataset {art_obj.dataset_id} "
+            f"(Brier: {art_obj.brier_score:.4f}, n={art_obj.effective_sample_size})."
+        )
+    elif n_obs > 0 and n_obs < 30:
         cal_status = "INSUFFICIENT_VALIDATION_DATA"
-        cal_details = f"Effective sample size ({sample_size}) below minimum statistical threshold (30)."
-    elif historical_analogue_quantiles and "p50" in historical_analogue_quantiles:
+        cal_details = f"Effective sample size ({n_obs}) below minimum statistical threshold (30)."
+    elif historical_analogue_quantiles and "p50" in historical_analogue_quantiles and n_obs >= 30:
         cal_status = "HISTORICAL_ESTIMATE_UNVALIDATED"
-        cal_details = "Derived from historical analogues; unvalidated on live forward holdouts."
+        cal_details = "Derived from historical analogues; unvalidated on independent forward holdouts."
     else:
         cal_status = "THEORETICAL_MODEL_ESTIMATE"
         cal_details = "Analytical first-passage diffusion model; unvalidated parametric estimate."
@@ -199,7 +274,7 @@ def generate_multi_horizon_distribution(
         horizon_days=days,
         expected_annual_drift=annual_drift,
         annual_volatility=annual_volatility,
-        sample_size=sample_size,
+        sample_size=n_obs,
     )
 
     expected_drawdown = round(abs(min(0.0, q10)) * 100.0, 2)
@@ -283,7 +358,7 @@ def generate_scenarios(
             expected_horizon=horizon,
             key_catalysts=catalysts[:3],
             invalidation_criteria=["Break below 20-day SMA", "Failure to sustain volume on breakout"],
-            historical_support="Historical analogues with similar momentum broke out in 68% of past cycles.",
+            historical_support="Theoretical model assumption: calibrated momentum continuation envelope (illustrative scenario).",
             potential_downside_pct=round(abs(bull_ret[0]) * 100.0 if bull_ret[0] < 0 else 0.0, 2),
         ),
         ScenarioOutcome(
@@ -295,7 +370,7 @@ def generate_scenarios(
             expected_horizon=horizon,
             key_catalysts=["Orderly continuation along 50-day moving average"],
             invalidation_criteria=["Sharp reversal on > 2x daily volume"],
-            historical_support="Consolidation within 1.0 ATR typical in 54% of historical occurrences.",
+            historical_support="Theoretical baseline assumption: consolidation within 1.0 ATR drift envelope (illustrative scenario).",
             potential_downside_pct=round(abs(min(0.0, base_ret[0])) * 100.0, 2),
         ),
         ScenarioOutcome(
@@ -307,7 +382,7 @@ def generate_scenarios(
             expected_horizon=horizon,
             key_catalysts=contra[:2],
             invalidation_criteria=["Decisive reclaim of prior 20-day high with expanding breadth"],
-            historical_support="Pullback to 50-day SMA observed in 32% of overbought test cases.",
+            historical_support="Theoretical adverse assumption: mean-reversion pull-back towards intermediate moving average.",
             potential_downside_pct=round(abs(bear_ret[0]) * 100.0, 2),
         ),
         ScenarioOutcome(

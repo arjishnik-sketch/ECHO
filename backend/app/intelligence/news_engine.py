@@ -91,17 +91,24 @@ class DeepNewsIntelligenceEngine:
         earliest_utc = cutoff_utc - timedelta(days=lookback_days)
         raw_items: List[Dict[str, Any]] = []
 
-        # 1. Fetch live authentic news from provider (if not strictly in fixture-only mode)
+        # 1. Fetch live authentic news from provider
         try:
             live_items = self._provider.fetch_news(sym, limit=10)
             raw_items.extend(live_items)
         except Exception as exc:
             logger.warning(f"Could not fetch live news for {sym}: {exc}")
 
-        # 2. If allow_fixtures is active or live returned empty, include fixtures
-        if self.allow_fixtures or not raw_items:
+        # 2. Only include fixtures if explicitly authorized (e.g. opt-in demonstration/testing)
+        if self.allow_fixtures:
             fixture_items = self._fixture_provider.fetch_news(sym, limit=10)
             raw_items.extend(fixture_items)
+        else:
+            # Absolute production fixture isolation: reject any fixture records
+            raw_items = [
+                it for it in raw_items
+                if it.get("source") != "Historical Test Archive"
+                and it.get("quality_status") not in (DataQualityStatus.FIXTURE, DataQualityStatus.SYNTHETIC)
+            ]
 
         matched: List[NewsIntelligenceItem] = []
         seen_ids = set()
@@ -185,10 +192,14 @@ class DeepNewsIntelligenceEngine:
                 layer=AnalyticalLayer.NEWS,
                 direction=DirectionalStance.NEUTRAL,
                 score=0.0,
-                confidence=0.3,
+                confidence=0.0,
                 weight=1.0,
                 summary="No material company disclosures or regulatory filings found in lookback window.",
-                details={"news_count": 0, "sentiment_distribution": {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0}},
+                details={
+                    "news_count": 0,
+                    "status": DataQualityStatus.NO_VERIFIED_RECORDS.value,
+                    "sentiment_distribution": {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0},
+                },
             )
 
         cutoff_utc = as_of if as_of else datetime.now(timezone.utc)

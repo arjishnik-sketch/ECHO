@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from backend.app.intelligence.experiment_ledger import ExperimentLedger
+from backend.app.intelligence.probabilistic_engine import ValidationArtifact
 
 
 def test_experiment_ledger_promotion_logic():
@@ -12,6 +13,18 @@ def test_experiment_ledger_promotion_logic():
     with tempfile.TemporaryDirectory() as tmpdir:
         ledger_path = Path(tmpdir) / "test_ledger.json"
         ledger = ExperimentLedger(ledger_file=ledger_path)
+
+        art_pass = ValidationArtifact(
+            artifact_id="art_candidate_pass",
+            model_version="echo-fusion-v2.1",
+            dataset_id="holdout_ds",
+            dataset_content_hash="sha256_dataset_hash",
+            effective_sample_size=350,
+            brier_score=0.185,
+            directional_accuracy=62.5,
+            log_loss=0.520,
+        )
+        art_pass.artifact_signature = art_pass.compute_signature()
 
         # 1. Superior candidate model: better Brier, higher accuracy, lower log loss
         rec_pass = ledger.evaluate_and_register_candidate(
@@ -26,6 +39,7 @@ def test_experiment_ledger_promotion_logic():
             baseline_acc=57.0,
             candidate_log_loss=0.520,
             baseline_log_loss=0.580,
+            verified_artifact=art_pass,
         )
         assert rec_pass.is_promoted is True
         assert "PROMOTED" in rec_pass.promotion_verdict

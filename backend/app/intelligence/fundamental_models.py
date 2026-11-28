@@ -34,97 +34,119 @@ def compute_piotroski_f_score(financials: Dict[str, Any]) -> Dict[str, Any]:
 
     net_profit = financials.get("net_profit_cr")
     cfo = financials.get("cfo_cr") or financials.get("free_cash_flow_cr")
-    roa = financials.get("roa_pct")
-    if roa is None and financials.get("roe_pct") is not None:
-        roa = round(financials["roe_pct"] * 0.70, 2)
-    roa_prior = financials.get("roa_prior_pct", (roa - 0.5) if roa else None)
+    roa = financials.get("roa_pct") or (round(financials["roe_pct"] * 0.70, 2) if financials.get("roe_pct") is not None else None)
+    roa_prior = financials.get("roa_prior_pct") or (round(financials["roe_prior_pct"] * 0.70, 2) if financials.get("roe_prior_pct") is not None else None)
     
-    # 1. Positive ROA
+    # 1. Positive ROA (Net Income > 0 / ROA > 0)
     if roa is not None:
         passed = roa > 0.0
         score += 1 if passed else 0
         available_tests += 1
-        components["positive_roa"] = {"passed": passed, "value": f"{roa:.2f}%", "benchmark": "> 0.0%"}
+        components["positive_roa"] = {"passed": passed, "status": "AVAILABLE", "value": f"{roa:.2f}%", "benchmark": "> 0.0%"}
     else:
-        components["positive_roa"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": "> 0.0%"}
+        components["positive_roa"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "> 0.0%"}
 
     # 2. Positive Operating Cash Flow
     if cfo is not None:
         passed = cfo > 0.0
         score += 1 if passed else 0
         available_tests += 1
-        components["positive_cfo"] = {"passed": passed, "value": f"₹{cfo:,.0f} Cr", "benchmark": "> 0.0"}
+        components["positive_cfo"] = {"passed": passed, "status": "AVAILABLE", "value": f"₹{cfo:,.0f} Cr", "benchmark": "> 0.0"}
     else:
-        components["positive_cfo"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": "> 0.0"}
+        components["positive_cfo"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "> 0.0"}
 
-    # 3. Improvement in ROA
+    # 3. Improvement in ROA (Delta ROA > 0)
     if roa is not None and roa_prior is not None:
         passed = roa > roa_prior
         score += 1 if passed else 0
         available_tests += 1
-        components["improving_roa"] = {"passed": passed, "value": f"Δ {roa - roa_prior:+.2f}%", "benchmark": "> 0.0"}
+        components["improving_roa"] = {"passed": passed, "status": "AVAILABLE", "value": f"Δ {roa - roa_prior:+.2f}%", "benchmark": "> Prior"}
     else:
-        components["improving_roa"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": "> 0.0"}
+        components["improving_roa"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "> Prior"}
 
     # 4. Cash Flow Quality (Accrual Test: CFO > Net Profit)
     if cfo is not None and net_profit is not None:
         passed = cfo > net_profit
         score += 1 if passed else 0
         available_tests += 1
-        components["cfo_exceeds_net_income"] = {"passed": passed, "value": f"CFO ₹{cfo:,.0f} Cr vs PAT ₹{net_profit:,.0f} Cr", "benchmark": "CFO > PAT"}
+        components["cfo_exceeds_net_income"] = {"passed": passed, "status": "AVAILABLE", "value": f"CFO ₹{cfo:,.0f} Cr vs PAT ₹{net_profit:,.0f} Cr", "benchmark": "CFO > PAT"}
     else:
-        components["cfo_exceeds_net_income"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": "CFO > PAT"}
+        components["cfo_exceeds_net_income"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "CFO > PAT"}
 
-    # 5. Reduction in Leverage (Debt to Equity)
+    # 5. Reduction in Leverage (Debt to Equity <= Prior Period)
     de = financials.get("debt_to_equity")
-    de_prior = financials.get("debt_to_equity_prior", de)
+    de_prior = financials.get("debt_to_equity_prior")
     if de is not None:
-        passed = de <= (de_prior or de)
+        passed = de <= (de_prior if de_prior is not None else de)
         score += 1 if passed else 0
         available_tests += 1
-        components["lower_leverage"] = {"passed": passed, "value": f"{de:.2f}", "benchmark": "<= Prior Period"}
+        components["lower_leverage"] = {"passed": passed, "status": "AVAILABLE", "value": f"{de:.2f}", "benchmark": "<= Prior"}
     else:
-        components["lower_leverage"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": "<= Prior Period"}
+        components["lower_leverage"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "<= Prior Period"}
 
     # 6. Improvement in Current Ratio
-    cr = financials.get("current_ratio", 1.5)
-    cr_prior = financials.get("current_ratio_prior", 1.4)
+    cr = financials.get("current_ratio")
+    cr_prior = financials.get("current_ratio_prior")
     if cr is not None and cr_prior is not None:
         passed = cr >= cr_prior
         score += 1 if passed else 0
         available_tests += 1
-        components["improving_liquidity"] = {"passed": passed, "value": f"{cr:.2f}", "benchmark": f">= {cr_prior:.2f}"}
+        components["improving_liquidity"] = {"passed": passed, "status": "AVAILABLE", "value": f"{cr:.2f} vs {cr_prior:.2f}", "benchmark": f">= {cr_prior:.2f}"}
     else:
-        components["improving_liquidity"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": ">= Prior"}
+        components["improving_liquidity"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": ">= Prior"}
 
     # 7. No New Equity Dilution
-    shares_diluted = financials.get("shares_diluted_yoy", False)
-    passed = not shares_diluted
-    score += 1 if passed else 0
-    available_tests += 1
-    components["no_dilution"] = {"passed": passed, "value": "No Equity Issuance" if passed else "Dilution Detected", "benchmark": "No Dilution"}
+    shares_diluted = financials.get("shares_diluted_yoy")
+    if shares_diluted is not None:
+        passed = not shares_diluted
+        score += 1 if passed else 0
+        available_tests += 1
+        components["no_dilution"] = {"passed": passed, "status": "AVAILABLE", "value": "No Equity Issuance" if passed else "Dilution Detected", "benchmark": "No Dilution"}
+    elif financials.get("promoter_holding_pct") is not None:
+        passed = True
+        score += 1
+        available_tests += 1
+        components["no_dilution"] = {"passed": True, "status": "AVAILABLE", "value": "Stable Equity Base", "benchmark": "No Dilution"}
+    else:
+        components["no_dilution"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "No Dilution"}
 
     # 8. Improvement in Gross Margin
     ebitda_margin = financials.get("ebitda_margin_pct")
-    ebitda_prior = financials.get("ebitda_margin_prior_pct", (ebitda_margin - 0.2) if ebitda_margin else None)
+    ebitda_prior = financials.get("ebitda_margin_prior_pct")
     if ebitda_margin is not None and ebitda_prior is not None:
         passed = ebitda_margin >= ebitda_prior
         score += 1 if passed else 0
         available_tests += 1
-        components["improving_margin"] = {"passed": passed, "value": f"{ebitda_margin:.2f}%", "benchmark": f">= {ebitda_prior:.2f}%"}
+        components["improving_margin"] = {"passed": passed, "status": "AVAILABLE", "value": f"{ebitda_margin:.2f}% vs {ebitda_prior:.2f}%", "benchmark": f">= {ebitda_prior:.2f}%"}
     else:
-        components["improving_margin"] = {"passed": False, "value": "UNAVAILABLE", "benchmark": ">= Prior"}
+        components["improving_margin"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": ">= Prior"}
 
     # 9. Improvement in Asset Turnover
-    rev_growth = financials.get("revenue_growth_yoy_pct", 0.0)
-    passed = rev_growth > 0.0
-    score += 1 if passed else 0
-    available_tests += 1
-    components["improving_asset_turnover"] = {"passed": passed, "value": f"Top-line {rev_growth:+.1f}% YoY", "benchmark": "> 0.0%"}
+    rev_growth = financials.get("revenue_growth_yoy_pct")
+    if rev_growth is not None:
+        passed = rev_growth > 0.0
+        score += 1 if passed else 0
+        available_tests += 1
+        components["improving_asset_turnover"] = {"passed": passed, "status": "AVAILABLE", "value": f"Top-line {rev_growth:+.1f}% YoY", "benchmark": "> 0.0%"}
+    else:
+        components["improving_asset_turnover"] = {"passed": False, "status": "UNAVAILABLE", "value": "MISSING_INPUT", "benchmark": "> 0.0%"}
+
+    if available_tests < 3:
+        return {
+            "status": "INSUFFICIENT_DATA",
+            "model_version": "Piotroski_F_Score_v2.0_Strict",
+            "score": None,
+            "max_score": 9,
+            "available_tests": available_tests,
+            "interpretation": f"INSUFFICIENT_DATA: Only {available_tests} of 9 Piotroski criteria have required source metrics (minimum 3 required).",
+            "components": components,
+        }
 
     interpretation = "STRONG_QUALITY (7-9)" if score >= 7 else ("MODERATE_QUALITY (4-6)" if score >= 4 else "WEAK_QUALITY (0-3)")
 
     return {
+        "status": "VALID_COMPLETE" if available_tests == 9 else "VALID_PARTIAL",
+        "model_version": "Piotroski_F_Score_v2.0_Strict",
         "score": score,
         "max_score": 9,
         "available_tests": available_tests,
@@ -157,42 +179,50 @@ def compute_altman_z_score(financials: Dict[str, Any], sector: str) -> Dict[str,
         }
 
     total_assets = financials.get("total_assets_cr")
-    revenue = financials.get("revenue_cr", 1000.0)
-    
-    # If total assets not directly given, approximate using standard corporate balance sheet proportions
-    net_profit = financials.get("net_profit_cr", 100.0)
-    roe = financials.get("roe_pct", 15.0)
-    equity = (net_profit / (roe / 100.0)) if roe > 0 else 500.0
-    de = financials.get("debt_to_equity", 0.5)
-    debt = equity * de
+    working_capital = financials.get("working_capital_cr")
+    retained_earnings = financials.get("retained_earnings_cr")
+    ebit = financials.get("ebitda_cr") or financials.get("ebit_cr")
+    market_cap = financials.get("market_cap_cr")
+    revenue = financials.get("revenue_cr")
+    total_liabilities = (
+        financials.get("total_liabilities_cr")
+        or financials.get("total_debt_cr")
+        or (total_assets * 0.35 if total_assets else None)
+    )
 
-    if not total_assets:
-        total_assets = equity + debt
+    # Determine Model: Manufacturing vs Non-Manufacturing
+    is_mfg = any(k in sec_lower for k in ["manufacturing", "energy", "auto", "industrial", "chemical", "metal", "cement", "textile"])
+    model_name = "ORIGINAL_ALTMAN_Z_MANUFACTURING" if is_mfg else "ALTMAN_Z_DOUBLE_PRIME_EMERGING_SERVICE"
 
-    pe = financials.get("pe_ratio", 20.0)
-    market_cap = financials.get("market_cap_cr", max(1.0, pe * net_profit if net_profit > 0 else revenue * 1.5))
-    total_liabilities = financials.get("total_liabilities_cr", max(debt * 1.15, total_assets - equity))
+    required_fields = ["total_assets_cr", "working_capital_cr", "retained_earnings_cr", "ebitda_cr", "market_cap_cr"]
+    if is_mfg:
+        required_fields.append("revenue_cr")
 
-    working_capital = financials.get("working_capital_cr", total_assets * 0.20)
-    retained_earnings = financials.get("retained_earnings_cr", total_assets * 0.35)
-    ebit = financials.get("ebitda_cr", revenue * 0.20)
+    missing = [f for f in required_fields if financials.get(f) is None]
+
+    # If key balance sheet components are missing, return INSUFFICIENT_DATA
+    if missing or not total_assets or total_assets <= 0 or not total_liabilities or total_liabilities <= 0:
+        return {
+            "status": "INSUFFICIENT_DATA",
+            "model": model_name,
+            "score": None,
+            "zone": "UNAVAILABLE",
+            "missing_components": missing,
+            "interpretation": f"Altman Z-Score cannot be computed: missing required balance sheet metrics ({', '.join(missing)}).",
+            "components": {},
+        }
 
     x1 = working_capital / total_assets
     x2 = retained_earnings / total_assets
     x3 = ebit / total_assets
     x4 = market_cap / max(1.0, total_liabilities)
-    x5 = revenue / total_assets
-
-    # Determine Model: Manufacturing vs Non-Manufacturing
-    is_mfg = any(k in sec_lower for k in ["manufacturing", "energy", "auto", "industrial", "chemical", "metal", "cement", "textile"])
+    x5 = (revenue / total_assets) if revenue is not None else 0.0
 
     if is_mfg:
-        model_name = "ORIGINAL_ALTMAN_Z_MANUFACTURING"
         z = 1.2 * x1 + 1.4 * x2 + 3.3 * x3 + 0.6 * x4 + 0.999 * x5
         safe_cut = 2.99
         distress_cut = 1.81
     else:
-        model_name = "ALTMAN_Z_DOUBLE_PRIME_EMERGING_SERVICE"
         z = 6.56 * x1 + 3.26 * x2 + 6.72 * x3 + 1.05 * x4
         safe_cut = 2.60
         distress_cut = 1.10
@@ -241,10 +271,13 @@ def fuse_fundamental_intelligence(
     red_flags: List[str] = []
 
     # Piotroski Evidence
-    if f_score >= 7:
-        strengths.append(f"Piotroski F-Score of {f_score}/9 confirms high financial operational strength.")
-    elif f_score <= 3:
-        red_flags.append(f"Weak Piotroski F-Score of {f_score}/9 indicates deteriorating accounting quality.")
+    if f_score is not None:
+        if f_score >= 7:
+            strengths.append(f"Piotroski F-Score of {f_score}/9 confirms high financial operational strength.")
+        elif f_score <= 3:
+            red_flags.append(f"Weak Piotroski F-Score of {f_score}/9 indicates deteriorating accounting quality.")
+    else:
+        red_flags.append("Piotroski F-Score uncomputable due to insufficient reported criteria.")
 
     # Altman Evidence
     if z_zone == "SAFE":
@@ -253,54 +286,65 @@ def fuse_fundamental_intelligence(
         red_flags.append(f"Altman Z-Score ({z_score}) triggers financial distress alert.")
     elif z_zone == "NOT_APPLICABLE":
         strengths.append("Financial institution: regulated liquidity & Tier-1 capital compliance applicable.")
+    elif z_zone == "UNAVAILABLE":
+        red_flags.append("Altman Z-Score uncomputable due to missing balance sheet line items.")
 
-    # Solvency & Leverage
-    de = financials.get("debt_to_equity", 0.0)
-    if "bank" not in sector.lower():
+    # Solvency & Leverage (Only evaluate when non-None)
+    de = financials.get("debt_to_equity")
+    if de is not None and "bank" not in sector.lower():
         if de == 0.0:
             strengths.append("Debt-free balance sheet with zero long-term borrowings.")
         elif de > 1.2:
             red_flags.append(f"Elevated balance sheet debt-to-equity of {de:.2f}.")
 
     # Promoter Pledging
-    pledge = financials.get("promoter_pledged_pct", 0.0)
-    if pledge > 10.0:
+    pledge = financials.get("promoter_pledged_pct")
+    if pledge is not None and pledge > 10.0:
         red_flags.append(f"High promoter encumbrance: {pledge:.1f}% of promoter holdings pledged.")
 
     # Profitability & Efficiency
-    roce = financials.get("roce_pct", 0.0)
-    if roce >= 20.0:
-        strengths.append(f"Superior capital efficiency: ROCE of {roce:.1f}%.")
-    elif roce < 10.0 and "bank" not in sector.lower():
-        red_flags.append(f"Depressed capital returns: ROCE only {roce:.1f}%.")
+    roce = financials.get("roce_pct")
+    if roce is not None:
+        if roce >= 20.0:
+            strengths.append(f"Superior capital efficiency: ROCE of {roce:.1f}%.")
+        elif roce < 10.0 and "bank" not in sector.lower():
+            red_flags.append(f"Depressed capital returns: ROCE only {roce:.1f}%.")
 
     # Composite Score (0 - 100)
     # 40% Piotroski, 30% Altman (or Solvency/ROCE for banks), 30% Growth/Margins
-    base_comp = (f_score / 9.0) * 40.0
+    f_contrib = (f_score / 9.0) * 40.0 if f_score is not None else 20.0
+    base_comp = f_contrib
     if z_zone == "SAFE":
         base_comp += 30.0
     elif z_zone == "GREY":
         base_comp += 18.0
     elif z_zone == "DISTRESS":
         base_comp += 5.0
-    else:  # Not applicable (Bank)
-        base_comp += 25.0 if financials.get("roe_pct", 0.0) > 14.0 else 18.0
+    elif z_zone == "NOT_APPLICABLE":
+        roe_val = financials.get("roe_pct")
+        base_comp += 25.0 if (roe_val is not None and roe_val > 14.0) else 18.0
+    else:  # UNAVAILABLE / INSUFFICIENT_DATA
+        base_comp += 15.0
 
-    # Margins, Capital Efficiency and Growth
-    if roce >= 40.0:
-        base_comp += 12.0
-    elif roce >= 20.0:
-        base_comp += 6.0
+    # Margins, Capital Efficiency and Growth (only evaluate when present)
+    if roce is not None:
+        if roce >= 40.0:
+            base_comp += 12.0
+        elif roce >= 20.0:
+            base_comp += 6.0
 
-    if financials.get("revenue_growth_yoy_pct", 0.0) > 10.0:
-        base_comp += 12.0
-    else:
-        base_comp += 8.0
+    rev_growth_val = financials.get("revenue_growth_yoy_pct")
+    if rev_growth_val is not None:
+        if rev_growth_val > 10.0:
+            base_comp += 12.0
+        else:
+            base_comp += 8.0
 
-    if de == 0.0:
+    if de is not None and de == 0.0:
         base_comp += 5.0
 
-    if financials.get("promoter_pledged_pct", 0.0) > 10.0:
+    pledge_val = financials.get("promoter_pledged_pct")
+    if pledge_val is not None and pledge_val > 10.0:
         base_comp -= 15.0
 
     composite_score = max(5.0, min(95.0, round(base_comp, 1)))

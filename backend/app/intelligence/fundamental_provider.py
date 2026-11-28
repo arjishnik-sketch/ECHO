@@ -69,8 +69,9 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
             cfo_raw = info.get("operatingCashflow")
             cfo_cr = round(cfo_raw / 1e7, 2) if cfo_raw is not None else None
 
+            # Truthful Free Cash Flow: only use genuine reported freeCashflow, never fabricate as 75% of CFO
             fcf_raw = info.get("freeCashflow")
-            fcf_cr = round(fcf_raw / 1e7, 2) if fcf_raw is not None else (cfo_cr * 0.75 if cfo_cr else None)
+            fcf_cr = round(fcf_raw / 1e7, 2) if fcf_raw is not None else None
 
             mcap_raw = info.get("marketCap")
             mcap_cr = round(mcap_raw / 1e7, 2) if mcap_raw is not None else None
@@ -78,27 +79,60 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
             total_debt_raw = info.get("totalDebt")
             total_debt_cr = round(total_debt_raw / 1e7, 2) if total_debt_raw is not None else None
 
-            # Ratios
+            # Ratios without fabricated defaults (None if missing)
             pe = round(float(info["trailingPE"]), 2) if info.get("trailingPE") is not None else None
             pb = round(float(info["priceToBook"]), 2) if info.get("priceToBook") is not None else None
             roe = round(float(info["returnOnEquity"]) * 100.0, 2) if info.get("returnOnEquity") is not None else None
             roa = round(float(info["returnOnAssets"]) * 100.0, 2) if info.get("returnOnAssets") is not None else None
 
-            # Debt to equity (yfinance provides as percentage e.g. 9.83 -> 0.0983 or 9.83)
+            # Debt to equity (None if missing, never default to 0.0)
             de_raw = info.get("debtToEquity")
-            de = round(float(de_raw) / 100.0, 2) if de_raw is not None and de_raw > 2.0 else (round(float(de_raw), 2) if de_raw is not None else 0.0)
+            if de_raw is not None:
+                de = round(float(de_raw) / 100.0, 2) if de_raw > 2.0 else round(float(de_raw), 2)
+            else:
+                de = None
 
             # Margins
             ebitda_margin = round(float(info["ebitdaMargins"]) * 100.0, 2) if info.get("ebitdaMargins") is not None else None
             npm = round(float(info["profitMargins"]) * 100.0, 2) if info.get("profitMargins") is not None else None
-            rev_growth = round(float(info["revenueGrowth"]) * 100.0, 2) if info.get("revenueGrowth") is not None else 0.0
+            rev_growth = round(float(info["revenueGrowth"]) * 100.0, 2) if info.get("revenueGrowth") is not None else None
+
+            # Shareholding: only use authentic values, None if not supplied
+            promoter_raw = info.get("heldPercentInsiders")
+            promoter_pct = round(float(promoter_raw) * 100.0, 2) if promoter_raw is not None else None
+
+            inst_raw = info.get("heldPercentInstitutions")
+            inst_pct = round(float(inst_raw) * 100.0, 2) if inst_raw is not None else None
+
+            # Promoter pledged percentage (None if missing)
+            pledged_raw = info.get("promoterPledgedPct") or info.get("pledgedPercent")
+            pledged_pct = round(float(pledged_raw) * 100.0, 2) if pledged_raw is not None else None
+
+            # ROCE: only derived if EBIT and Capital Employed exist, otherwise None (never fabricate as ROE * 1.15)
+            roce = None
 
             sector = info.get("sector") or "General Industry"
             fiscal_period = info.get("financialCurrency", "INR") + " Annual / TTM"
 
-            # Determine quality status
-            is_partial = any(v is None for v in [rev_cr, net_profit_cr, pe, pb, roe])
-            quality = DataQualityStatus.PARTIAL if is_partial else DataQualityStatus.VERIFIED
+            # Determine field completeness and provenance
+            core_fields = {
+                "revenue_cr": rev_cr,
+                "net_profit_cr": net_profit_cr,
+                "ebitda_cr": ebitda_cr,
+                "pe_ratio": pe,
+                "pb_ratio": pb,
+                "roe_pct": roe,
+                "debt_to_equity": de,
+            }
+            missing_fields = [k for k, v in core_fields.items() if v is None]
+            present_fields = [k for k, v in core_fields.items() if v is not None]
+
+            if len(missing_fields) == 0:
+                quality = DataQualityStatus.VERIFIED_COMPLETE
+            elif len(present_fields) > 0:
+                quality = DataQualityStatus.VERIFIED_PARTIAL
+            else:
+                quality = DataQualityStatus.UNAVAILABLE
 
             provenance = ProvenanceRecord(
                 record_id=f"prov_fund_{clean_sym}",
@@ -108,14 +142,19 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
                 original_source_url=f"https://finance.yahoo.com/quote/{ticker_sym}",
                 retrieval_timestamp=datetime.now(timezone.utc),
                 quality_status=quality,
-                verification_status=VerificationStatus.VERIFIED,
+                verification_status=VerificationStatus.VERIFIED if quality != DataQualityStatus.UNAVAILABLE else VerificationStatus.FAILED,
                 normalized_record_hash=sha256_canonical_json({
                     "symbol": clean_sym,
                     "revenue_cr": rev_cr,
                     "net_profit_cr": net_profit_cr,
                     "pe": pe,
+                    "present_fields": sorted(present_fields),
                 }),
-                provider_response_metadata={"currency": info.get("currency"), "exchange": info.get("exchange")},
+                provider_response_metadata={
+                    "currency": info.get("currency"),
+                    "exchange": info.get("exchange"),
+                    "missing_fields": missing_fields,
+                },
             )
 
             result = {
@@ -127,27 +166,28 @@ class YFinanceFundamentalProvider(BaseFundamentalProvider):
                 "ebitda_margin_pct": ebitda_margin,
                 "net_profit_cr": net_profit_cr,
                 "net_profit_margin_pct": npm,
-                "eps_inr": round(float(info.get("trailingEps", 0.0)), 2) if info.get("trailingEps") is not None else None,
-                "pe_ratio": pe or 20.0,
-                "pb_ratio": pb or 2.0,
-                "industry_pe": pe or 20.0,
-                "roe_pct": roe or 15.0,
-                "roce_pct": round(roe * 1.15, 2) if roe else 15.0,
+                "eps_inr": round(float(info.get("trailingEps")), 2) if info.get("trailingEps") is not None else None,
+                "pe_ratio": pe,
+                "pb_ratio": pb,
+                "industry_pe": None,
+                "roe_pct": roe,
+                "roce_pct": roce,
                 "roa_pct": roa,
                 "debt_to_equity": de,
-                "free_cash_flow_cr": fcf_cr or 0.0,
+                "free_cash_flow_cr": fcf_cr,
                 "cfo_cr": cfo_cr,
                 "market_cap_cr": mcap_cr,
                 "total_debt_cr": total_debt_cr,
-                "promoter_holding_pct": 50.0,
-                "institutional_holding_pct": 30.0,
-                "promoter_pledged_pct": 0.0,
+                "promoter_holding_pct": promoter_pct,
+                "institutional_holding_pct": inst_pct,
+                "promoter_pledged_pct": pledged_pct,
                 "sector": sector,
                 "quality_status": quality.value,
+                "missing_fields": missing_fields,
                 "provenance": provenance.model_dump(),
             }
 
-            logger.info(f"Retrieved authentic fundamental metrics for {clean_sym} ({quality.value})")
+            logger.info(f"Retrieved authentic fundamental metrics for {clean_sym} ({quality.value}, missing {len(missing_fields)} fields)")
             return result
 
         except Exception as exc:

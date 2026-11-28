@@ -1,0 +1,157 @@
+{
+  "milestone": "Mission 12.1.2: Production Integrity Remediation & Adversarial Acceptance",
+  "baseline_commit": "8389732a9308190720667d447659b6e62c091254",
+  "total_files": 30,
+  "files": [
+    {
+      "path": "backend/app/intelligence/provenance.py",
+      "size_bytes": 5325,
+      "sha256": "6e2b59370a0ab347758f7a8b3910d7334c7ae9c5d8dff5eeea904d72f7e6558f"
+    },
+    {
+      "path": "backend/app/intelligence/news_engine.py",
+      "size_bytes": 10692,
+      "sha256": "258916ef7a670c278dc58975b7062129d65ff3dc3c2fceac938eef58e3ee5452"
+    },
+    {
+      "path": "backend/app/intelligence/disclosure_engine.py",
+      "size_bytes": 9423,
+      "sha256": "17925f1b914bf574efe5d02b789e46f32ded1c35aac0c000483f9730cf37248c"
+    },
+    {
+      "path": "backend/app/intelligence/disclosure_provider.py",
+      "size_bytes": 15792,
+      "sha256": "5e0d2b242966e739993621142eda23206a375535af17bbebddd5607cfb56bc2f"
+    },
+    {
+      "path": "backend/app/intelligence/fundamental_engine.py",
+      "size_bytes": 16838,
+      "sha256": "c763342968c4ff6205b2d3284d6c7be898e50a8b836055b3c881380b4ea2a0b3"
+    },
+    {
+      "path": "backend/app/intelligence/fundamental_provider.py",
+      "size_bytes": 9844,
+      "sha256": "74c65e229ec04df1dac242b086dacb3da311eb276e3a5336023822748c836078"
+    },
+    {
+      "path": "backend/app/intelligence/fundamental_models.py",
+      "size_bytes": 16048,
+      "sha256": "a4354211bf6a07b3f46a71e308adf14413fe861cebc35fb8180ea9d9b34bcb2b"
+    },
+    {
+      "path": "backend/app/intelligence/probabilistic_engine.py",
+      "size_bytes": 22076,
+      "sha256": "cf810aec4259379bfeda0ec8ccefc817f4677d1ec43021065c9548d2a99276fe"
+    },
+    {
+      "path": "backend/app/intelligence/experiment_ledger.py",
+      "size_bytes": 10955,
+      "sha256": "f87884a2a5e945910621e57f9f0b6380125003939212a04231f73ea4891c82ec"
+    },
+    {
+      "path": "backend/app/intelligence/fixtures/fundamental_fixtures.py",
+      "size_bytes": 5739,
+      "sha256": "ff8604e52eaafe9f3296d522c9aec9e0a5cb7703d7a83c42407956d0a2eec982"
+    },
+    {
+      "path": "backend/tests/test_fixture_isolation_adversarial.py",
+      "size_bytes": 6715,
+      "sha256": "f34391afeed1f4db08fd905e4887aae46e0c631d18121e88a17914d495728f64"
+    },
+    {
+      "path": "backend/tests/test_fundamental_integrity_adversarial.py",
+      "size_bytes": 5991,
+      "sha256": "fc58935eec925e86fd546921b584fc998e667de023e1b476fbbe056ce6687e41"
+    },
+    {
+      "path": "backend/tests/test_probabilistic_and_ledger_adversarial.py",
+      "size_bytes": 6290,
+      "sha256": "d16aea268d8685c2c27efdb4cfd499ab21c70a78bc4706a86c15d0fda99fc7d4"
+    },
+    {
+      "path": "backend/tests/test_disclosure_integrity_adversarial.py",
+      "size_bytes": 6279,
+      "sha256": "768da51e0e2ecfb0b0e0fd5516c869af99b3a9c56d85cac0b467e04a99c1d68b"
+    },
+    {
+      "path": "backend/tests/test_holdout_validation_and_promotion.py",
+      "size_bytes": 7075,
+      "sha256": "0ff0a7b9d4b678a3356f0d0675a2414a82d7fb58b35cec727c4fb35e7a18a864"
+    },
+    {
+      "path": "backend/tests/test_experiment_ledger.py",
+      "size_bytes": 2767,
+      "sha256": "e5ebc6666617c1274288da9f05429b0178c863ce343c7963a7a1353fe2a685e5"
+    },
+    {
+      "path": "backend/tests/test_fundamental_intelligence.py",
+      "size_bytes": 4215,
+      "sha256": "97e12c330107f4757ea521c8cd5057fb1dbc4ed070d5865d020d11e6f257917b"
+    },
+    {
+      "path": "backend/scripts/package_mission_12_1_2.py",
+      "size_bytes": 5062,
+      "sha256": "442d45ba25959a3d33e54c4b7ec36c029c98cbf0fd100e4cec7e9e2707efa11c"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_BASELINE_FORENSIC_AUDIT.md",
+      "size_bytes": 10850,
+      "sha256": "ebf4993d79899b7e4e9e13ae0da95b020b68090e808b8ba8ee71ee1ec34be72d"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_FIXTURE_ISOLATION_REPORT.md",
+      "size_bytes": 4013,
+      "sha256": "0a68c789c2defb2d9e413a45bac7d1e5ef8c8b7749013cdad32c2cc803c1b775"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_FUNDAMENTAL_INTEGRITY_REPORT.md",
+      "size_bytes": 4577,
+      "sha256": "45a1fd89f1014ae6f7cdd231386b88ffe57cc4463f9d905d339bb079c79d187a"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_FORECAST_INTEGRITY_REPORT.md",
+      "size_bytes": 3370,
+      "sha256": "20f47b929f8e35539aac50327658ca30dbfe40ca27149fc33e038a1869d1b4b6"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_EXPERIMENT_PROMOTION_REPORT.md",
+      "size_bytes": 3385,
+      "sha256": "d787767111b30d9bdeff25c4d9d9ec34d1e8a41b4ef4caa7b1177cbe380fcd9c"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_DISCLOSURE_INTEGRITY_REPORT.md",
+      "size_bytes": 3612,
+      "sha256": "d592990b74e9b1d0c1ce0c1bafa1c263fda89eeb34e60e6e244232464375b180"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_PROVIDER_FAILURE_MATRIX.md",
+      "size_bytes": 2927,
+      "sha256": "8dee0dc76629fde59314ebecd5700a309c2de9b879a1f1e04e7c49e934d56b57"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_MODE_A_ADVERSARIAL_REPORT.md",
+      "size_bytes": 2660,
+      "sha256": "08d4e16c07bdc8aaee83c90c95f902386df31a033485060f42ab078331100ef2"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_MODE_B_ADVERSARIAL_REPORT.md",
+      "size_bytes": 2487,
+      "sha256": "39f979efc2951d9505cca71726df8f2188929e80f0546b0ba7e341491ebb07d4"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_TEST_AND_REGRESSION_REPORT.md",
+      "size_bytes": 2495,
+      "sha256": "28dffbb62e5b0154ca1caac4125868079abe5694454630b26c2a6bf50adb7051"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_RELEASE_COMPLETENESS_REPORT.md",
+      "size_bytes": 3061,
+      "sha256": "a22c6d1e0a8a7a64b6e6fe2153b98266240a190905959ff5a34c8ecbd0db268e"
+    },
+    {
+      "path": "reports/MISSION_12_1_2_FINAL_ACCEPTANCE_REPORT.md",
+      "size_bytes": 2978,
+      "sha256": "0c9e902b68c548abb3ca55afee57c75329e845915dda31e726b160644a9d08c7"
+    }
+  ]
+}

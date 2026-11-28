@@ -14,6 +14,10 @@ from typing import Dict, List, Optional, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.core.config import settings
+from backend.app.intelligence.probabilistic_engine import (
+    ValidationArtifact,
+    verify_validation_artifact,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -85,29 +89,36 @@ class ExperimentLedger:
         baseline_acc: float,
         candidate_log_loss: float,
         baseline_log_loss: float,
+        verified_artifact: Optional[ValidationArtifact] = None,
     ) -> ModelExperimentRecord:
         """Evaluate a candidate model against baseline under strict promotion rules:
-        1. Must demonstrate at least 1.5% relative Brier score improvement over baseline.
-        2. Must demonstrate non-inferior directional accuracy (within 0.5% tolerance).
-        3. Must not worsen log loss by > 5% (tail risk constraint).
-        4. Must meet minimum effective sample size (n >= 50).
+        1. Must be backed by a verified internal ValidationArtifact (direct metric injection is rejected).
+        2. Must demonstrate at least 1.5% relative Brier score improvement over baseline.
+        3. Must demonstrate non-inferior directional accuracy (candidate_acc >= baseline_acc).
+        4. Must not worsen log loss by > 5% (tail risk constraint).
+        5. Must meet minimum effective sample size (n >= 50).
         """
-        # Relative Brier improvement
+        # Relative Brier improvement: ((baseline_brier - candidate_brier) / baseline_brier) * 100
         relative_brier_improvement = (
             ((baseline_brier - candidate_brier) / max(1e-6, baseline_brier)) * 100.0
         )
         beats_brier = relative_brier_improvement >= 1.5
-        beats_accuracy = candidate_acc >= (baseline_acc - 0.5)
+        beats_accuracy = candidate_acc >= baseline_acc  # Strict non-inferiority
         safe_tail_risk = candidate_log_loss <= (baseline_log_loss * 1.05)
         sufficient_sample = sample_size >= 50
+        has_valid_artifact = verified_artifact is not None
 
-        is_promoted = beats_brier and beats_accuracy and safe_tail_risk and sufficient_sample
-        if is_promoted:
+        if not has_valid_artifact:
+            is_promoted = False
+            verdict = "REJECTED: Direct metric injection without verified evaluation artifact is prohibited."
+        elif beats_brier and beats_accuracy and safe_tail_risk and sufficient_sample:
+            is_promoted = True
             verdict = (
                 f"PROMOTED: Candidate {candidate_version} outperformed baseline {baseline_version} on holdout "
-                f"(+{relative_brier_improvement:.2f}% Brier improvement, n={sample_size})."
+                f"(+{relative_brier_improvement:.2f}% Brier improvement, n={sample_size}, artifact={verified_artifact.artifact_id})."
             )
         else:
+            is_promoted = False
             reasons = []
             if not beats_brier:
                 reasons.append(
@@ -141,6 +152,41 @@ class ExperimentLedger:
         self._save_ledger()
         return record
 
+    def promote_from_evaluation_artifacts(
+        self,
+        candidate_artifact: ValidationArtifact,
+        baseline_artifact: ValidationArtifact,
+    ) -> ModelExperimentRecord:
+        """Promote a candidate model using verified, tamper-evident ValidationArtifacts."""
+        cand_ok, cand_reason = verify_validation_artifact(candidate_artifact)
+        base_ok, base_reason = verify_validation_artifact(baseline_artifact)
+
+        if not cand_ok:
+            raise ValueError(f"Invalid candidate validation artifact: {cand_reason}")
+        if not base_ok:
+            raise ValueError(f"Invalid baseline validation artifact: {base_reason}")
+
+        if candidate_artifact.dataset_content_hash != baseline_artifact.dataset_content_hash:
+            raise ValueError("Candidate and baseline must be evaluated on the identical holdout dataset hash.")
+
+        if candidate_artifact.forecast_horizon != baseline_artifact.forecast_horizon:
+            raise ValueError("Candidate and baseline forecast horizons must match.")
+
+        return self.evaluate_and_register_candidate(
+            candidate_version=candidate_artifact.model_version,
+            baseline_version=baseline_artifact.model_version,
+            dataset_hash=candidate_artifact.dataset_content_hash,
+            evaluation_window=candidate_artifact.evaluation_window,
+            sample_size=candidate_artifact.effective_sample_size,
+            candidate_brier=candidate_artifact.brier_score,
+            baseline_brier=baseline_artifact.brier_score,
+            candidate_acc=candidate_artifact.directional_accuracy,
+            baseline_acc=baseline_artifact.directional_accuracy,
+            candidate_log_loss=candidate_artifact.log_loss,
+            baseline_log_loss=baseline_artifact.log_loss,
+            verified_artifact=candidate_artifact,
+        )
+
     def evaluate_from_holdout_dataset(
         self,
         candidate_predictions: List[float],
@@ -151,7 +197,7 @@ class ExperimentLedger:
         candidate_version: str = "echo-candidate-v1",
         baseline_version: str = "echo-baseline-v0",
     ) -> ModelExperimentRecord:
-        """Compute metrics directly from independent holdout prediction arrays, preventing blind metric trust."""
+        """Compute metrics directly from independent holdout prediction arrays, creating verified artifacts."""
         import numpy as np
 
         n = len(holdout_actuals)
@@ -171,19 +217,33 @@ class ExperimentLedger:
         cand_acc = float(np.mean((cand_p >= 0.5) == (y == 1)) * 100.0)
         base_acc = float(np.mean((base_p >= 0.5) == (y == 1)) * 100.0)
 
-        return self.evaluate_and_register_candidate(
-            candidate_version=candidate_version,
-            baseline_version=baseline_version,
-            dataset_hash=dataset_hash,
+        cand_art = ValidationArtifact(
+            artifact_id=f"art_cand_{uuid.uuid4().hex[:12]}",
+            model_version=candidate_version,
+            dataset_id=f"holdout_{dataset_hash[:8]}",
+            dataset_content_hash=dataset_hash,
+            effective_sample_size=n,
+            brier_score=cand_brier,
+            log_loss=cand_log_loss,
+            directional_accuracy=cand_acc,
             evaluation_window=evaluation_window,
-            sample_size=n,
-            candidate_brier=cand_brier,
-            baseline_brier=base_brier,
-            candidate_acc=cand_acc,
-            baseline_acc=base_acc,
-            candidate_log_loss=cand_log_loss,
-            baseline_log_loss=base_log_loss,
         )
+        cand_art.artifact_signature = cand_art.compute_signature()
+
+        base_art = ValidationArtifact(
+            artifact_id=f"art_base_{uuid.uuid4().hex[:12]}",
+            model_version=baseline_version,
+            dataset_id=f"holdout_{dataset_hash[:8]}",
+            dataset_content_hash=dataset_hash,
+            effective_sample_size=n,
+            brier_score=base_brier,
+            log_loss=base_log_loss,
+            directional_accuracy=base_acc,
+            evaluation_window=evaluation_window,
+        )
+        base_art.artifact_signature = base_art.compute_signature()
+
+        return self.promote_from_evaluation_artifacts(cand_art, base_art)
 
     def list_experiments(self) -> List[ModelExperimentRecord]:
         return list(self._experiments)

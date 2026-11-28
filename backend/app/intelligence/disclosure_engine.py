@@ -101,7 +101,8 @@ class CorporateDisclosureEngine:
             else getattr(settings, "ENABLE_DEMONSTRATION_FIXTURES", False)
         )
         self._cached_disclosures: List[CorporateDisclosureItem] = []
-        self._load_fixtures()
+        if self.allow_fixtures:
+            self._load_fixtures()
 
     def _load_fixtures(self):
         for raw in FIXTURE_DISCLOSURES:
@@ -198,11 +199,17 @@ class CorporateDisclosureEngine:
         except Exception as exc:
             logger.warning(f"Live disclosure fetch failed for {sym_clean}: {exc}")
 
-        # 2. Add fixtures if allowed or if live returned empty
-        if self.allow_fixtures or not candidates:
+        # 2. Add fixtures ONLY if explicitly authorized (e.g. testing)
+        if self.allow_fixtures:
             for fixture_item in self._cached_disclosures:
                 if fixture_item.symbol == sym_clean:
                     candidates.append(fixture_item)
+        else:
+            # Absolute production fixture isolation: reject any fixture records
+            candidates = [
+                d for d in candidates
+                if d.quality_status not in (DataQualityStatus.FIXTURE, DataQualityStatus.SYNTHETIC)
+            ]
 
         results = []
         seen_ids = set()

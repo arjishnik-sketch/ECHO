@@ -12,6 +12,7 @@ import urllib.request
 import urllib.error
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from typing import Dict, List, Optional, Any
 
 from backend.app.intelligence.provenance import (
@@ -24,6 +25,33 @@ from backend.app.intelligence.provenance import (
 from backend.app.intelligence.fixtures.disclosure_fixtures import FIXTURE_DISCLOSURES
 
 logger = logging.getLogger(__name__)
+
+
+IST_TZ = ZoneInfo("Asia/Kolkata")
+
+
+def calculate_disclosure_materiality(category: str) -> float:
+    """Dynamic materiality score based on regulatory classification."""
+    scores = {
+        "FINANCIAL_RESULTS": 0.90,
+        "MANAGEMENT_GUIDANCE": 0.80,
+        "PROMOTER_PLEDGE": 0.85,
+        "INSIDER_TRANSACTION": 0.75,
+        "DIVIDEND": 0.70,
+        "BOARD_MEETING": 0.55,
+    }
+    return scores.get(category, 0.60)
+
+
+def calculate_extraction_confidence(item: Dict[str, Any]) -> float:
+    """Dynamic extraction confidence based on source document artifacts."""
+    conf = 0.70
+    if item.get("attFilePath") or item.get("ATTACHMENTNAME"):
+        conf += 0.15
+    desc = item.get("desc") or item.get("attchmntText") or item.get("NEWSSUB") or ""
+    if len(desc) > 50:
+        conf += 0.10
+    return min(0.98, conf)
 
 
 class BaseDisclosureProvider(ABC):
@@ -77,20 +105,26 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     headline = item.get("sm_name") or f"{clean_sym} Announcement"
                     an_dt_str = item.get("an_dt") or item.get("sort_date") or item.get("dt")
 
-                    pub_dt = None
+                    pub_dt_utc = None
                     if an_dt_str:
                         for fmt in ("%d-%b-%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
                             try:
-                                pub_dt = datetime.strptime(an_dt_str, fmt).replace(tzinfo=timezone.utc)
+                                # NSE times are broadcast in Indian Standard Time (Asia/Kolkata)
+                                pub_dt_ist = datetime.strptime(an_dt_str, fmt).replace(tzinfo=IST_TZ)
+                                pub_dt_utc = pub_dt_ist.astimezone(timezone.utc)
                                 break
                             except Exception:
                                 pass
-                    if not pub_dt:
-                        pub_dt = datetime.now(timezone.utc)
+                    if not pub_dt_utc:
+                        pub_dt_utc = datetime.now(timezone.utc)
 
                     doc_url = item.get("attFilePath") or f"https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol={clean_sym}"
                     unique_key = f"{clean_sym}_{an_dt_str}_{desc[:30]}"
                     item_id = hashlib.sha256(unique_key.encode("utf-8")).hexdigest()[:16]
+
+                    # Individual announcement payload hash (never reuse batch response hash)
+                    individual_payload_hash = sha256_canonical_json(item)
+                    doc_url_hash = hashlib.sha256(doc_url.encode("utf-8")).hexdigest()
 
                     # Classify category
                     desc_lower = desc.lower()
@@ -110,6 +144,8 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         cat = "BOARD_MEETING"
 
                     classification = "POSITIVE" if any(w in desc_lower for w in ["dividend", "bagging", "award", "profit"]) else ("NEGATIVE" if "resignation" in desc_lower or "loss" in desc_lower else "NEUTRAL")
+                    materiality = calculate_disclosure_materiality(cat)
+                    confidence = calculate_extraction_confidence(item)
 
                     provenance = ProvenanceRecord(
                         record_id=f"prov_nse_disc_{item_id}",
@@ -117,13 +153,20 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         exchange="NSE",
                         provider_id=self.provider_id,
                         original_source_url=doc_url,
-                        original_publication_timestamp=pub_dt,
-                        source_timestamp=pub_dt,
+                        original_publication_timestamp=pub_dt_utc,
+                        source_timestamp=pub_dt_utc,
                         retrieval_timestamp=datetime.now(timezone.utc),
                         quality_status=DataQualityStatus.VERIFIED,
                         verification_status=VerificationStatus.VERIFIED,
-                        original_payload_hash=raw_hash,
-                        provider_response_metadata={"http_status": resp.status},
+                        original_payload_hash=individual_payload_hash,
+                        provider_response_metadata={
+                            "http_status": resp.status,
+                            "batch_response_hash": raw_hash,
+                            "document_url_hash": doc_url_hash,
+                            "source_timezone": "Asia/Kolkata",
+                            "source_timestamp_raw": an_dt_str,
+                            "classifier_version": "RuleBasedDisclosureClassifier_v2.0",
+                        },
                     )
 
                     results.append({
@@ -134,15 +177,15 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         "document_url": doc_url,
                         "headline": f"{headline}: {desc[:60]}",
                         "details": desc,
-                        "published_at": pub_dt.isoformat(),
-                        "event_timestamp": pub_dt.isoformat(),
+                        "published_at": pub_dt_utc.isoformat(),
+                        "event_timestamp": pub_dt_utc.isoformat(),
                         "classification": classification,
                         "stated_facts": [desc[:120]],
                         "ai_interpretation": f"Official NSE regulatory announcement categorized as {cat}.",
-                        "materiality_score": 0.85,
-                        "extraction_confidence": 0.95,
-                        "original_payload_hash": raw_hash,
-                        "normalized_hash": sha256_canonical_json({"symbol": clean_sym, "desc": desc, "date": pub_dt.isoformat()}),
+                        "materiality_score": materiality,
+                        "extraction_confidence": confidence,
+                        "original_payload_hash": individual_payload_hash,
+                        "normalized_hash": sha256_canonical_json({"symbol": clean_sym, "desc": desc, "date": pub_dt_utc.isoformat()}),
                         "provenance": provenance.model_dump(),
                     })
 
@@ -176,13 +219,71 @@ class BSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                 raw_bytes = resp.read()
                 raw_hash = sha256_bytes(raw_bytes)
                 data = json.loads(raw_bytes)
-                logger.info(f"Retrieved {len(data)} announcements from BSE")
-                return []
+                
+                # Support both direct list and nested BSE {"Table": [...]} payload schemas
+                if isinstance(data, dict):
+                    items_list = data.get("Table") or data.get("Table1") or data.get("announcements") or []
+                elif isinstance(data, list):
+                    items_list = data
+                else:
+                    items_list = []
+
+                results: List[Dict[str, Any]] = []
+                for item in items_list[:limit]:
+                    scrip_cd = str(item.get("SCRIP_CD", "")).upper()
+                    long_name = str(item.get("SLONGNAME", "")).upper()
+                    short_name = str(item.get("SHORT_NAME", "")).upper()
+                    all_text = f"{scrip_cd} {long_name} {short_name} {str(item.get('HEADLINE', '')).upper()}"
+
+                    if clean_sym != "ALL" and clean_sym not in all_text:
+                        continue
+
+                    headline = item.get("HEADLINE") or item.get("NEWSSUB") or f"BSE Announcement {clean_sym}"
+                    desc = item.get("MORE") or item.get("NEWSSUB") or headline
+                    dt_str = item.get("NEWS_DT") or item.get("DT_TM")
+
+                    pub_dt_utc = None
+                    if dt_str:
+                        for fmt in ("%Y-%m-%dT%H:%M:%S", "%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+                            try:
+                                pub_dt_ist = datetime.strptime(dt_str, fmt).replace(tzinfo=IST_TZ)
+                                pub_dt_utc = pub_dt_ist.astimezone(timezone.utc)
+                                break
+                            except Exception:
+                                pass
+                    if not pub_dt_utc:
+                        pub_dt_utc = datetime.now(timezone.utc)
+
+                    item_id = hashlib.sha256(f"{clean_sym}_{dt_str}_{headline[:20]}".encode("utf-8")).hexdigest()[:16]
+                    individual_hash = sha256_canonical_json(item)
+
+                    results.append({
+                        "id": f"bse_disc_{item_id}",
+                        "symbol": clean_sym,
+                        "category": "BOARD_MEETING",
+                        "source": "BSE Corporate Announcements (Live API)",
+                        "document_url": item.get("ATTACHMENTNAME") or "https://www.bseindia.com/corporates/ann.html",
+                        "headline": headline,
+                        "details": desc,
+                        "published_at": pub_dt_utc.isoformat(),
+                        "event_timestamp": pub_dt_utc.isoformat(),
+                        "classification": "NEUTRAL",
+                        "stated_facts": [desc[:120]],
+                        "ai_interpretation": "Official BSE regulatory disclosure.",
+                        "materiality_score": calculate_disclosure_materiality("BOARD_MEETING"),
+                        "extraction_confidence": calculate_extraction_confidence(item),
+                        "original_payload_hash": individual_hash,
+                        "normalized_hash": sha256_canonical_json({"symbol": clean_sym, "desc": desc, "date": pub_dt_utc.isoformat()}),
+                    })
+
+                logger.info(f"Retrieved and parsed {len(results)} announcements from BSE")
+                return results
+
         except urllib.error.HTTPError as exc:
-            # Documented external dependency limitation
+            # Documented external dependency limitation: Cloudflare bot perimeter
             logger.info(
                 f"BSE India announcement API returned HTTP {exc.code} {exc.reason}. "
-                "BSE requires Cloudflare bot-management clear clearance and dynamic session cookies. "
+                "BSE requires Cloudflare bot-management clearance and dynamic session cookies. "
                 "Status marked as BLOCKED_EXTERNAL_DEPENDENCY."
             )
             return []

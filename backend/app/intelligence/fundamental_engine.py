@@ -45,10 +45,15 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "roce_pct": 14.2,
         "debt_to_equity": 0.42,
         "free_cash_flow_cr": 42100.0,
+        "cfo_cr": 142000.0,
+        "total_assets_cr": 1780000.0,
+        "working_capital_cr": 125000.0,
+        "retained_earnings_cr": 540000.0,
+        "market_cap_cr": 1950000.0,
         "promoter_holding_pct": 50.31,
         "institutional_holding_pct": 39.80,
         "promoter_pledged_pct": 0.0,
-        "sector": "Energy & Diversified",
+        "sector": "Energy & Diversified (Manufacturing)",
     },
     "TCS": {
         "fiscal_period": "FY26 / Q2-FY27",
@@ -65,7 +70,16 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "roe_pct": 48.5,
         "roce_pct": 59.2,
         "debt_to_equity": 0.0,
+        "current_ratio": 2.85,
+        "current_ratio_prior": 2.65,
+        "ebitda_margin_prior_pct": 26.50,
+        "roe_prior_pct": 46.80,
         "free_cash_flow_cr": 44800.0,
+        "cfo_cr": 52400.0,
+        "total_assets_cr": 145000.0,
+        "working_capital_cr": 58000.0,
+        "retained_earnings_cr": 92000.0,
+        "market_cap_cr": 1450000.0,
         "promoter_holding_pct": 71.77,
         "institutional_holding_pct": 23.40,
         "promoter_pledged_pct": 0.0,
@@ -214,7 +228,7 @@ class FundamentalIntelligenceEngine:
             sym = sym.split(".")[0]
 
         data = None
-        # 1. If demonstration / fixture mode enabled, check fixture first
+        # 1. If demonstration / fixture mode explicitly enabled, check fixture first
         if self.allow_fixtures:
             data = self._fixture_provider.get_financials(sym)
 
@@ -225,36 +239,44 @@ class FundamentalIntelligenceEngine:
             except Exception as exc:
                 logger.warning(f"Error fetching live fundamentals for {sym}: {exc}")
 
-        # 3. Fallback to fixture if live provider returned empty and sym is in fixtures
-        if not data and sym in self._db:
-            data = self._fixture_provider.get_financials(sym)
+        # In production (ENABLE_DEMONSTRATION_FIXTURES=False), strictly reject any fixture data
+        if not self.allow_fixtures and data:
+            if data.get("quality_status") == DataQualityStatus.FIXTURE.value or data.get("source") == "Historical Test Archive":
+                logger.warning(f"Rejecting fixture fundamental data for {sym} under strict production isolation.")
+                data = None
 
         if not data:
             # Explicit missing data handling: return None rather than fabricating numbers
             return None
 
-        # Calculate Financial Health Score (0 to 100)
+        # Calculate Financial Health Score (0 to 100) based strictly on available metrics
         score = 50.0  # neutral baseline
         red_flags: List[str] = []
         strengths: List[str] = []
+        metrics_evaluated = 0
 
-        # 1. Profitability & Return on Capital
-        roce = data.get("roce_pct", 0.0)
-        roe = data.get("roe_pct", 0.0)
-        if roce > 25.0:
-            score += 15.0
-            strengths.append(f"Exceptional return on capital: ROCE of {roce:.1f}%")
-        elif roce > 15.0:
-            score += 8.0
-            strengths.append(f"Healthy return on capital: ROCE of {roce:.1f}%")
-        elif roce < 10.0:
-            score -= 10.0
-            red_flags.append(f"Sub-par capital efficiency: ROCE only {roce:.1f}%")
+        # 1. Profitability & Return on Capital (only score if genuine metric is present)
+        roce = data.get("roce_pct")
+        roe = data.get("roe_pct")
+        eval_ret = roce if roce is not None else roe
+        if eval_ret is not None:
+            metrics_evaluated += 1
+            metric_label = "ROCE" if roce is not None else "ROE"
+            if eval_ret > 25.0:
+                score += 15.0
+                strengths.append(f"Exceptional return on capital: {metric_label} of {eval_ret:.1f}%")
+            elif eval_ret > 15.0:
+                score += 8.0
+                strengths.append(f"Healthy return on capital: {metric_label} of {eval_ret:.1f}%")
+            elif eval_ret < 10.0:
+                score -= 10.0
+                red_flags.append(f"Sub-par capital efficiency: {metric_label} only {eval_ret:.1f}%")
 
-        # 2. Leverage & Solvency
-        de = data.get("debt_to_equity", 0.0)
-        is_bank = "Bank" in data.get("sector", "")
-        if not is_bank:
+        # 2. Leverage & Solvency (Never award debt-free bonus or penalty for missing data)
+        de = data.get("debt_to_equity")
+        is_bank = "Bank" in (data.get("sector") or "")
+        if not is_bank and de is not None:
+            metrics_evaluated += 1
             if de == 0.0:
                 score += 12.0
                 strengths.append("Zero long-term debt (Debt-free balance sheet)")
@@ -265,40 +287,51 @@ class FundamentalIntelligenceEngine:
                 score -= 15.0
                 red_flags.append(f"High balance sheet leverage: Debt-to-Equity of {de:.2f}")
 
-        # 3. Growth & Cash Flow
-        rev_growth = data.get("revenue_growth_yoy_pct", 0.0)
-        if rev_growth > 12.0:
-            score += 10.0
-            strengths.append(f"Robust top-line expansion: Revenue grew {rev_growth:.1f}% YoY")
-        elif rev_growth < 5.0:
-            score -= 5.0
-            red_flags.append(f"Sluggish revenue growth: only {rev_growth:.1f}% YoY")
+        # 3. Growth & Cash Flow (only evaluate if non-None)
+        rev_growth = data.get("revenue_growth_yoy_pct")
+        if rev_growth is not None:
+            metrics_evaluated += 1
+            if rev_growth > 12.0:
+                score += 10.0
+                strengths.append(f"Robust top-line expansion: Revenue grew {rev_growth:.1f}% YoY")
+            elif rev_growth < 5.0:
+                score -= 5.0
+                red_flags.append(f"Sluggish revenue growth: only {rev_growth:.1f}% YoY")
 
-        fcf = data.get("free_cash_flow_cr", 0.0)
-        if fcf > 0:
-            score += 5.0
-            strengths.append(f"Positive free cash flow generation (₹{fcf:,.0f} Cr)")
-        else:
-            score -= 8.0
-            red_flags.append("Negative free cash flow burn")
+        fcf = data.get("free_cash_flow_cr")
+        if fcf is not None:
+            metrics_evaluated += 1
+            if fcf > 0:
+                score += 5.0
+                strengths.append(f"Positive free cash flow generation (₹{fcf:,.0f} Cr)")
+            else:
+                score -= 8.0
+                red_flags.append("Negative free cash flow burn")
 
         # 4. Governance & Pledging
-        pledged = data.get("promoter_pledged_pct", 0.0)
-        if pledged > 10.0:
-            score -= 15.0
-            red_flags.append(f"Elevated promoter share pledge of {pledged:.1f}%")
+        pledged = data.get("promoter_pledged_pct")
+        if pledged is not None:
+            metrics_evaluated += 1
+            if pledged > 10.0:
+                score -= 15.0
+                red_flags.append(f"Elevated promoter share pledge of {pledged:.1f}%")
 
         score = max(5.0, min(95.0, score))
 
         # Valuation Assessment
-        pe = data.get("pe_ratio", 0.0)
-        ind_pe = data.get("industry_pe", pe)
-        if pe < ind_pe * 0.85:
-            val_verdict = "ATTRACTIVELY VALUED (Discount to Industry PE)"
-        elif pe > ind_pe * 1.35:
-            val_verdict = "ELEVATED MULTIPLE (Premium Valuation)"
+        pe = data.get("pe_ratio")
+        ind_pe = data.get("industry_pe")
+        if pe is None:
+            val_verdict = "VALUATION_UNAVAILABLE (No reported P/E multiple)"
+        elif ind_pe is not None:
+            if pe < ind_pe * 0.85:
+                val_verdict = "ATTRACTIVELY VALUED (Discount to Industry PE)"
+            elif pe > ind_pe * 1.35:
+                val_verdict = "ELEVATED MULTIPLE (Premium Valuation)"
+            else:
+                val_verdict = "FAIRLY VALUED (In-line with Sector)"
         else:
-            val_verdict = "FAIRLY VALUED (In-line with Sector)"
+            val_verdict = f"REPORTED_PE ({pe:.1f}x trailing P/E)"
 
         # Piotroski F-Score & Altman Z-Score Fusion
         fusion_res = fuse_fundamental_intelligence(
@@ -323,7 +356,7 @@ class FundamentalIntelligenceEngine:
 
         return FundamentalIntelligence(
             symbol=sym,
-            fiscal_period=data["fiscal_period"],
+            fiscal_period=data.get("fiscal_period", "TTM / Unspecified"),
             revenue_cr=data.get("revenue_cr"),
             revenue_growth_yoy_pct=data.get("revenue_growth_yoy_pct"),
             ebitda_cr=data.get("ebitda_cr"),
@@ -364,10 +397,10 @@ class FundamentalIntelligenceEngine:
                 layer=AnalyticalLayer.FUNDAMENTAL,
                 direction=DirectionalStance.NEUTRAL,
                 score=0.0,
-                confidence=0.2,
-                weight=0.8,
-                summary="Fundamental data not indexed for this symbol.",
-                details={"status": "UNAVAILABLE"},
+                confidence=0.0,
+                weight=1.0,
+                summary="No verified fundamental data available.",
+                details={"status": DataQualityStatus.UNAVAILABLE.value, "missing_data": True},
             )
 
         # Map 0..100 score to [-1.0, 1.0]

@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     # Security & Authentication
     ECHO_API_KEY: Optional[str] = None
     ECHO_ADMIN_KEY: Optional[str] = None
+    ECHO_ARTIFACT_SIGNING_KEY: Optional[str] = None
     ECHO_AUTH_ENABLED: bool = False
     AUDIT_LOG_ENABLED: bool = True
     MAX_REQUEST_SIZE_BYTES: int = 10_000_000  # 10 MB limit

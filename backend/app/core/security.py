@@ -15,6 +15,118 @@ audit_logger = logging.getLogger("echo.audit")
 API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
+class SecurityError(Exception):
+    """Raised when an unauthorized or insecure operational action is attempted."""
+    pass
+
+
+class Permission(str, Enum):
+    """Explicit, granular permissions for ECHO Intelligence platform actions."""
+    MODEL_REGISTRATION = "model:register"
+    MODEL_APPROVAL = "model:approve"
+    DATASET_INGESTION = "dataset:ingest"
+    EVALUATION_EXECUTION = "evaluation:execute"
+    ARTIFACT_SIGNING = "artifact:sign"
+    PROMOTION_AUTHORIZATION = "promotion:authorize"
+    PROMOTION_ROLLBACK = "promotion:rollback"
+    REGISTRY_ADMINISTRATION = "registry:admin"
+    SECURITY_AUDIT_ACCESS = "audit:access"
+
+
+class PrincipalType(str, Enum):
+    USER = "user"
+    SERVICE = "service"
+    SYSTEM = "system"
+
+
+class AuthenticatedPrincipal:
+    """Authenticated identity object carrying cryptographic provenance and granular permissions."""
+
+    def __init__(
+        self,
+        principal_id: str,
+        principal_type: PrincipalType,
+        roles: list,
+        permissions: list,
+        token_id: Optional[str] = None,
+        authenticated_at: Optional[datetime] = None,
+        expires_at: Optional[datetime] = None,
+        issuer: str = "echo.auth",
+    ):
+        if not principal_id or not isinstance(principal_id, str):
+            raise ValueError("principal_id must be a non-empty string.")
+        self.principal_id = principal_id.strip()
+        self.principal_type = principal_type if isinstance(principal_type, PrincipalType) else PrincipalType(principal_type)
+        self.roles = list(roles)
+        self.permissions = [p if isinstance(p, Permission) else Permission(p) for p in permissions]
+        self.token_id = token_id
+        self.authenticated_at = authenticated_at or datetime.now(timezone.utc)
+        self.expires_at = expires_at
+        self.issuer = issuer
+
+    def has_permission(self, permission: Permission) -> bool:
+        perm = permission if isinstance(permission, Permission) else Permission(permission)
+        return perm in self.permissions or Permission.REGISTRY_ADMINISTRATION in self.permissions
+
+    def __repr__(self) -> str:
+        return f"<AuthenticatedPrincipal id='{self.principal_id}' type='{self.principal_type.value}' roles={self.roles}>"
+
+
+ROLE_PERMISSIONS: Dict[str, list] = {
+    "admin": [
+        Permission.MODEL_REGISTRATION,
+        Permission.MODEL_APPROVAL,
+        Permission.DATASET_INGESTION,
+        Permission.EVALUATION_EXECUTION,
+        Permission.ARTIFACT_SIGNING,
+        Permission.PROMOTION_AUTHORIZATION,
+        Permission.PROMOTION_ROLLBACK,
+        Permission.REGISTRY_ADMINISTRATION,
+        Permission.SECURITY_AUDIT_ACCESS,
+    ],
+    "lead_quant": [
+        Permission.MODEL_REGISTRATION,
+        Permission.MODEL_APPROVAL,
+        Permission.DATASET_INGESTION,
+        Permission.EVALUATION_EXECUTION,
+        Permission.ARTIFACT_SIGNING,
+        Permission.PROMOTION_AUTHORIZATION,
+    ],
+    "model_engineer": [
+        Permission.MODEL_REGISTRATION,
+        Permission.EVALUATION_EXECUTION,
+    ],
+    "risk_officer": [
+        Permission.MODEL_APPROVAL,
+        Permission.PROMOTION_AUTHORIZATION,
+        Permission.SECURITY_AUDIT_ACCESS,
+    ],
+    "data_engineer": [
+        Permission.DATASET_INGESTION,
+    ],
+    "evaluator_service": [
+        Permission.EVALUATION_EXECUTION,
+        Permission.ARTIFACT_SIGNING,
+    ],
+}
+
+
+def create_authenticated_principal(
+    principal_id: str,
+    role: str,
+    principal_type: PrincipalType = PrincipalType.SERVICE,
+    custom_permissions: Optional[list] = None,
+) -> AuthenticatedPrincipal:
+    """Construct an AuthenticatedPrincipal with explicit, validated permissions."""
+    perms = list(custom_permissions) if custom_permissions is not None else ROLE_PERMISSIONS.get(role, [])
+    return AuthenticatedPrincipal(
+        principal_id=principal_id,
+        principal_type=principal_type,
+        roles=[role],
+        permissions=perms,
+    )
+
+
 class UserRole(str, Enum):
     VIEWER = "viewer"
     ANALYST = "analyst"

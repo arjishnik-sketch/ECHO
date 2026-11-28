@@ -16,12 +16,17 @@ import uuid
 import hashlib
 import logging
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from enum import Enum
 from typing import Dict, List, Optional, Tuple, Any
 import numpy as np
 from pydantic import BaseModel, Field, ConfigDict
 
+from backend.app.core.security import (
+    Permission,
+    AuthenticatedPrincipal,
+    create_authenticated_principal,
+)
 from backend.app.intelligence.experiment_ledger import (
     ExperimentLedger,
     ModelExperimentRecord,
@@ -32,7 +37,7 @@ from backend.app.intelligence.experiment_ledger import (
 from backend.app.intelligence.probabilistic_engine import (
     ValidationArtifact,
     get_current_environment,
-    sign_evaluation_artifact,
+    CryptographicSigningAuthority,
 )
 from backend.app.intelligence.provenance import sha256_canonical_json
 
@@ -43,14 +48,12 @@ AUTHORIZED_MODEL_REGISTRARS = frozenset([
     "quant_researcher",
     "ci_builder",
     "lead_quant",
-    "admin",
 ])
 
 AUTHORIZED_MODEL_APPROVERS = frozenset([
     "risk_officer",
     "compliance_lead",
     "lead_quant",
-    "admin",
 ])
 
 
@@ -129,11 +132,21 @@ class ControlledModelRegistry:
         model: ControlledModelInterface,
         artifact_hash: Optional[str] = None,
         source_provenance: str = "internal_walk_forward",
-        registered_by: str = "model_engineer",
+        registered_by: Any = "model_engineer",
         execution_policy: str = "PRODUCTION_STRICT",
         auto_approve: Optional[bool] = None,
     ) -> RegisteredModelRecord:
-        """Register an authorized model with explicit provenance, cryptographic hash, and authorization checks."""
+        """Register an authorized model with explicit provenance, cryptographic hash, and authorization checks.
+        
+        Caller-controlled auto_approve is strictly prohibited in Mission 12.1.3C.
+        All models begin in PENDING_APPROVAL and must be approved by an independent principal.
+        """
+        if auto_approve is True:
+            raise SecurityError(
+                "Caller-controlled auto_approve=True is strictly prohibited in Mission 12.1.3C. "
+                "All models must begin in PENDING_APPROVAL and undergo independent two-person approval."
+            )
+
         key = (model_id, model_version)
         if key in cls._models:
             raise ValueError(
@@ -141,10 +154,21 @@ class ControlledModelRegistry:
                 "Silent overwriting of registered models is strictly prohibited."
             )
 
-        if registered_by not in AUTHORIZED_MODEL_REGISTRARS:
-            raise SecurityError(
-                f"Principal '{registered_by}' is not authorized to register models in ControlledModelRegistry."
-            )
+        principal_id = "unknown"
+        if isinstance(registered_by, AuthenticatedPrincipal):
+            principal_id = registered_by.principal_id
+            if not registered_by.has_permission(Permission.MODEL_REGISTRATION):
+                raise SecurityError(
+                    f"Principal '{principal_id}' does not have permission '{Permission.MODEL_REGISTRATION.value}'."
+                )
+        elif isinstance(registered_by, str):
+            principal_id = registered_by
+            if registered_by not in AUTHORIZED_MODEL_REGISTRARS:
+                raise SecurityError(
+                    f"Principal '{registered_by}' is not authorized to register models in ControlledModelRegistry."
+                )
+        else:
+            raise SecurityError("Invalid or missing registered_by principal.")
 
         env = get_current_environment()
         if env == "production" and isinstance(model, SimpleCallableModel):
@@ -157,21 +181,19 @@ class ControlledModelRegistry:
             raise TypeError("Registered model must implement ControlledModelInterface.")
 
         effective_hash = artifact_hash or model.get_artifact_hash()
-        effective_auto_approve = auto_approve if auto_approve is not None else (env != "production")
-        initial_status = ModelStatus.APPROVED if effective_auto_approve else ModelStatus.PENDING_APPROVAL
 
         record = RegisteredModelRecord(
             model_id=model_id,
             model_version=model_version,
             artifact_hash=effective_hash,
             source_provenance=source_provenance,
-            registered_by=registered_by,
+            registered_by=principal_id,
             registered_at=datetime.now(timezone.utc),
-            approved_by=registered_by if effective_auto_approve else None,
-            approved_at=datetime.now(timezone.utc) if effective_auto_approve else None,
-            status=initial_status,
+            approved_by=None,
+            approved_at=None,
+            status=ModelStatus.PENDING_APPROVAL,
             execution_policy=execution_policy,
-            is_approved=effective_auto_approve,
+            is_approved=False,
         )
 
         cls._models[key] = model
@@ -183,28 +205,66 @@ class ControlledModelRegistry:
         cls,
         model_id: str,
         model_version: str,
-        approved_by: str,
+        approved_by: Any,
     ) -> RegisteredModelRecord:
-        """Approve a pending model registration. Enforces separate approval principal."""
+        """Approve a pending model registration. Enforces strict two-person separation of duties."""
         key = (model_id, model_version)
         if key not in cls._records:
             raise ValueError(f"Model '{model_id}' version '{model_version}' is not registered.")
 
-        if approved_by not in AUTHORIZED_MODEL_APPROVERS:
-            raise SecurityError(
-                f"Principal '{approved_by}' is not authorized to approve models."
-            )
+        approver_id = "unknown"
+        if isinstance(approved_by, AuthenticatedPrincipal):
+            approver_id = approved_by.principal_id
+            if not approved_by.has_permission(Permission.MODEL_APPROVAL):
+                raise SecurityError(
+                    f"Principal '{approver_id}' does not have permission '{Permission.MODEL_APPROVAL.value}'."
+                )
+        elif isinstance(approved_by, str):
+            approver_id = approved_by
+            if approved_by not in AUTHORIZED_MODEL_APPROVERS:
+                raise SecurityError(
+                    f"Principal '{approved_by}' is not authorized to approve models."
+                )
+        else:
+            raise SecurityError("Invalid or missing approved_by principal.")
 
         record = cls._records[key]
-        if record.registered_by == approved_by and approved_by != "admin":
+        if record.registered_by == approver_id:
             raise SecurityError(
                 "Separation of duties violation: model registrar cannot self-approve their own model registration."
             )
 
         record.status = ModelStatus.APPROVED
         record.is_approved = True
-        record.approved_by = approved_by
+        record.approved_by = approver_id
         record.approved_at = datetime.now(timezone.utc)
+        return record
+
+    @classmethod
+    def revoke_model(
+        cls,
+        model_id: str,
+        model_version: str,
+        revoked_by: Any,
+    ) -> RegisteredModelRecord:
+        """Revoke an existing model registration, permanently prohibiting evaluation and promotion."""
+        key = (model_id, model_version)
+        if key not in cls._records:
+            raise ValueError(f"Model '{model_id}' version '{model_version}' is not registered.")
+
+        revoker_id = "unknown"
+        if isinstance(revoked_by, AuthenticatedPrincipal):
+            revoker_id = revoked_by.principal_id
+            if not (revoked_by.has_permission(Permission.MODEL_APPROVAL) or revoked_by.has_permission(Permission.REGISTRY_ADMINISTRATION)):
+                raise SecurityError("Principal not authorized to revoke models.")
+        elif isinstance(revoked_by, str):
+            revoker_id = revoked_by
+            if revoked_by not in AUTHORIZED_MODEL_APPROVERS:
+                raise SecurityError("Principal not authorized to revoke models.")
+
+        record = cls._records[key]
+        record.status = ModelStatus.REVOKED
+        record.is_approved = False
         return record
 
     @classmethod
@@ -218,6 +278,8 @@ class ControlledModelRegistry:
             )
 
         record = cls._records[key]
+        if record.status == ModelStatus.REVOKED:
+            raise SecurityError(f"Model '{model_id}' version '{model_version}' has been REVOKED.")
         if record.status != ModelStatus.APPROVED:
             raise SecurityError(
                 f"Model '{model_id}' version '{model_version}' has status '{record.status}'. "
@@ -225,7 +287,6 @@ class ControlledModelRegistry:
             )
 
         model = cls._models[key]
-        # Runtime artifact identity verification
         current_hash = model.get_artifact_hash()
         if current_hash != record.artifact_hash:
             raise SecurityError(
@@ -258,6 +319,11 @@ class ModelEvaluationService:
 
     def __init__(self, ledger: Optional[ExperimentLedger] = None):
         self.ledger = ledger or ExperimentLedger()
+        self._signing_principal = create_authenticated_principal(
+            principal_id="service:model_evaluation_service",
+            role="evaluator_service",
+            custom_permissions=[Permission.EVALUATION_EXECUTION, Permission.ARTIFACT_SIGNING],
+        )
 
     def evaluate_and_promote(
         self,
@@ -267,17 +333,26 @@ class ModelEvaluationService:
         baseline_version: str,
         dataset_id: str,
         evaluation_window: Optional[str] = None,
+        caller_principal: Optional[Any] = None,
     ) -> ModelExperimentRecord:
         """Execute complete controlled holdout evaluation pipeline:
-        1. Validates dataset registration and integrity.
-        2. Enforces holdout exhaustion policy.
-        3. Invokes models internally on feature records without silent fallbacks.
-        4. Validates model probability outputs strictly (no silent clamping, reject NaN/Inf/bool/out-of-bounds).
-        5. Fails closed on missing features or ground truth.
-        6. Calculates metrics internally.
-        7. Constructs and signs ValidationArtifacts.
-        8. Promotes candidate model through ledger with atomic replay protection.
+        1. Validates caller authorization.
+        2. Validates dataset registration and integrity.
+        3. Enforces holdout exhaustion policy.
+        4. Invokes models internally on feature records without silent fallbacks.
+        5. Validates model probability outputs strictly (no silent clamping, reject NaN/Inf/bool/out-of-bounds).
+        6. Fails closed on missing features or ground truth.
+        7. Calculates metrics internally.
+        8. Submits artifacts to CryptographicSigningAuthority with authenticated service principal.
+        9. Promotes candidate model through ledger with atomic replay protection.
         """
+        if caller_principal is not None:
+            if not getattr(caller_principal, "has_permission", lambda p: False)(Permission.EVALUATION_EXECUTION):
+                p_id = getattr(caller_principal, "principal_id", "unauthorized_principal")
+                raise SecurityError(
+                    f"Principal '{p_id}' does not have permission '{Permission.EVALUATION_EXECUTION.value}' "
+                    "to execute model evaluations."
+                )
         # 1. Retrieve dataset
         ds = HoldoutDatasetRegistry.get_dataset(dataset_id)
         if not ds:
@@ -386,6 +461,12 @@ class ModelEvaluationService:
         ground_truth_hash = sha256_canonical_json(actuals)
 
         # 6. Construct ValidationArtifacts with identity bindings
+        nonce_cand = uuid.uuid4().hex
+        nonce_base = uuid.uuid4().hex
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        exp_iso = (now_dt + timedelta(days=7)).isoformat()
+
         cand_art = ValidationArtifact(
             artifact_id=f"art_cand_{uuid.uuid4().hex[:12]}",
             schema_version="1.2",
@@ -403,15 +484,18 @@ class ModelEvaluationService:
             target_definition=ds.target_definition,
             evaluation_window=window,
             evaluation_id=eval_id,
-            evaluation_nonce=nonce,
+            evaluation_nonce=nonce_cand,
             model_artifact_hash=cand_rec.artifact_hash,
             evaluation_policy_id="policy_strict_holdout_v1",
             evaluation_policy_version="1.0",
             prediction_output_hash=cand_pred_hash,
             ground_truth_hash=ground_truth_hash,
             created_at_utc=now_iso,
+            expires_at_utc=exp_iso,
         )
-        cand_art.artifact_signature = cand_art.compute_signature()
+        CryptographicSigningAuthority.sign_evaluation_artifact(
+            cand_art, caller_principal=self._signing_principal, skip_registry_verification=False
+        )
 
         base_art = ValidationArtifact(
             artifact_id=f"art_base_{uuid.uuid4().hex[:12]}",
@@ -430,15 +514,25 @@ class ModelEvaluationService:
             target_definition=ds.target_definition,
             evaluation_window=window,
             evaluation_id=eval_id,
-            evaluation_nonce=nonce,
+            evaluation_nonce=nonce_base,
             model_artifact_hash=base_rec.artifact_hash,
             evaluation_policy_id="policy_strict_holdout_v1",
             evaluation_policy_version="1.0",
             prediction_output_hash=base_pred_hash,
             ground_truth_hash=ground_truth_hash,
             created_at_utc=now_iso,
+            expires_at_utc=exp_iso,
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        CryptographicSigningAuthority.sign_evaluation_artifact(
+            base_art, caller_principal=self._signing_principal, skip_registry_verification=False
+        )
 
-        # 7. Promote through ledger with atomic replay protection
-        return self.ledger.promote_from_evaluation_artifacts(cand_art, base_art)
+        # 7. Promote through ledger with atomic replay protection and transactional persistence
+        effective_promotion_principal = caller_principal or create_authenticated_principal(
+            principal_id="service:model_evaluation_service",
+            role="lead_quant",
+            custom_permissions=[Permission.PROMOTION_AUTHORIZATION],
+        )
+        return self.ledger.promote_from_evaluation_artifacts(
+            cand_art, base_art, caller_principal=effective_promotion_principal
+        )

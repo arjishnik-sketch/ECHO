@@ -5,6 +5,7 @@ Wilson confidence intervals use genuine observed sample sizes (no default 150), 
 experiment ledger rejects direct metric injection without internal artifacts.
 """
 
+import uuid
 import pytest
 import tempfile
 from pathlib import Path
@@ -14,11 +15,16 @@ from backend.app.intelligence.probabilistic_engine import (
     verify_validation_artifact,
     compute_target_probabilities,
     generate_multi_horizon_distribution,
+    sign_test_artifact,
 )
 from backend.app.intelligence.experiment_ledger import (
     ExperimentLedger,
     HoldoutDatasetRegistry,
     SecurityError,
+)
+from backend.app.intelligence.model_evaluation_service import (
+    ControlledModelRegistry,
+    SimpleCallableModel,
 )
 
 
@@ -81,7 +87,7 @@ def test_validation_artifact_tampering_and_sample_size_enforcement():
         log_loss=0.50,
         directional_accuracy=65.0,
     )
-    small_art.artifact_signature = small_art.compute_signature()
+    sign_test_artifact(small_art)
     ok, reason = verify_validation_artifact(small_art)
     assert ok is False
     assert "below minimum required threshold (50)" in reason
@@ -97,7 +103,7 @@ def test_validation_artifact_tampering_and_sample_size_enforcement():
         log_loss=0.50,
         directional_accuracy=65.0,
     )
-    valid_art.artifact_signature = valid_art.compute_signature()
+    sign_test_artifact(valid_art)
 
     # Tamper with brier_score without recomputing signature
     tampered_art = valid_art.model_copy()
@@ -148,6 +154,18 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
         HoldoutDatasetRegistry.clear()
+        ControlledModelRegistry.clear()
+
+        ControlledModelRegistry.register_model(
+            "echo-v0", "echo-v0", SimpleCallableModel(lambda f: 0.5), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo-v0", "echo-v0", approved_by="risk_officer")
+
+        ControlledModelRegistry.register_model(
+            "echo-v1", "echo-v1", SimpleCallableModel(lambda f: 0.6), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo-v1", "echo-v1", approved_by="risk_officer")
+
         records = [
             {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": i}, "actual_outcome": i % 2}
             for i in range(100)
@@ -160,7 +178,8 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
         )
 
         base_art = ValidationArtifact(
-            artifact_id="art_base",
+            artifact_id=f"art_base_{uuid.uuid4().hex[:8]}",
+            model_id="echo-v0",
             model_version="echo-v0",
             dataset_id="ds_test",
             dataset_content_hash=ds.dataset_content_hash,
@@ -169,11 +188,12 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
             directional_accuracy=65.0,
             log_loss=0.50,
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         # Candidate has 5% Brier improvement, but 64.8% accuracy (0.2% worse than 65.0%)
         cand_art = ValidationArtifact(
-            artifact_id="art_cand",
+            artifact_id=f"art_cand_{uuid.uuid4().hex[:8]}",
+            model_id="echo-v1",
             model_version="echo-v1",
             dataset_id="ds_test",
             dataset_content_hash=ds.dataset_content_hash,
@@ -182,7 +202,7 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
             directional_accuracy=64.8,  # Inferior!
             log_loss=0.48,
         )
-        cand_art.artifact_signature = cand_art.compute_signature()
+        sign_test_artifact(cand_art)
 
         record = ledger.promote_from_evaluation_artifacts(cand_art, base_art)
         assert record.is_promoted is False

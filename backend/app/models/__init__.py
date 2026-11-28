@@ -11,6 +11,7 @@ from backend.app.models.universe import UniverseImportRun, InstrumentBackfillSta
 from backend.app.models.streaming import RealtimeQuote, StreamingSubscription
 from backend.app.models.scanner import ScannerRun, ScannerResult
 from backend.app.models.prediction_ledger import PredictionRecord
+from backend.app.models.model_promotion import ModelPromotion, ConsumedArtifact, PromotionAuditEvent
 
 __all__ = [
     "Base",
@@ -28,4 +29,7 @@ __all__ = [
     "ScannerRun",
     "ScannerResult",
     "PredictionRecord",
+    "ModelPromotion",
+    "ConsumedArtifact",
+    "PromotionAuditEvent",
 ]

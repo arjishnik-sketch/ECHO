@@ -1,5 +1,6 @@
 """Unit tests for Walk-Forward Holdout Evaluation, Brier Improvement Gating & Statistical Calibration (Mission 12.1)."""
 
+import uuid
 import pytest
 import numpy as np
 import tempfile
@@ -20,6 +21,7 @@ from backend.app.intelligence.probabilistic_engine import (
     calculate_forecast_calibration_metrics,
     compute_target_probabilities,
     generate_multi_horizon_distribution,
+    sign_test_artifact,
 )
 
 
@@ -29,6 +31,23 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
         HoldoutDatasetRegistry.clear()
+        ControlledModelRegistry.clear()
+
+        ControlledModelRegistry.register_model(
+            "echo-baseline-v0", "echo-baseline-v0", SimpleCallableModel(lambda f: 0.5), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo-baseline-v0", "echo-baseline-v0", approved_by="risk_officer")
+
+        ControlledModelRegistry.register_model(
+            "echo-marginal-v1", "echo-marginal-v1", SimpleCallableModel(lambda f: 0.51), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo-marginal-v1", "echo-marginal-v1", approved_by="risk_officer")
+
+        ControlledModelRegistry.register_model(
+            "echo-superior-v2", "echo-superior-v2", SimpleCallableModel(lambda f: 0.65), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo-superior-v2", "echo-superior-v2", approved_by="risk_officer")
+
         mock_records = [
             {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": i}, "actual_outcome": i % 2}
             for i in range(100)
@@ -41,7 +60,8 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         )
 
         base_art = ValidationArtifact(
-            artifact_id="art_base_0",
+            artifact_id=f"art_base_0_{uuid.uuid4().hex[:8]}",
+            model_id="echo-baseline-v0",
             model_version="echo-baseline-v0",
             dataset_id="holdout_hash01",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -51,7 +71,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             log_loss=0.55,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         # Case 1: Direct metric injection without artifact -> Must REJECT with SecurityError
         with pytest.raises(SecurityError, match="Caller-controlled evaluation and metric injection is strictly prohibited"):
@@ -71,7 +91,8 @@ def test_experiment_ledger_relative_brier_improvement_rule():
 
         # Case 2: Only 0.5% relative Brier improvement (below 1.5% threshold) -> Must REJECT
         marginal_art = ValidationArtifact(
-            artifact_id="art_cand_marginal",
+            artifact_id=f"art_cand_marginal_{uuid.uuid4().hex[:8]}",
+            model_id="echo-marginal-v1",
             model_version="echo-marginal-v1",
             dataset_id="holdout_hash01",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -81,7 +102,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             log_loss=0.55,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        marginal_art.artifact_signature = marginal_art.compute_signature()
+        sign_test_artifact(marginal_art)
 
         rec_marginal = ledger.promote_from_evaluation_artifacts(marginal_art, base_art)
         assert rec_marginal.is_promoted is False
@@ -90,7 +111,8 @@ def test_experiment_ledger_relative_brier_improvement_rule():
 
         # Case 3: 5.0% relative Brier improvement (>= 1.5%) with fresh valid artifact -> Must PROMOTE
         superior_art = ValidationArtifact(
-            artifact_id="art_cand_superior",
+            artifact_id=f"art_cand_superior_{uuid.uuid4().hex[:8]}",
+            model_id="echo-superior-v2",
             model_version="echo-superior-v2",
             dataset_id="holdout_hash01",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -100,10 +122,11 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             log_loss=0.53,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        superior_art.artifact_signature = superior_art.compute_signature()
+        sign_test_artifact(superior_art)
 
         base_art_2 = ValidationArtifact(
-            artifact_id="art_base_2",
+            artifact_id=f"art_base_2_{uuid.uuid4().hex[:8]}",
+            model_id="echo-baseline-v0",
             model_version="echo-baseline-v0",
             dataset_id="holdout_hash01",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -113,7 +136,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             log_loss=0.55,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        base_art_2.artifact_signature = base_art_2.compute_signature()
+        sign_test_artifact(base_art_2)
 
         rec_pass = ledger.promote_from_evaluation_artifacts(superior_art, base_art_2)
         assert rec_pass.is_promoted is True
@@ -160,11 +183,13 @@ def test_evaluate_from_holdout_dataset_arrays():
         )
 
         ControlledModelRegistry.register_model(
-            "echo_cand", "v2", SimpleCallableModel(lambda feats: feats.get("signal", 0.5))
+            "echo_cand", "v2", SimpleCallableModel(lambda feats: feats.get("signal", 0.5)), registered_by="model_engineer"
         )
+        ControlledModelRegistry.approve_model("echo_cand", "v2", approved_by="risk_officer")
         ControlledModelRegistry.register_model(
-            "echo_base", "v1", SimpleCallableModel(lambda feats: 0.55)
+            "echo_base", "v1", SimpleCallableModel(lambda feats: 0.55), registered_by="model_engineer"
         )
+        ControlledModelRegistry.approve_model("echo_base", "v1", approved_by="risk_officer")
 
         eval_service = ModelEvaluationService(ledger=ledger)
         rec = eval_service.evaluate_and_promote(
@@ -216,6 +241,7 @@ def test_honest_calibration_status_on_distributions():
     # 3. Validated with authentic verified ValidationArtifact
     valid_art = ValidationArtifact(
         artifact_id="art_valid_12345",
+        model_id="echo-calibrated-v1",
         model_version="echo-calibrated-v1",
         dataset_id="holdout_ds_2026",
         dataset_content_hash="sha256_dataset_content_hash_1234",
@@ -224,7 +250,7 @@ def test_honest_calibration_status_on_distributions():
         log_loss=0.4850,
         directional_accuracy=64.5,
     )
-    valid_art.artifact_signature = valid_art.compute_signature()
+    sign_test_artifact(valid_art)
 
     dist_val = generate_multi_horizon_distribution(
         reference_price=1000.0,

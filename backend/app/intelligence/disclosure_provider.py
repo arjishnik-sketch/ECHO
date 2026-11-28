@@ -5,6 +5,7 @@ computes raw byte-level SHA-256 hashes for cryptographic tamper evidence,
 extracts normalized event metadata, and manages safe blocked-dependency fallbacks.
 """
 
+import os
 import hashlib
 import json
 import logging
@@ -75,6 +76,10 @@ def validate_and_resolve_url(doc_url: str) -> Tuple[bool, str, Optional[str]]:
     if parsed.scheme not in ("https", "http"):
         return False, f"Unsupported URL scheme: '{parsed.scheme}'. Only HTTPS/HTTP permitted.", None
 
+    env = (os.getenv("ECHO_ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    if env == "production" and parsed.scheme != "https":
+        return False, "Production environment strictly requires HTTPS for disclosure downloads.", None
+
     hostname = (parsed.hostname or "").lower()
     if not hostname:
         return False, "URL missing hostname", None
@@ -97,6 +102,25 @@ def validate_and_resolve_url(doc_url: str) -> Tuple[bool, str, Optional[str]]:
         return False, f"DNS resolution failed for '{hostname}': {exc}", None
 
     return True, "URL and IP validated successfully.", hostname
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Custom redirect handler strictly validating redirect destinations against SSRF and HTTPS downgrades."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed_orig = urllib.parse.urlparse(req.get_full_url())
+        parsed_new = urllib.parse.urlparse(newurl)
+        if parsed_orig.scheme == "https" and parsed_new.scheme == "http":
+            raise urllib.error.HTTPError(
+                newurl, code, f"SSRF security violation: redirect downgrade from HTTPS to HTTP is prohibited: {newurl}", headers, fp
+            )
+
+        is_valid, reason, _ = validate_and_resolve_url(newurl)
+        if not is_valid:
+            raise urllib.error.HTTPError(
+                newurl, code, f"SSRF security violation: redirect target '{newurl}' rejected: {reason}", headers, fp
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class ProviderFetchStatus(str, Enum):
@@ -144,8 +168,10 @@ def download_and_verify_document(
         }
     )
 
+    opener = urllib.request.build_opener(SafeRedirectHandler())
+
     try:
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+        with opener.open(req, timeout=timeout_seconds) as resp:
             chunks = []
             total_bytes = 0
             while True:
@@ -160,6 +186,17 @@ def download_and_verify_document(
             content = b"".join(chunks)
             if len(content) == 0:
                 return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
+
+            # Verify magic bytes for document type integrity
+            url_path = urllib.parse.urlparse(doc_url).path.lower()
+            if url_path.endswith(".pdf"):
+                if not content.startswith(b"%PDF"):
+                    logger.warning("Downloaded document magic bytes mismatch: expected PDF '%PDF' header.")
+                    return None, DisclosureVerificationState.PROVENANCE_UNVERIFIED, len(content)
+            elif url_path.endswith(".xml"):
+                if not (content.startswith(b"<?xml") or content.strip().startswith(b"<")):
+                    logger.warning("Downloaded document magic bytes mismatch: expected XML header.")
+                    return None, DisclosureVerificationState.PROVENANCE_UNVERIFIED, len(content)
 
             doc_hash = hashlib.sha256(content).hexdigest()
             return doc_hash, DisclosureVerificationState.ORIGINAL_DOCUMENT_VERIFIED, len(content)

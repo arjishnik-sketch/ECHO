@@ -31,6 +31,7 @@ from backend.app.intelligence.probabilistic_engine import (
     key_manager,
     TRUSTED_KEY_STORE,
     SecurityError as CryptoSecurityError,
+    sign_test_artifact,
 )
 from backend.app.intelligence.disclosure_provider import (
     NSECorporateAnnouncementsProvider,
@@ -150,7 +151,7 @@ def test_b03_forged_validation_artifact_rejected():
             artifact_signature="forged_deadbeef1234567890abcdefdeadbeef",
         )
         base_art = ValidationArtifact(
-            artifact_id="art_base_01",
+            artifact_id=f"art_base_01_{uuid.uuid4().hex[:8]}",
             model_id="base_model",
             model_version="v0.0",
             dataset_id="ds_01",
@@ -160,7 +161,7 @@ def test_b03_forged_validation_artifact_rejected():
             directional_accuracy=55.0,
             log_loss=0.55,
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         with pytest.raises(ValueError, match="Artifact signature mismatch"):
             ledger.promote_from_evaluation_artifacts(forged_art, base_art)
@@ -183,11 +184,13 @@ def test_b04_artifact_replay_rejected():
         ]
         ds = HoldoutDatasetRegistry.register_dataset("ds_replay", records=records, instrument_universe=["NIFTY"])
 
-        ControlledModelRegistry.register_model("model_cand", "v1", ValidMockModel(0.70, "hash_c1"), auto_approve=True)
-        ControlledModelRegistry.register_model("model_base", "v0", ValidMockModel(0.50, "hash_b1"), auto_approve=True)
+        ControlledModelRegistry.register_model("model_cand", "v1", ValidMockModel(0.70, "hash_c1"), artifact_hash="hash_c1", registered_by="model_engineer")
+        ControlledModelRegistry.approve_model("model_cand", "v1", approved_by="risk_officer")
+        ControlledModelRegistry.register_model("model_base", "v0", ValidMockModel(0.50, "hash_b1"), artifact_hash="hash_b1", registered_by="model_engineer")
+        ControlledModelRegistry.approve_model("model_base", "v0", approved_by="risk_officer")
 
         cand_art = ValidationArtifact(
-            artifact_id="art_replay_target",
+            artifact_id=f"art_replay_target_{uuid.uuid4().hex[:8]}",
             model_id="model_cand",
             model_version="v1",
             dataset_id="ds_replay",
@@ -198,10 +201,10 @@ def test_b04_artifact_replay_rejected():
             log_loss=0.50,
             model_artifact_hash="hash_c1",
         )
-        cand_art.artifact_signature = cand_art.compute_signature()
+        sign_test_artifact(cand_art)
 
         base_art = ValidationArtifact(
-            artifact_id="art_base_replay",
+            artifact_id=f"art_base_replay_{uuid.uuid4().hex[:8]}",
             model_id="model_base",
             model_version="v0",
             dataset_id="ds_replay",
@@ -212,7 +215,7 @@ def test_b04_artifact_replay_rejected():
             log_loss=0.58,
             model_artifact_hash="hash_b1",
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         # First consumption succeeds
         rec1 = ledger.promote_from_evaluation_artifacts(cand_art, base_art)
@@ -220,7 +223,7 @@ def test_b04_artifact_replay_rejected():
 
         # Second attempt reusing the exact same candidate artifact must fail with SecurityError
         new_base = ValidationArtifact(
-            artifact_id="art_base_new",
+            artifact_id=f"art_base_new_{uuid.uuid4().hex[:8]}",
             model_id="model_base",
             model_version="v0",
             dataset_id="ds_replay",
@@ -231,7 +234,7 @@ def test_b04_artifact_replay_rejected():
             log_loss=0.58,
             model_artifact_hash="hash_b1",
         )
-        new_base.artifact_signature = new_base.compute_signature()
+        sign_test_artifact(new_base)
 
         with pytest.raises(SecurityError, match="Artifact replay detected"):
             ledger.promote_from_evaluation_artifacts(cand_art, new_base)
@@ -252,12 +255,14 @@ def test_b05_artifact_model_mismatch_rejected():
         ds = HoldoutDatasetRegistry.register_dataset("ds_mismatch", records=records, instrument_universe=["NIFTY"])
 
         # Register model with true hash 'hash_real'
-        ControlledModelRegistry.register_model("model_x", "v1", ValidMockModel(0.70, "hash_real"), auto_approve=True)
-        ControlledModelRegistry.register_model("model_base", "v0", ValidMockModel(0.50, "hash_b0"), auto_approve=True)
+        ControlledModelRegistry.register_model("model_x", "v1", ValidMockModel(0.70, "hash_real"), artifact_hash="hash_real", registered_by="model_engineer")
+        ControlledModelRegistry.approve_model("model_x", "v1", approved_by="risk_officer")
+        ControlledModelRegistry.register_model("model_base", "v0", ValidMockModel(0.50, "hash_b0"), artifact_hash="hash_b0", registered_by="model_engineer")
+        ControlledModelRegistry.approve_model("model_base", "v0", approved_by="risk_officer")
 
         # Artifact maliciously specifies altered model_id or wrong model
         art_tampered = ValidationArtifact(
-            artifact_id="art_tampered_model",
+            artifact_id=f"art_tampered_model_{uuid.uuid4().hex[:8]}",
             model_id="unregistered_evil_model",
             model_version="v1",
             dataset_id="ds_mismatch",
@@ -268,10 +273,10 @@ def test_b05_artifact_model_mismatch_rejected():
             log_loss=0.45,
             model_artifact_hash="hash_real",
         )
-        art_tampered.artifact_signature = art_tampered.compute_signature()
+        sign_test_artifact(art_tampered)
 
         base_art = ValidationArtifact(
-            artifact_id="art_base_b05",
+            artifact_id=f"art_base_b05_{uuid.uuid4().hex[:8]}",
             model_id="model_base",
             model_version="v0",
             dataset_id="ds_mismatch",
@@ -282,7 +287,7 @@ def test_b05_artifact_model_mismatch_rejected():
             log_loss=0.55,
             model_artifact_hash="hash_b0",
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         # Model evaluation service requires registered models
         service = ModelEvaluationService(ledger=ledger)
@@ -305,7 +310,7 @@ def test_b06_artifact_dataset_mismatch_rejected():
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "test_ledger.json")
 
         cand_art = ValidationArtifact(
-            artifact_id="art_cand_b06",
+            artifact_id=f"art_cand_b06_{uuid.uuid4().hex[:8]}",
             model_id="m1",
             model_version="v1",
             dataset_id="ds_a",
@@ -315,10 +320,10 @@ def test_b06_artifact_dataset_mismatch_rejected():
             directional_accuracy=70.0,
             log_loss=0.45,
         )
-        cand_art.artifact_signature = cand_art.compute_signature()
+        sign_test_artifact(cand_art)
 
         base_art = ValidationArtifact(
-            artifact_id="art_base_b06",
+            artifact_id=f"art_base_b06_{uuid.uuid4().hex[:8]}",
             model_id="m0",
             model_version="v0",
             dataset_id="ds_b",
@@ -328,7 +333,7 @@ def test_b06_artifact_dataset_mismatch_rejected():
             directional_accuracy=55.0,
             log_loss=0.55,
         )
-        base_art.artifact_signature = base_art.compute_signature()
+        sign_test_artifact(base_art)
 
         with pytest.raises(ValueError, match="identical holdout dataset hash"):
             ledger.promote_from_evaluation_artifacts(cand_art, base_art)
@@ -385,7 +390,6 @@ def test_b10_duplicate_model_version_overwrite_rejected():
         model_version="v1.0",
         model=ValidMockModel(),
         registered_by="model_engineer",
-        auto_approve=True,
     )
     with pytest.raises(ValueError, match="already exists in ControlledModelRegistry"):
         ControlledModelRegistry.register_model(
@@ -459,7 +463,7 @@ def test_b13_post_registration_mutation_prevented_and_detected():
 # B14: Missing Ground-Truth Label
 # ============================================================================
 def test_b14_missing_ground_truth_label_rejected():
-    """Attack B14: Missing actual outcome in holdout record fails closed during evaluation."""
+    """Attack B14: Missing actual outcome in holdout record fails closed."""
     records = [
         {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": 1}, "actual_outcome": i % 2}
         for i in range(50)
@@ -467,13 +471,8 @@ def test_b14_missing_ground_truth_label_rejected():
     # Record 10 has no actual_outcome or outcome
     del records[10]["actual_outcome"]
 
-    HoldoutDatasetRegistry.register_dataset("ds_missing_label", records=records, instrument_universe=["NIFTY"])
-    ControlledModelRegistry.register_model("m_cand", "v1", ValidMockModel(), auto_approve=True)
-    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(), auto_approve=True)
-
-    service = ModelEvaluationService()
-    with pytest.raises(ValueError, match="missing ground truth actual outcome"):
-        service.evaluate_and_promote("m_cand", "v1", "m_base", "v0", "ds_missing_label")
+    with pytest.raises(ValueError, match="label must be integer 0 or 1"):
+        HoldoutDatasetRegistry.register_dataset("ds_missing_label", records=records, instrument_universe=["NIFTY"])
 
 
 # ============================================================================
@@ -487,13 +486,8 @@ def test_b15_missing_features_rejected():
     ]
     records[5]["features"] = None  # Missing features!
 
-    HoldoutDatasetRegistry.register_dataset("ds_missing_features", records=records, instrument_universe=["NIFTY"])
-    ControlledModelRegistry.register_model("m_cand", "v1", ValidMockModel(), auto_approve=True)
-    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(), auto_approve=True)
-
-    service = ModelEvaluationService()
-    with pytest.raises(ValueError, match="missing a valid features dictionary"):
-        service.evaluate_and_promote("m_cand", "v1", "m_base", "v0", "ds_missing_features")
+    with pytest.raises(ValueError, match="missing non-empty features dictionary"):
+        HoldoutDatasetRegistry.register_dataset("ds_missing_features", records=records, instrument_universe=["NIFTY"])
 
 
 # ============================================================================
@@ -512,8 +506,10 @@ def test_b16_invalid_probability_output_rejected():
         for i in range(50)
     ]
     HoldoutDatasetRegistry.register_dataset("ds_bad_prob", records=records, instrument_universe=["NIFTY"])
-    ControlledModelRegistry.register_model("m_bad", "v1", BadProbModel(), auto_approve=True)
-    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(), auto_approve=True)
+    ControlledModelRegistry.register_model("m_bad", "v1", BadProbModel(), registered_by="model_engineer")
+    ControlledModelRegistry.approve_model("m_bad", "v1", approved_by="risk_officer")
+    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(), registered_by="model_engineer")
+    ControlledModelRegistry.approve_model("m_base", "v0", approved_by="risk_officer")
 
     service = ModelEvaluationService()
     with pytest.raises(ValueError, match="out-of-range probability"):
@@ -551,8 +547,10 @@ def test_b18_holdout_exhaustion_leakage_rejected():
         max_allowed_evaluations=3,
     )
 
-    ControlledModelRegistry.register_model("m_cand", "v1", ValidMockModel(0.60), auto_approve=True)
-    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(0.50), auto_approve=True)
+    ControlledModelRegistry.register_model("m_cand", "v1", ValidMockModel(0.60), registered_by="model_engineer")
+    ControlledModelRegistry.approve_model("m_cand", "v1", approved_by="risk_officer")
+    ControlledModelRegistry.register_model("m_base", "v0", ValidMockModel(0.50), registered_by="model_engineer")
+    ControlledModelRegistry.approve_model("m_base", "v0", approved_by="risk_officer")
 
     service = ModelEvaluationService()
     # 3 attempts allowed
@@ -571,7 +569,7 @@ def test_b18_holdout_exhaustion_leakage_rejected():
 def test_b19_unauthorized_artifact_signing_rejected():
     """Attack B19: Artifact signed with unknown or untrusted key_id is rejected by verifier."""
     art = ValidationArtifact(
-        artifact_id="art_unauth_key",
+        artifact_id=f"art_unauth_key_{uuid.uuid4().hex[:8]}",
         model_id="m1",
         model_version="v1",
         dataset_id="ds1",
@@ -587,7 +585,7 @@ def test_b19_unauthorized_artifact_signing_rejected():
         with tempfile.TemporaryDirectory() as tmpdir:
             ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "test.json")
             base = ValidationArtifact(
-                artifact_id="art_base",
+                artifact_id=f"art_base_{uuid.uuid4().hex[:8]}",
                 model_id="m0",
                 model_version="v0",
                 dataset_id="ds1",
@@ -597,7 +595,7 @@ def test_b19_unauthorized_artifact_signing_rejected():
                 directional_accuracy=55.0,
                 log_loss=0.58,
             )
-            base.artifact_signature = base.compute_signature()
+            sign_test_artifact(base)
             ledger.promote_from_evaluation_artifacts(art, base)
 
 

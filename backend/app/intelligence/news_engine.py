@@ -35,18 +35,91 @@ _HISTORICAL_NEWS_ARCHIVE = FIXTURE_HISTORICAL_NEWS
 
 
 SOURCE_QUALITY_REGISTRY: Dict[str, float] = {
+    # Official Exchange & Regulatory Disclosures
     "BSE_FILINGS": 0.95,
+    "BSE_CORPORATE_FILINGS": 0.95,
+    "BSE_CORPORATE_ANNOUNCEMENT": 0.95,
+    "BSE_CORPORATE_ANNOUNCEMENTS": 0.95,
+    "BSE": 0.95,
     "NSE_FILINGS": 0.95,
+    "NSE_CORPORATE_FILINGS": 0.95,
+    "NSE_CORPORATE_ANNOUNCEMENT": 0.95,
+    "NSE_CORPORATE_ANNOUNCEMENTS": 0.95,
+    "NSE": 0.95,
+    "MINISTRY_OF_PETROLEUM_&_NATURAL_GAS": 0.95,
+    "MINISTRY_OF_PETROLEUM": 0.95,
+    "PRESS_INFORMATION_BUREAU": 0.95,
+    "PRESS_INFORMATION_BUREAU_(PIB)": 0.95,
+    "PIB": 0.95,
+    "SEBI": 0.95,
+    "RBI": 0.95,
+    # Institutional & Tier-1 Financial Media
     "REUTERS": 0.90,
+    "REUTERS_INDIA": 0.90,
     "BLOOMBERG": 0.90,
+    "BLOOMBERG_INDIA": 0.90,
     "PRESS_TRUST_OF_INDIA": 0.85,
+    "PTI": 0.85,
     "MINT": 0.85,
+    "LIVE_MINT": 0.85,
+    "LIVEMINT": 0.85,
     "ECONOMIC_TIMES": 0.85,
+    "THE_ECONOMIC_TIMES": 0.85,
     "BUSINESS_STANDARD": 0.85,
     "FINANCIAL_EXPRESS": 0.80,
     "CNBC_TV18": 0.80,
+    "CNBC": 0.80,
     "MONEYCONTROL": 0.80,
+    "BUSINESSLINE": 0.80,
+    "THE_HINDU_BUSINESS_LINE": 0.80,
+    "NDTV_PROFIT": 0.80,
 }
+
+
+def resolve_source_reliability(source: Optional[str]) -> Optional[float]:
+    """Resolve source reliability strictly against authorized registry.
+    
+    Returns authoritative reliability float if recognized, None otherwise.
+    Caller-injected reliability scores must be completely ignored.
+    """
+    if not source or not str(source).strip():
+        return None
+    raw = str(source).strip()
+    norm = raw.upper().replace(" ", "_").replace("-", "_")
+    
+    # 1. Direct registry lookup
+    if norm in SOURCE_QUALITY_REGISTRY:
+        return SOURCE_QUALITY_REGISTRY[norm]
+        
+    # 2. Canonical publisher alias matching
+    if norm.startswith("NSE_") or norm.startswith("NSE ") or norm == "NSE":
+        return 0.95
+    if norm.startswith("BSE_") or norm.startswith("BSE ") or norm == "BSE":
+        return 0.95
+    if "REUTERS" in norm:
+        return 0.90
+    if "BLOOMBERG" in norm:
+        return 0.90
+    if "PIB" in norm or "PRESS_INFORMATION_BUREAU" in norm or "MINISTRY" in norm:
+        return 0.95
+    if "ECONOMIC_TIMES" in norm or norm.startswith("ET_"):
+        return 0.85
+    if "MINT" in norm:
+        return 0.85
+    if "BUSINESS_STANDARD" in norm:
+        return 0.85
+    if "FINANCIAL_EXPRESS" in norm:
+        return 0.80
+    if "CNBC" in norm:
+        return 0.80
+    if "MONEYCONTROL" in norm:
+        return 0.80
+    if "BUSINESSLINE" in norm or "BUSINESS_LINE" in norm:
+        return 0.80
+    if "NDTV_PROFIT" in norm:
+        return 0.80
+        
+    return None
 
 
 class DeepNewsIntelligenceEngine:
@@ -186,15 +259,10 @@ class DeepNewsIntelligenceEngine:
                 except Exception:
                     event_dt = pub_dt
 
-            rel_val = item.get("source_reliability")
-            if rel_val is not None:
-                try:
-                    source_rel = float(rel_val)
-                except Exception:
-                    source_rel = None
-            else:
-                src_key = str(item.get("source", "")).upper().strip().replace(" ", "_")
-                source_rel = SOURCE_QUALITY_REGISTRY.get(src_key, None)
+            # Strict news source authority: caller-injected "source_reliability" is completely ignored.
+            # Reliability is resolved exclusively from the immutable SOURCE_QUALITY_REGISTRY.
+            # Unrecognized sources receive None (no fabricated default reliability).
+            source_rel = resolve_source_reliability(item.get("source", ""))
 
             matched.append(
                 NewsIntelligenceItem(

@@ -28,6 +28,7 @@ from backend.app.intelligence.probabilistic_engine import (
     verify_validation_artifact,
     compute_wilson_confidence_interval,
     sign_canonical_payload,
+    sign_test_artifact,
     ACTIVE_KEY_ID,
 )
 from backend.app.intelligence.experiment_ledger import (
@@ -247,7 +248,7 @@ def test_validation_artifact_hmac_tamper_evidence():
         log_loss=0.50,
         directional_accuracy=65.0,
     )
-    art.artifact_signature = art.compute_signature()
+    sign_test_artifact(art)
     ok, _ = verify_validation_artifact(art)
     assert ok is True
 
@@ -279,7 +280,7 @@ def test_validation_artifact_unsupported_schema_rejected():
         log_loss=0.50,
         directional_accuracy=65.0,
     )
-    art.artifact_signature = art.compute_signature()
+    sign_test_artifact(art)
     ok, reason = verify_validation_artifact(art)
     assert ok is False
     assert "unsupported schema version" in reason
@@ -292,7 +293,7 @@ def test_validation_artifact_unsupported_schema_rejected():
 def test_frozen_holdout_registry_hash_recomputed_from_content():
     """Verify registry recomputes hash from authentic content and detects tampering."""
     HoldoutDatasetRegistry.clear()
-    records = [{"obs_id": i, "timestamp": f"2026-01-{i+1:02d}", "y": i % 2} for i in range(60)]
+    records = [{"obs_id": i, "timestamp": f"2026-01-{i+1:02d}", "features": {"f": 1}, "actual_outcome": i % 2} for i in range(60)]
     
     ds = HoldoutDatasetRegistry.register_dataset(
         dataset_id="ds_verified_01",
@@ -310,7 +311,7 @@ def test_frozen_holdout_registry_hash_recomputed_from_content():
     # Tamper with stored records in memory
     for k in list(HoldoutDatasetRegistry._datasets.keys()):
         if k[0] == "ds_verified_01":
-            HoldoutDatasetRegistry._datasets[k].records[0]["y"] = 999
+            HoldoutDatasetRegistry._datasets[k].records[0]["actual_outcome"] = 999
     with pytest.raises(ValueError, match="content hash mismatch"):
         HoldoutDatasetRegistry.get_dataset("ds_verified_01")
 
@@ -333,7 +334,7 @@ def test_ledger_promotion_requires_matching_dataset_content_hash():
             log_loss=0.50,
             directional_accuracy=65.0,
         )
-        art_cand.artifact_signature = art_cand.compute_signature()
+        sign_test_artifact(art_cand)
 
         art_base = ValidationArtifact(
             artifact_id="art_b",
@@ -345,7 +346,7 @@ def test_ledger_promotion_requires_matching_dataset_content_hash():
             log_loss=0.55,
             directional_accuracy=60.0,
         )
-        art_base.artifact_signature = art_base.compute_signature()
+        sign_test_artifact(art_base)
 
         with pytest.raises(ValueError, match="identical holdout dataset hash"):
             ledger.promote_from_evaluation_artifacts(art_cand, art_base)

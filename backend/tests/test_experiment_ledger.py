@@ -1,5 +1,6 @@
 """Unit tests for Continuous Improvement and Model Experiment Ledger (WP12 / Mission 12.1.3B)."""
 
+import uuid
 import pytest
 import tempfile
 from pathlib import Path
@@ -9,7 +10,11 @@ from backend.app.intelligence.experiment_ledger import (
     HoldoutDatasetRegistry,
     SecurityError,
 )
-from backend.app.intelligence.probabilistic_engine import ValidationArtifact
+from backend.app.intelligence.probabilistic_engine import ValidationArtifact, sign_test_artifact
+from backend.app.intelligence.model_evaluation_service import (
+    ControlledModelRegistry,
+    SimpleCallableModel,
+)
 
 
 def test_experiment_ledger_promotion_logic():
@@ -19,6 +24,24 @@ def test_experiment_ledger_promotion_logic():
         ledger = ExperimentLedger(ledger_file=ledger_path)
 
         HoldoutDatasetRegistry.clear()
+        ControlledModelRegistry.clear()
+
+        # Register and approve models
+        ControlledModelRegistry.register_model(
+            "echo_fusion", "echo-signal-v1.0", SimpleCallableModel(lambda f: 0.5), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo_fusion", "echo-signal-v1.0", approved_by="risk_officer")
+
+        ControlledModelRegistry.register_model(
+            "echo_fusion", "echo-fusion-v2.1", SimpleCallableModel(lambda f: 0.6), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo_fusion", "echo-fusion-v2.1", approved_by="risk_officer")
+
+        ControlledModelRegistry.register_model(
+            "echo_fusion", "echo-overfit-v0.9", SimpleCallableModel(lambda f: 0.4), artifact_hash="hash_artifact_v1", registered_by="model_engineer"
+        )
+        ControlledModelRegistry.approve_model("echo_fusion", "echo-overfit-v0.9", approved_by="risk_officer")
+
         mock_records = [
             {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": i}, "actual_outcome": i % 2}
             for i in range(100)
@@ -31,7 +54,8 @@ def test_experiment_ledger_promotion_logic():
         )
 
         art_base = ValidationArtifact(
-            artifact_id="art_base_1",
+            artifact_id=f"art_base_1_{uuid.uuid4().hex[:8]}",
+            model_id="echo_fusion",
             model_version="echo-signal-v1.0",
             dataset_id="holdout_ds",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -41,10 +65,11 @@ def test_experiment_ledger_promotion_logic():
             log_loss=0.580,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        art_base.artifact_signature = art_base.compute_signature()
+        sign_test_artifact(art_base)
 
         art_pass = ValidationArtifact(
-            artifact_id="art_candidate_pass",
+            artifact_id=f"art_candidate_pass_{uuid.uuid4().hex[:8]}",
+            model_id="echo_fusion",
             model_version="echo-fusion-v2.1",
             dataset_id="holdout_ds",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -54,7 +79,7 @@ def test_experiment_ledger_promotion_logic():
             log_loss=0.520,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        art_pass.artifact_signature = art_pass.compute_signature()
+        sign_test_artifact(art_pass)
 
         # 1. Unsafe caller-controlled evaluate_and_register_candidate must raise SecurityError
         with pytest.raises(SecurityError, match="Caller-controlled evaluation and metric injection is strictly prohibited"):
@@ -80,7 +105,8 @@ def test_experiment_ledger_promotion_logic():
 
         # 3. Inferior candidate model rejected via promote_from_evaluation_artifacts
         art_fail = ValidationArtifact(
-            artifact_id="art_candidate_fail",
+            artifact_id=f"art_candidate_fail_{uuid.uuid4().hex[:8]}",
+            model_id="echo_fusion",
             model_version="echo-overfit-v0.9",
             dataset_id="holdout_ds",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -90,10 +116,11 @@ def test_experiment_ledger_promotion_logic():
             log_loss=0.690,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        art_fail.artifact_signature = art_fail.compute_signature()
+        sign_test_artifact(art_fail)
 
         art_base_2 = ValidationArtifact(
-            artifact_id="art_base_2",
+            artifact_id=f"art_base_2_{uuid.uuid4().hex[:8]}",
+            model_id="echo_fusion",
             model_version="echo-fusion-v2.1",
             dataset_id="holdout_ds",
             dataset_content_hash=frozen_ds.dataset_content_hash,
@@ -103,7 +130,7 @@ def test_experiment_ledger_promotion_logic():
             log_loss=0.520,
             evaluation_window="2026-06-01 to 2026-11-20",
         )
-        art_base_2.artifact_signature = art_base_2.compute_signature()
+        sign_test_artifact(art_base_2)
 
         rec_fail = ledger.promote_from_evaluation_artifacts(art_fail, art_base_2)
         assert rec_fail.is_promoted is False

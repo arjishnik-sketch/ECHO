@@ -52,3 +52,6 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Runtime data
+backend/data/

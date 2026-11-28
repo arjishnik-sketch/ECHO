@@ -29,15 +29,33 @@ async def lifespan(app: FastAPI):
     env_str = getattr(settings, "ENVIRONMENT", "").lower()
     if env_str == "production":
         auth_enabled = getattr(settings, "ECHO_AUTH_ENABLED", False)
-        api_key = getattr(settings, "ECHO_API_KEY", None)
         admin_key = getattr(settings, "ECHO_ADMIN_KEY", None)
-        if not auth_enabled and not api_key:
+        signing_key = getattr(settings, "ECHO_ARTIFACT_SIGNING_KEY", None)
+        if not auth_enabled:
             raise RuntimeError(
-                "FATAL: Production environment cannot start with authentication disabled or missing ECHO_API_KEY."
+                "FATAL: Production environment cannot start with authentication disabled (ECHO_AUTH_ENABLED must be True)."
             )
-        if not admin_key:
+        if not admin_key or len(admin_key) < 32:
             raise RuntimeError(
-                "FATAL: Production environment cannot start without ECHO_ADMIN_KEY configured."
+                "FATAL: Production environment cannot start without strong ECHO_ADMIN_KEY (minimum 32 characters)."
+            )
+        if not signing_key or len(signing_key) < 32 or signing_key in ("secret", "password", "echo_sec_sig_key_2026_dev_auth_v1"):
+            raise RuntimeError(
+                "FATAL: Production environment cannot start without strong, non-default ECHO_ARTIFACT_SIGNING_KEY (minimum 32 characters)."
+            )
+        if not check_db_connection():
+            raise RuntimeError(
+                "FATAL: Production environment cannot connect to PostgreSQL database."
+            )
+        from sqlalchemy import inspect
+        from backend.app.db.session import engine
+        inspector = inspect(engine)
+        existing_tables = set(inspector.get_table_names())
+        required_tables = {"model_promotions", "consumed_artifacts", "promotion_audit_events"}
+        missing_tables = required_tables - existing_tables
+        if missing_tables:
+            raise RuntimeError(
+                f"FATAL: Production database missing required security tables: {missing_tables}."
             )
 
     # Verify DB connectivity and bootstrap baseline data if DB is available

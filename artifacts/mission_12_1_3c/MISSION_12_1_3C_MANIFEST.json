@@ -1,0 +1,244 @@
+{
+  "mission": "12.1.3C",
+  "title": "Cryptographic Authority, Authenticated Principals & Transactional Promotion",
+  "predecessor_commit": "3ca321f8d0660fc1b1bddc71398fe18c7ae7c620",
+  "timestamp_utc": "2026-11-28T22:43:43.207020+00:00",
+  "total_files": 45,
+  "files": [
+    {
+      "path": "backend/app/core/security.py",
+      "sha256": "2ff17e407b0e524cbd20dd29ebe35e8a70c0c10d9b3c13785af7165969599610",
+      "bytes": 9212
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "sha256": "0e07e1a5dfbc2695ad6bd33651a63bb5e40a6fedd90ca9f192d3e0758ca8ce93",
+      "bytes": 3900
+    },
+    {
+      "path": "backend/app/main.py",
+      "sha256": "64decc6e7f851ae7c16b1369e258b102b2a14de2c845def02dee60f190feb493",
+      "bytes": 5441
+    },
+    {
+      "path": "backend/app/intelligence/experiment_ledger.py",
+      "sha256": "66c6b146725634e3cda73d0e53e2bf12dd6aa61c23cf7d39547ce15fe0d8d5a1",
+      "bytes": 36008
+    },
+    {
+      "path": "backend/app/intelligence/model_evaluation_service.py",
+      "sha256": "4326cb51802f94c68dffce640d5903f58fc46f3a8a615aee5b1fe4bfebfa6c68",
+      "bytes": 23268
+    },
+    {
+      "path": "backend/app/intelligence/probabilistic_engine.py",
+      "sha256": "3dcb33c6f88128c24ae468a2c1df24a676fde4d4ab69ef25a159d6c9b20e5d9f",
+      "bytes": 50411
+    },
+    {
+      "path": "backend/app/intelligence/disclosure_provider.py",
+      "sha256": "8de0a225c5ecbd62a9f066df0af4cce574670f014cd9a5ff7a0c4d3c274e11b5",
+      "bytes": 28321
+    },
+    {
+      "path": "backend/app/intelligence/news_engine.py",
+      "sha256": "792ba01dda68fd1eacdbef2218e94671b8c91f06be6d8aa7bed1b4f72afb6ae2",
+      "bytes": 16281
+    },
+    {
+      "path": "backend/app/intelligence/fundamental_provider.py",
+      "sha256": "e4a113b5bb845cbcca5bbc55f92bec9b1bf73a11a5f49419d3e89b0a5dbbae74",
+      "bytes": 18150
+    },
+    {
+      "path": "backend/app/intelligence/provenance.py",
+      "sha256": "187dc5e64ba57cf8b15027f4a13af8a4d6dfe912eb4eeb2142d2607a8c56b29e",
+      "bytes": 5357
+    },
+    {
+      "path": "backend/app/intelligence/news_provider.py",
+      "sha256": "38087c33c0d9ed54e00c38edf8b98bb561f739e661451b4b8ee62c8a191e5308",
+      "bytes": 7066
+    },
+    {
+      "path": "backend/app/intelligence/fusion_engine.py",
+      "sha256": "48be520a7ce815eab2c78bf5ee89224a04c1d4bbdf527f538093f9fec406bb96",
+      "bytes": 11255
+    },
+    {
+      "path": "backend/app/intelligence/schemas.py",
+      "sha256": "a0b01c7d878cae411c568d8e6ae362cdaaf32055c48aa890d919381d1054c012",
+      "bytes": 12908
+    },
+    {
+      "path": "backend/app/models/model_promotion.py",
+      "sha256": "f7b27c656a4787886135efa7cdc8fb31ee240e2956ded28e8637ee261fd93612",
+      "bytes": 3559
+    },
+    {
+      "path": "backend/app/models/__init__.py",
+      "sha256": "de006460e97da59ba61f0932718797f180fb14a0a10be8f401799bbef3e62222",
+      "bytes": 1195
+    },
+    {
+      "path": "backend/migrations/versions/008_model_promotions_and_replay_protection.py",
+      "sha256": "0f03f8c6a88a97826da7a3f1eac60c6d52df3e29a2d497a48748de8042c8495a",
+      "bytes": 4800
+    },
+    {
+      "path": "backend/tests/security/mission_12_1_3c/test_adversarial_suite_c.py",
+      "sha256": "791ccf3ac6b61727bf331edd2cdd8ce7d50f1eadb88dc45bf65ab15990852c2d",
+      "bytes": 44021
+    },
+    {
+      "path": "backend/tests/security/mission_12_1_3b/test_adversarial_suite_b.py",
+      "sha256": "b59a8f901ba7255a6f96157f4689e37e158d730625cef20311a838110b217709",
+      "bytes": 36349
+    },
+    {
+      "path": "backend/tests/test_mission_12_1_3a_trust_boundary.py",
+      "sha256": "9923c233ab24bad8ba30d2284141ba9e90f0ef98100538188d19ea58a698ccbf",
+      "bytes": 24554
+    },
+    {
+      "path": "backend/tests/test_mission_12_1_3_adversarial.py",
+      "sha256": "9e510ed363d117e4c0d5a3973fce77cb2c455874d969fd007f97a0c2fba27ec5",
+      "bytes": 16694
+    },
+    {
+      "path": "backend/tests/test_holdout_validation_and_promotion.py",
+      "sha256": "c31fd387f5bec9b61b000da5e6ebbe191b9c990f13de4579e34ad67013fa264d",
+      "bytes": 11082
+    },
+    {
+      "path": "backend/tests/test_probabilistic_and_ledger_adversarial.py",
+      "sha256": "19297203882cd2a4a033932063c2eac18aa16aa0e8e5deb04c8ea3475bf5db40",
+      "bytes": 8143
+    },
+    {
+      "path": "backend/tests/test_disclosure_integrity_adversarial.py",
+      "sha256": "768da51e0e2ecfb0b0e0fd5516c869af99b3a9c56d85cac0b467e04a99c1d68b",
+      "bytes": 6279
+    },
+    {
+      "path": "backend/tests/test_news_and_evidence_fusion.py",
+      "sha256": "ed11be07dba192b5f5f7828c82e3bb194382b6660002afeb8ffdc3829d6bc8b6",
+      "bytes": 4890
+    },
+    {
+      "path": "backend/tests/test_experiment_ledger.py",
+      "sha256": "dcbf044f4b528c37c705086e062f1e7e8db0b284bd18e0b63a9fb82e0776506d",
+      "bytes": 6122
+    },
+    {
+      "path": "backend/scripts/package_mission_12_1_3c.py",
+      "sha256": "2eb99a1932314a9628009021f5ebb6ccd4e0f693f57aad9e334676e5ac38c15c",
+      "bytes": 7570
+    },
+    {
+      "path": "reports/mission_12_1_3c/BASELINE_REPORT.md",
+      "sha256": "6fb1262fb01d4da6392751a200bedf6aa05bc810dbe495fd53859b22a98009bd",
+      "bytes": 8344
+    },
+    {
+      "path": "reports/mission_12_1_3c/CRYPTOGRAPHIC_AUTHORITY_REPORT.md",
+      "sha256": "c7014608a50ba91af17363abb8ba2f13767197c922d233c79c13f319583276a7",
+      "bytes": 4346
+    },
+    {
+      "path": "reports/mission_12_1_3c/AUTHENTICATION_AND_AUTHORIZATION_REPORT.md",
+      "sha256": "1c2c5ed0b5bbdd4c728b32e939c66eff72e93bba0496cc3e7eedeb6a9956b3d3",
+      "bytes": 2851
+    },
+    {
+      "path": "reports/mission_12_1_3c/MODEL_IDENTITY_ENFORCEMENT_REPORT.md",
+      "sha256": "0b3f1eb80fcddb091b965b92f0e992d83e87322123d83789af16258abeb4a66a",
+      "bytes": 2635
+    },
+    {
+      "path": "reports/mission_12_1_3c/HOLDOUT_DATASET_INTEGRITY_REPORT.md",
+      "sha256": "53ecb87e3c57c330219744347eaf682a67b1442d015988694fa8dda2906b15ff",
+      "bytes": 2942
+    },
+    {
+      "path": "reports/mission_12_1_3c/TRANSACTIONAL_PROMOTION_REPORT.md",
+      "sha256": "b1a01fb149c8b771332768a1fefea62a2ed55e5d2a0fcecf23b571ed93909a91",
+      "bytes": 2799
+    },
+    {
+      "path": "reports/mission_12_1_3c/ARTIFACT_REPLAY_PROTECTION_REPORT.md",
+      "sha256": "dbcdf16fc2159446e1a46dc6ff3142e8772e658634dc43cd316fa27ce59b307b",
+      "bytes": 2156
+    },
+    {
+      "path": "reports/mission_12_1_3c/DISCLOSURE_NETWORK_SECURITY_REPORT.md",
+      "sha256": "51bd05b9e71e1714275330af1bc8f81ee9aa8ba057e870fa3ce68bd922a075ad",
+      "bytes": 2705
+    },
+    {
+      "path": "reports/mission_12_1_3c/NEWS_SOURCE_AUTHORITY_REPORT.md",
+      "sha256": "748247589f14e6e3f22487c3be1a69851d921f2f45a4bc0d3f7122f55ad6f00e",
+      "bytes": 2480
+    },
+    {
+      "path": "reports/mission_12_1_3c/PRODUCTION_STARTUP_SECURITY_REPORT.md",
+      "sha256": "4ddca4dfea5662cb21d69eea2a63ee483aee206ad3f8fa07ece104fba4c84874",
+      "bytes": 2022
+    },
+    {
+      "path": "reports/mission_12_1_3c/ADVERSARIAL_TEST_REPORT.md",
+      "sha256": "d9edda282b51c7caa8dd4c1fec407b6b8e14b4e3ee55988e6269dbba54c91f76",
+      "bytes": 3935
+    },
+    {
+      "path": "reports/mission_12_1_3c/REGRESSION_TEST_REPORT.md",
+      "sha256": "7ae8c79429c9e08933c187485ea5d617734d2cd10e513a6846094cdcfa7f86cc",
+      "bytes": 3751
+    },
+    {
+      "path": "reports/mission_12_1_3c/INDEPENDENT_SOURCE_AUDIT.md",
+      "sha256": "1ac180462827deb875df85cfad5fcf76311b14d19e5925806c447c5e092a6ac6",
+      "bytes": 4752
+    },
+    {
+      "path": "reports/mission_12_1_3c/MISSION_12_1_3C_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "2d98d33992dbc011397d2431feb4325cd89cdfa02e766898b7acfcf4a584c4a9",
+      "bytes": 6017
+    },
+    {
+      "path": "artifacts/mission_12_1_3c/MISSION_12_1_3C_ADVERSARIAL_RAW.txt",
+      "sha256": "27d948619a4165b487ae32b7abf34054aa472e28fa4523f36930a99dff9aff9a",
+      "bytes": 11760
+    },
+    {
+      "path": "artifacts/mission_12_1_3c/MISSION_12_1_3C_BACKEND_REGRESSION_RAW.txt",
+      "sha256": "11286591efdb3b015cf4af5704534910f92bcff31bacc6c60acb6d581898295e",
+      "bytes": 75188
+    },
+    {
+      "path": "artifacts/mission_12_1_3c/MISSION_12_1_3C_FRONTEND_LINT_RAW.txt",
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964",
+      "bytes": 146
+    },
+    {
+      "path": "artifacts/mission_12_1_3c/MISSION_12_1_3C_TYPESCRIPT_RAW.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "artifacts/mission_12_1_3c/MISSION_12_1_3C_BUILD_RAW.txt",
+      "sha256": "67e629bf03dd0ee7fe6dbd94e0fe063e95b89c4e26cd85f602d95f1eec109c03",
+      "bytes": 3344
+    }
+  ],
+  "verification_summary": {
+    "adversarial_suite_c_passed": 35,
+    "adversarial_suite_c_failed": 0,
+    "backend_regression_tests_passed": 313,
+    "backend_regression_tests_failed": 0,
+    "frontend_eslint_clean": true,
+    "frontend_typescript_clean": true,
+    "frontend_production_build_clean": true,
+    "all_gates_passed": true
+  }
+}

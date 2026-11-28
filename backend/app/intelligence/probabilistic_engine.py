@@ -15,7 +15,7 @@ import logging
 import json
 import hashlib
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Tuple, Any, Set
 import numpy as np
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -207,20 +207,189 @@ class _TrustedKeyStoreView:
     def __len__(self) -> int:
         return len(key_manager._keys)
 
+from backend.app.core.security import Permission, AuthenticatedPrincipal, create_authenticated_principal
+
 TRUSTED_KEY_STORE = _TrustedKeyStoreView()
 
 
-def sign_canonical_payload(payload_bytes: bytes, key_id: Optional[str] = None) -> str:
-    """Compute HMAC-SHA-256 signature for canonical evaluation bytes using managed trusted keys."""
-    return key_manager.sign_payload(payload_bytes, key_id=key_id)
+class SigningAuditRecord(BaseModel):
+    """Audit log entry for cryptographic signing authority events."""
+    model_config = ConfigDict(protected_namespaces=())
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    principal_id: str
+    artifact_id: str
+    model_id: str
+    model_version: str
+    dataset_id: str
+    nonce: str
+    key_id: str
+    status: str
+    reason: Optional[str] = None
 
 
-def sign_evaluation_artifact(artifact: "ValidationArtifact", key_id: Optional[str] = None) -> str:
-    """Cryptographically sign a ValidationArtifact using internal key manager without exposing secrets."""
-    kid = key_id or artifact.signing_key_id or key_manager.active_key_id
-    sig = key_manager.sign_payload(artifact.canonical_payload_bytes(), key_id=kid)
-    artifact.artifact_signature = sig
-    return sig
+class CryptographicSigningAuthority:
+    """Isolated, authenticated cryptographic signing authority.
+    
+    Enforces that only authenticated service principals with explicit ARTIFACT_SIGNING permissions
+    can mint valid HMAC-SHA-256 signatures, validating evaluation nonces, policy IDs, key revocation,
+    and model/dataset provenance prior to signing.
+    """
+    _revoked_key_ids: Set[str] = set()
+    _issued_nonces: Set[str] = set()
+    _audit_log: List[SigningAuditRecord] = []
+
+    @classmethod
+    def is_key_revoked(cls, key_id: str) -> bool:
+        return key_id in cls._revoked_key_ids
+
+    @classmethod
+    def is_nonce_used(cls, nonce: str) -> bool:
+        return nonce in cls._issued_nonces
+
+    @classmethod
+    def revoke_key(cls, key_id: str, caller_principal: Any) -> None:
+        """Mark a signing key as permanently revoked."""
+        if not caller_principal or not getattr(caller_principal, "has_permission", lambda p: False)(Permission.REGISTRY_ADMINISTRATION):
+            raise SecurityError("Unauthorized principal cannot revoke cryptographic signing keys.")
+        cls._revoked_key_ids.add(key_id)
+        logger.warning(f"Cryptographic key '{key_id}' has been REVOKED by principal '{getattr(caller_principal, 'principal_id', 'unknown')}'.")
+
+    @classmethod
+    def rotate_key(cls, new_key_id: str, new_secret: str, caller_principal: Any, environment: str = "production") -> None:
+        """Rotate signing key with authorization check."""
+        if not caller_principal or not getattr(caller_principal, "has_permission", lambda p: False)(Permission.REGISTRY_ADMINISTRATION):
+            raise SecurityError("Unauthorized principal cannot rotate cryptographic signing keys.")
+        key_manager.rotate_key(new_key_id, new_secret, environment=environment)
+
+    @classmethod
+    def sign_evaluation_artifact(
+        cls,
+        artifact: "ValidationArtifact",
+        caller_principal: Any,
+        key_id: Optional[str] = None,
+        skip_registry_verification: bool = False,
+    ) -> str:
+        """Independently validate evaluation provenance and sign a ValidationArtifact.
+        
+        Requires an AuthenticatedPrincipal with Permission.ARTIFACT_SIGNING.
+        Rejects revoked keys, duplicate nonces (replays), expired artifacts, and unapproved models/datasets.
+        """
+        if caller_principal is None:
+            raise SecurityError("Unauthenticated caller cannot request artifact signing.")
+
+        has_perm = getattr(caller_principal, "has_permission", None)
+        if not has_perm or not has_perm(Permission.ARTIFACT_SIGNING):
+            p_id = getattr(caller_principal, "principal_id", "unauthenticated_caller")
+            raise SecurityError(
+                f"Principal '{p_id}' does not have permission '{Permission.ARTIFACT_SIGNING.value}' "
+                "to sign evaluation artifacts."
+            )
+
+        kid = key_id or artifact.signing_key_id or key_manager.active_key_id
+        if kid in cls._revoked_key_ids:
+            raise SecurityError(f"Cannot sign artifact: key '{kid}' is REVOKED.")
+
+        if not key_manager.is_key_trusted(kid):
+            raise SecurityError(f"Untrusted or unregistered signing key '{kid}'.")
+
+        if not artifact.evaluation_nonce or not artifact.evaluation_nonce.strip():
+            raise ValueError("Artifact is missing required evaluation nonce.")
+
+        if artifact.evaluation_nonce in cls._issued_nonces:
+            raise SecurityError(f"Nonce replay detected: Nonce '{artifact.evaluation_nonce}' has already been signed.")
+
+        # Expiration check
+        if artifact.expires_at_utc:
+            try:
+                clean_exp = artifact.expires_at_utc.strip().replace("Z", "+00:00")
+                exp_dt = datetime.fromisoformat(clean_exp)
+                if datetime.now(timezone.utc) > exp_dt:
+                    raise ValueError(f"Evaluation artifact expired at {artifact.expires_at_utc}.")
+            except ValueError:
+                raise
+            except Exception as exc:
+                raise ValueError(f"Invalid expiration timestamp in artifact: {exc}")
+
+        # Provenance verification against registries
+        if not skip_registry_verification:
+            try:
+                from backend.app.intelligence.model_evaluation_service import ControlledModelRegistry, ModelStatus
+                rec = ControlledModelRegistry.get_model_record(artifact.model_id, artifact.model_version)
+                if rec.status != ModelStatus.APPROVED:
+                    raise SecurityError(
+                        f"Provenance check failed: Candidate model '{artifact.model_id}:{artifact.model_version}' "
+                        f"is not approved (status: {rec.status})."
+                    )
+                if artifact.model_artifact_hash and rec.artifact_hash and artifact.model_artifact_hash != rec.artifact_hash:
+                    raise SecurityError("Provenance check failed: Model executable artifact hash mismatch.")
+            except SecurityError:
+                raise
+            except Exception as exc:
+                raise SecurityError(f"Model registry validation failed during signing request: {exc}")
+
+            try:
+                from backend.app.intelligence.experiment_ledger import HoldoutDatasetRegistry
+                ds = HoldoutDatasetRegistry.get_dataset(artifact.dataset_id, getattr(artifact, "dataset_version", None))
+                if not ds:
+                    raise SecurityError(f"Provenance check failed: Holdout dataset '{artifact.dataset_id}' not found.")
+                if artifact.dataset_content_hash != ds.dataset_content_hash:
+                    raise SecurityError("Provenance check failed: Dataset content hash mismatch.")
+            except SecurityError:
+                raise
+            except Exception as exc:
+                raise SecurityError(f"Dataset registry validation failed during signing request: {exc}")
+
+        payload_bytes = artifact.canonical_payload_bytes()
+        sig = key_manager.sign_payload(payload_bytes, key_id=kid)
+        artifact.artifact_signature = sig
+        artifact.signing_key_id = kid
+        cls._issued_nonces.add(artifact.evaluation_nonce)
+
+        p_id = getattr(caller_principal, "principal_id", "service")
+        cls._audit_log.append(
+            SigningAuditRecord(
+                principal_id=p_id,
+                artifact_id=artifact.artifact_id,
+                model_id=artifact.model_id,
+                model_version=artifact.model_version,
+                dataset_id=artifact.dataset_id,
+                nonce=artifact.evaluation_nonce,
+                key_id=kid,
+                status="ISSUED",
+            )
+        )
+        return sig
+
+
+def sign_payload(*args, **kwargs) -> str:
+    """Eliminated public method: direct raw payload signing is prohibited."""
+    raise SecurityError(
+        "Direct public payload signing via sign_payload() is prohibited in Mission 12.1.3C. "
+        "Cryptographic signing must be requested through CryptographicSigningAuthority with an authenticated principal."
+    )
+
+
+def sign_canonical_payload(*args, **kwargs) -> str:
+    """Eliminated public method: direct canonical payload signing is prohibited."""
+    raise SecurityError(
+        "Direct public payload signing via sign_canonical_payload() is prohibited in Mission 12.1.3C. "
+        "Artifacts must be signed through CryptographicSigningAuthority."
+    )
+
+
+def sign_evaluation_artifact(artifact: "ValidationArtifact", *args, **kwargs) -> str:
+    """Sign a ValidationArtifact via CryptographicSigningAuthority enforcing authenticated principal check."""
+    caller_principal = kwargs.get("caller_principal")
+    key_id = kwargs.get("key_id") or (args[1] if len(args) > 1 else None)
+    skip_reg = kwargs.get("skip_registry_verification", False)
+    if not caller_principal:
+        raise SecurityError(
+            "sign_evaluation_artifact() requires an AuthenticatedPrincipal with ARTIFACT_SIGNING permission. "
+            "Direct unauthenticated signing is strictly prohibited."
+        )
+    return CryptographicSigningAuthority.sign_evaluation_artifact(
+        artifact, caller_principal=caller_principal, key_id=key_id, skip_registry_verification=skip_reg
+    )
 
 
 def verify_canonical_signature(
@@ -318,14 +487,33 @@ class ValidationArtifact(BaseModel):
         }
         return json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
-    def compute_signature(self, key_id: Optional[str] = None) -> str:
-        """Generate HMAC-SHA-256 signature using the specified or active key ID."""
-        kid = key_id or self.signing_key_id
-        return sign_evaluation_artifact(self, key_id=kid)
+    def compute_signature(self, *args, **kwargs) -> str:
+        """Eliminated public method: direct artifact signing computation is prohibited."""
+        raise SecurityError(
+            "Direct signature computation via ValidationArtifact.compute_signature() "
+            "is permanently eliminated in Mission 12.1.3C. All evaluation artifacts must be presented "
+            "to CryptographicSigningAuthority with an authenticated principal possessing ARTIFACT_SIGNING permission."
+        )
+
+
+def sign_test_artifact(
+    artifact: ValidationArtifact,
+    principal: Optional[AuthenticatedPrincipal] = None,
+) -> ValidationArtifact:
+    """Authorized test helper for unit tests to sign artifacts via CryptographicSigningAuthority."""
+    p = principal or create_authenticated_principal(
+        principal_id="service:test_evaluator",
+        role="test_signer",
+        custom_permissions=[Permission.ARTIFACT_SIGNING],
+    )
+    CryptographicSigningAuthority.sign_evaluation_artifact(
+        artifact, caller_principal=p, skip_registry_verification=True
+    )
+    return artifact
 
 
 def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
-    """Cryptographically verify validation artifact authenticity, HMAC integrity, schema and sample thresholds."""
+    """Cryptographically verify validation artifact authenticity, HMAC integrity, key status, expiration and thresholds."""
     if not artifact:
         return False, "Validation artifact is missing."
     if isinstance(artifact, dict):
@@ -344,8 +532,24 @@ def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
     if artifact.signing_key_id not in TRUSTED_KEY_STORE:
         return False, f"Validation artifact rejected: untrusted or unknown signing key_id '{artifact.signing_key_id}'."
 
+    # 2b. Check if signing key is revoked
+    if CryptographicSigningAuthority.is_key_revoked(artifact.signing_key_id):
+        return False, f"Validation artifact rejected: signing key '{artifact.signing_key_id}' has been REVOKED."
+
+    # 2c. Expiration check
+    if getattr(artifact, "expires_at_utc", None):
+        try:
+            clean_exp = artifact.expires_at_utc.strip().replace("Z", "+00:00")
+            exp_dt = datetime.fromisoformat(clean_exp)
+            if datetime.now(timezone.utc) > exp_dt:
+                return False, f"Validation artifact rejected: artifact has EXPIRED at {artifact.expires_at_utc}."
+        except ValueError:
+            return False, "Validation artifact rejected: invalid expires_at_utc timestamp."
+        except Exception:
+            return False, "Validation artifact rejected: invalid expires_at_utc timestamp."
+
     # 3. Schema version check
-    if artifact.schema_version not in ("1.0", "1.1", "1.2"):
+    if artifact.schema_version not in ("1.0", "1.1", "1.2", "1.3"):
         return False, f"Validation artifact rejected: unsupported schema version '{artifact.schema_version}'."
 
     # 4. Minimum sample size

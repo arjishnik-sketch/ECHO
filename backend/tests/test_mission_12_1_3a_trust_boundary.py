@@ -18,6 +18,11 @@ from pathlib import Path
 import pytest
 import numpy as np
 
+from backend.app.core.security import (
+    create_authenticated_principal,
+    Permission,
+    PrincipalType,
+)
 from backend.app.intelligence.probabilistic_engine import (
     ArtifactSigningKeyManager,
     ValidationArtifact,
@@ -205,6 +210,14 @@ def test_controlled_evaluation_service_generates_internal_predictions_and_promot
     ControlledModelRegistry.register_model(
         "alpha_base", "v1.0", SimpleCallableModel(lambda feats: 0.50)
     )
+    approver = create_authenticated_principal(
+        principal_id="approver_officer",
+        role="lead_quant",
+        principal_type=PrincipalType.USER,
+        custom_permissions=[Permission.MODEL_APPROVAL, Permission.PROMOTION_AUTHORIZATION],
+    )
+    ControlledModelRegistry.approve_model("alpha_cand", "v2.0", approved_by=approver)
+    ControlledModelRegistry.approve_model("alpha_base", "v1.0", approved_by=approver)
 
     ledger = ExperimentLedger(ledger_file=Path(tempfile.mkdtemp()) / "test_ledger.json")
     service = ModelEvaluationService(ledger=ledger)
@@ -228,7 +241,7 @@ def test_promotion_rejects_unregistered_model():
     HoldoutDatasetRegistry.clear()
     ControlledModelRegistry.clear()
 
-    records = [{"timestamp": f"2026-01-{i+1:04d}", "features": {}, "actual_outcome": 1} for i in range(60)]
+    records = [{"timestamp": f"2026-01-{i+1:04d}", "features": {"alpha_signal": 0.5}, "actual_outcome": 1} for i in range(60)]
     HoldoutDatasetRegistry.register_dataset("ds_test_unreg", records=records, instrument_universe=["INFY"])
 
     service = ModelEvaluationService()
@@ -251,7 +264,7 @@ def test_holdout_repeated_evaluation_exhaustion_policy():
     HoldoutDatasetRegistry.clear()
     ControlledModelRegistry.clear()
 
-    records = [{"timestamp": f"2026-01-{i+1:04d}", "features": {}, "actual_outcome": 1} for i in range(60)]
+    records = [{"timestamp": f"2026-01-{i+1:04d}", "features": {"alpha_signal": 0.5}, "actual_outcome": 1} for i in range(60)]
     HoldoutDatasetRegistry.register_dataset(
         "ds_protected_holdout",
         records=records,
@@ -262,6 +275,14 @@ def test_holdout_repeated_evaluation_exhaustion_policy():
 
     ControlledModelRegistry.register_model("c_mod", "v1", SimpleCallableModel(lambda f: 0.6))
     ControlledModelRegistry.register_model("b_mod", "v0", SimpleCallableModel(lambda f: 0.5))
+    approver = create_authenticated_principal(
+        principal_id="approver_officer_2",
+        role="lead_quant",
+        principal_type=PrincipalType.USER,
+        custom_permissions=[Permission.MODEL_APPROVAL, Permission.PROMOTION_AUTHORIZATION],
+    )
+    ControlledModelRegistry.approve_model("c_mod", "v1", approved_by=approver)
+    ControlledModelRegistry.approve_model("b_mod", "v0", approved_by=approver)
 
     service = ModelEvaluationService(ledger=ExperimentLedger(ledger_file=Path(tempfile.mkdtemp()) / "l.json"))
 
@@ -278,9 +299,9 @@ def test_holdout_repeated_evaluation_exhaustion_policy():
 def test_holdout_registration_detects_chronological_violation():
     """Verify HoldoutDatasetRegistry rejects records that violate chronological order."""
     records = [
-        {"timestamp": "2026-01-05", "features": {}, "actual_outcome": 1},
-        {"timestamp": "2026-01-02", "features": {}, "actual_outcome": 0},  # Older than previous!
-    ] + [{"timestamp": f"2026-02-{i+1:02d}", "features": {}, "actual_outcome": 1} for i in range(50)]
+        {"timestamp": "2026-01-05", "features": {"alpha_signal": 0.5}, "actual_outcome": 1},
+        {"timestamp": "2026-01-02", "features": {"alpha_signal": 0.5}, "actual_outcome": 0},  # Older than previous!
+    ] + [{"timestamp": f"2026-02-{i+1:02d}", "features": {"alpha_signal": 0.5}, "actual_outcome": 1} for i in range(50)]
 
     with pytest.raises(ValueError, match="Chronological ordering violation"):
         HoldoutDatasetRegistry.register_dataset("ds_bad_chrono", records=records, instrument_universe=["RELIANCE"])

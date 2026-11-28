@@ -23,6 +23,21 @@ from backend.app.intelligence.probabilistic_engine import (
 logger = logging.getLogger(__name__)
 
 
+class HoldoutExhaustedError(Exception):
+    """Raised when an out-of-sample holdout dataset has exceeded its allowed evaluation budget."""
+    pass
+
+
+class SecurityError(Exception):
+    """Raised when a caller attempts an unauthorized or unsafe promotion action."""
+    pass
+
+
+class HoldoutTier(str):
+    FINAL_ACCEPTANCE_HOLDOUT = "FINAL_ACCEPTANCE_HOLDOUT"
+    DEVELOPMENT_VALIDATION = "DEVELOPMENT_VALIDATION"
+
+
 class FrozenHoldoutDataset(BaseModel):
     """Immutable registered holdout dataset for out-of-sample quantitative evaluation."""
     dataset_id: str
@@ -39,6 +54,9 @@ class FrozenHoldoutDataset(BaseModel):
     feature_generation_version: str = "v1"
     leakage_overlap_policy: str = "STRICT_CHRONOLOGICAL_NO_OVERLAP"
     records: List[Dict[str, Any]] = Field(default_factory=list)
+    tier: str = HoldoutTier.FINAL_ACCEPTANCE_HOLDOUT
+    evaluation_count: int = 0
+    max_allowed_evaluations: int = 3
     is_frozen: bool = True
 
     model_config = ConfigDict(extra="ignore")
@@ -60,31 +78,70 @@ class HoldoutDatasetRegistry:
         feature_generation_version: str = "v1",
         holdout_start: Optional[datetime] = None,
         holdout_end: Optional[datetime] = None,
+        tier: str = HoldoutTier.FINAL_ACCEPTANCE_HOLDOUT,
+        max_allowed_evaluations: int = 3,
     ) -> FrozenHoldoutDataset:
         """Register and freeze a holdout dataset, recomputing the SHA-256 hash strictly from records content."""
         if not records or len(records) < 50:
             raise ValueError(f"Holdout dataset must have >= 50 observations (got {len(records) if records else 0}).")
 
+        # Validate chronological order if timestamp present and sanitize numpy types
+        def _sanitize(o):
+            if hasattr(o, "item"):
+                return o.item()
+            if isinstance(o, dict):
+                return {k: _sanitize(v) for k, v in o.items()}
+            if isinstance(o, list):
+                return [_sanitize(v) for v in o]
+            return o
+
+        clean_records = [_sanitize(r) for r in records]
+
+        prev_ts = None
+        for i, rec in enumerate(clean_records):
+            ts = rec.get("timestamp") or rec.get("date") or rec.get("datetime")
+            if ts and prev_ts:
+                if str(ts) < str(prev_ts):
+                    raise ValueError(f"Chronological ordering violation at record {i}: {ts} < {prev_ts}")
+            if ts:
+                prev_ts = ts
+
         # Canonical hashing of actual records content
-        canonical_raw = json.dumps(records, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        canonical_raw = json.dumps(clean_records, sort_keys=True, separators=(",", ":")).encode("utf-8")
         computed_hash = hashlib.sha256(canonical_raw).hexdigest()
 
         frozen = FrozenHoldoutDataset(
             dataset_id=dataset_id,
             dataset_content_hash=computed_hash,
             instrument_universe=sorted(list(set(instrument_universe))),
-            observation_count=len(records),
+            observation_count=len(clean_records),
             target_definition=target_definition,
             forecast_horizon=forecast_horizon,
             holdout_start=holdout_start,
             holdout_end=holdout_end,
             source_provenance=source_provenance,
             feature_generation_version=feature_generation_version,
-            records=records,
+            records=clean_records,
+            tier=tier,
+            evaluation_count=0,
+            max_allowed_evaluations=max_allowed_evaluations,
             is_frozen=True,
         )
         cls._datasets[dataset_id] = frozen
         return frozen
+
+    @classmethod
+    def record_evaluation_attempt(cls, dataset_id: str, candidate_version: str) -> None:
+        """Track holdout evaluations to prevent repeated tuning and selection bias."""
+        ds = cls.get_dataset(dataset_id)
+        if not ds:
+            raise ValueError(f"Holdout dataset '{dataset_id}' not found.")
+        if ds.tier == HoldoutTier.FINAL_ACCEPTANCE_HOLDOUT and ds.evaluation_count >= ds.max_allowed_evaluations:
+            raise HoldoutExhaustedError(
+                f"Holdout dataset '{dataset_id}' has reached its maximum allowed evaluations ({ds.max_allowed_evaluations}). "
+                f"Repeated evaluation against a protected holdout creates selection bias and is prohibited."
+            )
+        ds.evaluation_count += 1
 
     @classmethod
     def get_dataset(cls, dataset_id: str) -> Optional[FrozenHoldoutDataset]:
@@ -239,7 +296,15 @@ class ExperimentLedger:
         candidate_artifact: ValidationArtifact,
         baseline_artifact: ValidationArtifact,
     ) -> ModelExperimentRecord:
-        """Promote a candidate model using verified, tamper-evident ValidationArtifacts."""
+        """Promote a candidate model using verified, tamper-evident ValidationArtifacts.
+        
+        Independently verifies:
+        1. Cryptographic HMAC-SHA-256 signatures with environment separation.
+        2. Registration of dataset in HoldoutDatasetRegistry.
+        3. Match of dataset content hashes against registered frozen ground truth.
+        4. Alignment of forecast horizons and target definitions.
+        5. Holdout non-inferiority and Brier improvement gates.
+        """
         cand_ok, cand_reason = verify_validation_artifact(candidate_artifact)
         base_ok, base_reason = verify_validation_artifact(baseline_artifact)
 
@@ -251,8 +316,26 @@ class ExperimentLedger:
         if candidate_artifact.dataset_content_hash != baseline_artifact.dataset_content_hash:
             raise ValueError("Candidate and baseline must be evaluated on the identical holdout dataset hash.")
 
+        # Independently verify dataset registration and content hash in registry
+        ds = HoldoutDatasetRegistry.get_dataset(candidate_artifact.dataset_id)
+        if not ds:
+            raise ValueError(
+                f"Candidate artifact dataset_id '{candidate_artifact.dataset_id}' is not registered in HoldoutDatasetRegistry. "
+                "Production promotion requires verified registered holdouts."
+            )
+
+        if candidate_artifact.dataset_content_hash != ds.dataset_content_hash:
+            raise ValueError(
+                f"Dataset content hash mismatch: artifact claims '{candidate_artifact.dataset_content_hash}' "
+                f"but registry holds '{ds.dataset_content_hash}'."
+            )
+            raise ValueError("Candidate and baseline must be evaluated on the identical holdout dataset hash.")
+
         if candidate_artifact.forecast_horizon != baseline_artifact.forecast_horizon:
             raise ValueError("Candidate and baseline forecast horizons must match.")
+
+        if candidate_artifact.target_definition != baseline_artifact.target_definition:
+            raise ValueError("Candidate and baseline target definitions must match.")
 
         return self.evaluate_and_register_candidate(
             candidate_version=candidate_artifact.model_version,
@@ -279,53 +362,11 @@ class ExperimentLedger:
         candidate_version: str = "echo-candidate-v1",
         baseline_version: str = "echo-baseline-v0",
     ) -> ModelExperimentRecord:
-        """Compute metrics directly from independent holdout prediction arrays, creating verified artifacts."""
-        import numpy as np
-
-        n = len(holdout_actuals)
-        if n < 50 or len(candidate_predictions) != n or len(baseline_predictions) != n:
-            raise ValueError(f"Holdout arrays must be equal length and >= 50 observations (got {n}).")
-
-        cand_p = np.clip(np.array(candidate_predictions, dtype=float), 1e-6, 1.0 - 1e-6)
-        base_p = np.clip(np.array(baseline_predictions, dtype=float), 1e-6, 1.0 - 1e-6)
-        y = np.array(holdout_actuals, dtype=int)
-
-        cand_brier = float(np.mean((cand_p - y) ** 2))
-        base_brier = float(np.mean((base_p - y) ** 2))
-
-        cand_log_loss = float(-np.mean(y * np.log(cand_p) + (1 - y) * np.log(1.0 - cand_p)))
-        base_log_loss = float(-np.mean(y * np.log(base_p) + (1 - y) * np.log(1.0 - base_p)))
-
-        cand_acc = float(np.mean((cand_p >= 0.5) == (y == 1)) * 100.0)
-        base_acc = float(np.mean((base_p >= 0.5) == (y == 1)) * 100.0)
-
-        cand_art = ValidationArtifact(
-            artifact_id=f"art_cand_{uuid.uuid4().hex[:12]}",
-            model_version=candidate_version,
-            dataset_id=f"holdout_{dataset_hash[:8]}",
-            dataset_content_hash=dataset_hash,
-            effective_sample_size=n,
-            brier_score=cand_brier,
-            log_loss=cand_log_loss,
-            directional_accuracy=cand_acc,
-            evaluation_window=evaluation_window,
+        """Unsafe caller-controlled array injection pathway. Strictly prohibited for production promotion."""
+        raise SecurityError(
+            "Caller-controlled prediction array injection is strictly prohibited for model promotion. "
+            "Evaluations must be executed through the controlled ModelEvaluationService."
         )
-        cand_art.artifact_signature = cand_art.compute_signature()
-
-        base_art = ValidationArtifact(
-            artifact_id=f"art_base_{uuid.uuid4().hex[:12]}",
-            model_version=baseline_version,
-            dataset_id=f"holdout_{dataset_hash[:8]}",
-            dataset_content_hash=dataset_hash,
-            effective_sample_size=n,
-            brier_score=base_brier,
-            log_loss=base_log_loss,
-            directional_accuracy=base_acc,
-            evaluation_window=evaluation_window,
-        )
-        base_art.artifact_signature = base_art.compute_signature()
-
-        return self.promote_from_evaluation_artifacts(cand_art, base_art)
 
     def list_experiments(self) -> List[ModelExperimentRecord]:
         return list(self._experiments)

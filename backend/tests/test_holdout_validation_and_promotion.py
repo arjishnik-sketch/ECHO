@@ -5,7 +5,16 @@ import numpy as np
 import tempfile
 from pathlib import Path
 
-from backend.app.intelligence.experiment_ledger import ExperimentLedger
+from backend.app.intelligence.experiment_ledger import (
+    ExperimentLedger,
+    HoldoutDatasetRegistry,
+    SecurityError,
+)
+from backend.app.intelligence.model_evaluation_service import (
+    ModelEvaluationService,
+    ControlledModelRegistry,
+    SimpleCallableModel,
+)
 from backend.app.intelligence.probabilistic_engine import (
     ValidationArtifact,
     calculate_forecast_calibration_metrics,
@@ -19,11 +28,23 @@ def test_experiment_ledger_relative_brier_improvement_rule():
     with tempfile.TemporaryDirectory() as tmpdir:
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
+        HoldoutDatasetRegistry.clear()
+        mock_records = [
+            {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": i}, "actual_outcome": i % 2}
+            for i in range(100)
+        ]
+        frozen_ds = HoldoutDatasetRegistry.register_dataset(
+            dataset_id="holdout_hash01",
+            records=mock_records,
+            instrument_universe=["NIFTY50"],
+            forecast_horizon="10d",
+        )
+
         base_art = ValidationArtifact(
             artifact_id="art_base_0",
             model_version="echo-baseline-v0",
             dataset_id="holdout_hash01",
-            dataset_content_hash="hash_01_verified_content_1234",
+            dataset_content_hash=frozen_ds.dataset_content_hash,
             effective_sample_size=100,
             brier_score=0.200,
             directional_accuracy=60.0,
@@ -36,7 +57,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         rec_injected = ledger.evaluate_and_register_candidate(
             candidate_version="echo-injected-v1",
             baseline_version="echo-baseline-v0",
-            dataset_hash="hash_01",
+            dataset_hash=frozen_ds.dataset_content_hash,
             evaluation_window="2026-06-01 to 2026-11-20",
             sample_size=100,
             candidate_brier=0.180,
@@ -54,7 +75,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             artifact_id="art_cand_marginal",
             model_version="echo-marginal-v1",
             dataset_id="holdout_hash01",
-            dataset_content_hash="hash_01_verified_content_1234",
+            dataset_content_hash=frozen_ds.dataset_content_hash,
             effective_sample_size=100,
             brier_score=0.199,  # 0.5% improvement
             directional_accuracy=60.0,
@@ -73,7 +94,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
             artifact_id="art_cand_superior",
             model_version="echo-superior-v2",
             dataset_id="holdout_hash01",
-            dataset_content_hash="hash_01_verified_content_1234",
+            dataset_content_hash=frozen_ds.dataset_content_hash,
             effective_sample_size=100,
             brier_score=0.190,  # 5.0% improvement
             directional_accuracy=61.0,  # non-inferior
@@ -88,25 +109,58 @@ def test_experiment_ledger_relative_brier_improvement_rule():
 
 
 def test_evaluate_from_holdout_dataset_arrays():
-    """Verify ExperimentLedger evaluates metrics directly from prediction arrays."""
+    """Verify ExperimentLedger rejects caller-controlled prediction arrays and requires ModelEvaluationService."""
     with tempfile.TemporaryDirectory() as tmpdir:
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
         np.random.seed(42)
         n = 80
         actuals = list(np.random.binomial(1, 0.55, n))
-        # Candidate has slightly better calibration towards actuals
         cand_preds = [0.8 if y == 1 else 0.2 for y in actuals]
         base_preds = [0.55] * n
 
-        rec = ledger.evaluate_from_holdout_dataset(
-            candidate_predictions=cand_preds,
-            baseline_predictions=base_preds,
-            holdout_actuals=actuals,
-            dataset_hash="sha256_holdout_data_abcdef123456",
-            evaluation_window="2026-01-01 to 2026-11-01",
-            candidate_version="cand-v1",
-            baseline_version="base-v0",
+        # Unsafe array injection MUST be rejected with SecurityError
+        with pytest.raises(SecurityError) as exc_info:
+            ledger.evaluate_from_holdout_dataset(
+                candidate_predictions=cand_preds,
+                baseline_predictions=base_preds,
+                holdout_actuals=actuals,
+                dataset_hash="sha256_holdout_data_abcdef123456",
+                evaluation_window="2026-01-01 to 2026-11-01",
+                candidate_version="cand-v1",
+                baseline_version="base-v0",
+            )
+        assert "Caller-controlled prediction array injection is strictly prohibited" in str(exc_info.value)
+
+        # Controlled evaluation service pipeline executes properly
+        HoldoutDatasetRegistry.clear()
+        ControlledModelRegistry.clear()
+
+        records = [
+            {"timestamp": f"2026-01-{i+1:04d}", "features": {"signal": 0.8 if y == 1 else 0.2}, "actual_outcome": int(y)}
+            for i, y in enumerate(actuals)
+        ]
+        HoldoutDatasetRegistry.register_dataset(
+            dataset_id="holdout_controlled_01",
+            records=records,
+            instrument_universe=["NIFTY50"],
+            forecast_horizon="10d",
+        )
+
+        ControlledModelRegistry.register_model(
+            "echo_cand", "v2", SimpleCallableModel(lambda feats: feats.get("signal", 0.5))
+        )
+        ControlledModelRegistry.register_model(
+            "echo_base", "v1", SimpleCallableModel(lambda feats: 0.55)
+        )
+
+        eval_service = ModelEvaluationService(ledger=ledger)
+        rec = eval_service.evaluate_and_promote(
+            candidate_model_id="echo_cand",
+            candidate_version="v2",
+            baseline_model_id="echo_base",
+            baseline_version="v1",
+            dataset_id="holdout_controlled_01",
         )
         assert rec.sample_size == 80
         assert rec.candidate_brier_score < rec.baseline_brier_score

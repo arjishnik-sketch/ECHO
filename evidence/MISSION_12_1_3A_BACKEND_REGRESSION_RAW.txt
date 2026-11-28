@@ -1,0 +1,97 @@
+================================================================================
+COMMAND: D:\AI\Projects\ECHO\backend\.venv\Scripts\python.exe -m pytest backend/tests
+WORKING_DIRECTORY: D:\AI\Projects\ECHO
+START_TIME_UTC: 2026-11-28T17:47:37.719201+00:00
+END_TIME_UTC: 2026-11-28T17:50:20.051743+00:00
+DURATION_SECONDS: 162.33
+EXIT_CODE: 0
+================================================================================
+
+--- STDOUT ---
+============================= test session starts =============================
+platform win32 -- Python 3.10.4, pytest-8.3.3, pluggy-1.7.0
+rootdir: D:\AI\Projects\ECHO
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.12.4, asyncio-0.24.0
+asyncio: mode=strict, default_loop_scope=function
+collected 248 items
+
+backend\tests\test_analogue_api.py ......                                [  2%]
+backend\tests\test_analogue_engine.py ......                             [  4%]
+backend\tests\test_backtesting.py ...                                    [  6%]
+backend\tests\test_candles.py ..                                         [  6%]
+backend\tests\test_corporate_disclosures_and_contradictions.py ....      [  8%]
+backend\tests\test_disclosure_integrity_adversarial.py ....              [ 10%]
+backend\tests\test_experiment_ledger.py .                                [ 10%]
+backend\tests\test_features.py .......                                   [ 13%]
+backend\tests\test_fixture_isolation_adversarial.py .....                [ 15%]
+backend\tests\test_forecasting_and_modes_a_b.py ...                      [ 16%]
+backend\tests\test_fundamental_integrity_adversarial.py .....            [ 18%]
+backend\tests\test_fundamental_intelligence.py ....                      [ 20%]
+backend\tests\test_health.py .                                           [ 20%]
+backend\tests\test_historical_replay.py ......                           [ 22%]
+backend\tests\test_holdout_validation_and_promotion.py ....              [ 24%]
+backend\tests\test_instruments.py ....                                   [ 26%]
+backend\tests\test_markets.py .                                          [ 26%]
+backend\tests\test_mission11_market_data.py .........                    [ 30%]
+backend\tests\test_mission_12_1_3_adversarial.py ..................      [ 37%]
+backend\tests\test_mission_12_1_3a_trust_boundary.py ................... [ 45%]
+.......                                                                  [ 47%]
+backend\tests\test_multi_timeframe_and_volume_profile.py ....            [ 49%]
+backend\tests\test_news_and_evidence_fusion.py ...                       [ 50%]
+backend\tests\test_prediction_validation.py .........                    [ 54%]
+backend\tests\test_probabilistic_and_ledger_adversarial.py .....         [ 56%]
+backend\tests\test_provenance_and_fixture_isolation.py ...               [ 57%]
+backend\tests\test_provider.py ..                                        [ 58%]
+backend\tests\test_provider_qualification.py ..........                  [ 62%]
+backend\tests\test_provider_switcher.py ........                         [ 65%]
+backend\tests\test_realtime_streaming.py ............                    [ 70%]
+backend\tests\test_research_envelopes.py .......                         [ 73%]
+backend\tests\test_scanner.py .........                                  [ 77%]
+backend\tests\test_scheduler_e2e_acceptance.py ......                    [ 79%]
+backend\tests\test_security.py ...                                       [ 80%]
+backend\tests\test_signals.py .....                                      [ 82%]
+backend\tests\test_synthetic_isolation.py ........                       [ 85%]
+backend\tests\test_timezone_and_coverage_reconciliation.py ...           [ 87%]
+backend\tests\test_unified_intelligence.py ..........                    [ 91%]
+backend\tests\test_universe_indexing.py .........                        [ 94%]
+backend\tests\test_validation_audit.py .........                         [ 98%]
+backend\tests\test_wp0_operational_scope_and_integrity.py ....           [100%]
+
+============================== warnings summary ===============================
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+backend/tests/test_scanner.py: 10 warnings
+backend/tests/test_synthetic_isolation.py: 1 warning
+backend/tests/test_wp0_operational_scope_and_integrity.py: 1 warning
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\main.py:1114: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn('The `dict` method is deprecated; use `model_dump` instead.', category=PydanticDeprecatedSince20)
+
+backend/tests/test_signals.py::test_signal_api_endpoints
+  D:\AI\Projects\ECHO\backend\app\analogue\service.py:243: RuntimeWarning: Mean of empty slice
+    col_means = np.nanmean(cand_matrix, axis=0)
+
+backend/tests/test_signals.py::test_signal_api_endpoints
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\numpy\lib\_nanfunctions_impl.py:2053: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\main.py:1269: PydanticDeprecatedSince20: The `construct` method is deprecated; use `model_construct` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 248 passed, 23 warnings in 158.02s (0:02:38) =================
+
+
+--- STDERR ---
+
+================================================================================

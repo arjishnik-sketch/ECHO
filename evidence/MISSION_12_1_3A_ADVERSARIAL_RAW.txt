@@ -1,0 +1,78 @@
+================================================================================
+COMMAND: D:\AI\Projects\ECHO\backend\.venv\Scripts\python.exe -m pytest backend/tests/test_mission_12_1_3a_trust_boundary.py backend/tests/test_mission_12_1_3_adversarial.py -v
+WORKING_DIRECTORY: D:\AI\Projects\ECHO
+START_TIME_UTC: 2026-11-28T17:47:02.134474+00:00
+END_TIME_UTC: 2026-11-28T17:47:06.686660+00:00
+DURATION_SECONDS: 4.55
+EXIT_CODE: 0
+================================================================================
+
+--- STDOUT ---
+============================= test session starts =============================
+platform win32 -- Python 3.10.4, pytest-8.3.3, pluggy-1.7.0 -- D:\AI\Projects\ECHO\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\AI\Projects\ECHO
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.12.4, asyncio-0.24.0
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 44 items
+
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_production_startup_fails_when_signing_key_missing PASSED [  2%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_production_startup_fails_when_signing_key_is_weak PASSED [  4%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_production_startup_rejects_former_insecure_dev_key PASSED [  6%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_test_signing_key_rejected_by_production_verifier PASSED [  9%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_key_rotation_preserves_historical_verification PASSED [ 11%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_direct_prediction_array_injection_prohibited PASSED [ 13%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_controlled_evaluation_service_generates_internal_predictions_and_promotes PASSED [ 15%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_promotion_rejects_unregistered_model PASSED [ 18%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_holdout_repeated_evaluation_exhaustion_policy PASSED [ 20%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_holdout_registration_detects_chronological_violation PASSED [ 22%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_fx_conversion_rejects_missing_rate PASSED [ 25%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_fx_conversion_rejects_missing_timestamp PASSED [ 27%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_fx_conversion_rejects_future_timestamp PASSED [ 29%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_fx_conversion_rejects_invalid_numeric_rates PASSED [ 31%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_fx_conversion_inr_identity_and_valid_usd PASSED [ 34%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_news_engine_quarantines_future_timestamps PASSED [ 36%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_news_engine_undated_news_excluded_from_pit_scoring PASSED [ 38%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_news_engine_uses_source_quality_registry_and_rejects_hardcoded_fallback PASSED [ 40%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_disclosure_distinguishes_hashes_and_verification_state PASSED [ 43%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_document_download_verification_returns_unavailable_on_invalid_url PASSED [ 45%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_rejects_boolean_inputs PASSED [ 47%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_rejects_floating_point_counts PASSED [ 50%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_rejects_non_positive_trials PASSED [ 52%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_rejects_invalid_success_counts PASSED [ 54%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_rejects_invalid_confidence_levels PASSED [ 56%]
+backend/tests/test_mission_12_1_3a_trust_boundary.py::test_wilson_interval_exact_boundaries PASSED [ 59%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_f_score_rejection_missing_cfo PASSED [ 61%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_f_score_rejection_missing_prior_roa PASSED [ 63%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_f_score_rejection_missing_gross_margin_ebitda_substitution_rejected PASSED [ 65%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_altman_z_score_rejection_ebitda_without_ebit PASSED [ 68%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_altman_z_score_rejection_debt_without_total_liabilities PASSED [ 70%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_altman_banking_sector_exemption PASSED [ 72%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_fundamental_health_insufficient_data_rejection PASSED [ 75%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_currency_normalization_usd_and_unsupported PASSED [ 77%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_validation_artifact_blank_and_missing_signature_rejected PASSED [ 79%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_validation_artifact_untrusted_key_id_rejected PASSED [ 81%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_validation_artifact_hmac_tamper_evidence PASSED [ 84%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_validation_artifact_unsupported_schema_rejected PASSED [ 86%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_frozen_holdout_registry_hash_recomputed_from_content PASSED [ 88%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_ledger_promotion_requires_matching_dataset_content_hash PASSED [ 90%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_wilson_interval_event_counts_and_boundaries PASSED [ 93%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_news_missing_timestamp_not_defaulted_to_now PASSED [ 95%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_bse_provider_403_returns_blocked_status PASSED [ 97%]
+backend/tests/test_mission_12_1_3_adversarial.py::test_disclosure_unclassified_category_not_defaulted_to_board_meeting PASSED [100%]
+
+============================== warnings summary ===============================
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 44 passed, 3 warnings in 0.69s ========================
+
+
+--- STDERR ---
+
+================================================================================

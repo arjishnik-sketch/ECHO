@@ -176,8 +176,14 @@ def test_fundamental_health_insufficient_data_rejection():
 
 def test_currency_normalization_usd_and_unsupported():
     """Verify currency normalization converts USD to INR Crores accurately and rejects unknown currencies."""
-    # USD 1,000,000,000 ($1B) at 84.50 FX = 8,450 Cr INR
-    val, meta = normalize_financial_amount(1_000_000_000, source_currency="USD", fx_rate=84.50)
+    # USD 1,000,000,000 ($1B) at 84.50 FX = 8,450 Cr INR with explicit timestamp and source
+    val, meta = normalize_financial_amount(
+        1_000_000_000,
+        source_currency="USD",
+        fx_rate=84.50,
+        fx_timestamp=datetime.now(timezone.utc),
+        fx_source="RBI_REFERENCE",
+    )
     assert val == 8450.0
     assert meta["source_currency"] == "USD"
     assert meta["fx_rate"] == 84.50

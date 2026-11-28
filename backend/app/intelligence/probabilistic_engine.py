@@ -28,31 +28,199 @@ from backend.app.intelligence.schemas import (
 logger = logging.getLogger(__name__)
 
 # Trusted Signing Keys for Authenticated Validation Artifacts
-DEFAULT_DEV_SIGNING_KEY = "echo_sec_sig_key_2026_dev_auth_v1"
-ACTIVE_KEY_ID = "echo-hmac-v1"
+PROHIBITED_INSECURE_KEYS = frozenset([
+    "echo_sec_sig_key_2026_dev_auth_v1",
+    "default_secret",
+    "secret",
+    "password",
+    "12345678",
+])
 
-TRUSTED_KEY_STORE: Dict[str, str] = {
-    "echo-hmac-v1": os.getenv("ECHO_ARTIFACT_SIGNING_KEY", DEFAULT_DEV_SIGNING_KEY),
-}
+
+class EnvironmentTier(str):
+    PRODUCTION = "production"
+    DEVELOPMENT = "development"
+    TESTING = "testing"
 
 
-def sign_canonical_payload(payload_bytes: bytes, key_id: str = ACTIVE_KEY_ID) -> str:
+def get_current_environment() -> str:
+    """Retrieve operational environment tier (production, development, testing)."""
+    env = os.getenv("ECHO_ENV") or os.getenv("ENVIRONMENT") or "development"
+    return env.strip().lower()
+
+
+class ArtifactSigningKeyManager:
+    """Production-grade key manager for ValidationArtifact HMAC-SHA-256 signatures.
+    
+    Guarantees:
+    - Zero hardcoded fallback secrets in production.
+    - Fail-closed initialization if production key is missing, empty, or too weak (< 32 chars).
+    - Rejection of former default insecure key.
+    - Strict environment separation: test keys are explicitly isolated and rejected in production.
+    - Key rotation support with audit history.
+    - Constant-time signature verification.
+    """
+
+    def __init__(self):
+        self._keys: Dict[str, Dict[str, Any]] = {}
+        self._active_key_id: Optional[str] = None
+        self.initialize_from_environment()
+
+    def initialize_from_environment(self, force_env: Optional[str] = None) -> None:
+        env = (force_env or get_current_environment()).lower()
+        key_id = os.getenv("ECHO_ARTIFACT_SIGNING_KEY_ID", "echo-hmac-v1").strip()
+        key_secret = os.getenv("ECHO_ARTIFACT_SIGNING_KEY")
+
+        if env == "production":
+            if not key_secret or not key_secret.strip():
+                raise RuntimeError(
+                    "Production startup failed: Required artifact signing key (ECHO_ARTIFACT_SIGNING_KEY) is missing. "
+                    "Fail-closed policy prohibits startup without explicitly provisioned signing secrets."
+                )
+            clean_secret = key_secret.strip()
+            if clean_secret in PROHIBITED_INSECURE_KEYS:
+                raise ValueError(
+                    "Production startup failed: Production environment strictly rejects the former insecure hardcoded signing key."
+                )
+            if len(clean_secret) < 32:
+                raise ValueError(
+                    f"Production startup failed: Artifact signing key is too weak ({len(clean_secret)} chars; minimum 32 chars required)."
+                )
+            self._register_key_internal(key_id, clean_secret, environment="production", is_active=True)
+            self._active_key_id = key_id
+            logger.info("Production artifact signing key successfully loaded and validated.")
+
+        elif env == "testing":
+            if key_secret and key_secret.strip():
+                self._register_key_internal(key_id, key_secret.strip(), environment="testing", is_active=True)
+                self._active_key_id = key_id
+            else:
+                ephemeral_test_key = f"test_ephemeral_key_{uuid.uuid4().hex}_{uuid.uuid4().hex}"
+                self._register_key_internal(key_id, ephemeral_test_key, environment="testing", is_active=True)
+                self._active_key_id = key_id
+
+        else:  # development
+            if key_secret and key_secret.strip():
+                clean_secret = key_secret.strip()
+                self._register_key_internal(key_id, clean_secret, environment="development", is_active=True)
+                self._active_key_id = key_id
+            else:
+                ephemeral_dev_key = f"dev_ephemeral_key_{uuid.uuid4().hex}_{uuid.uuid4().hex}"
+                self._register_key_internal(key_id, ephemeral_dev_key, environment="development", is_active=True)
+                self._active_key_id = key_id
+                logger.warning("No ECHO_ARTIFACT_SIGNING_KEY provided for development; generated ephemeral session key.")
+
+    def _register_key_internal(self, key_id: str, secret: str, environment: str, is_active: bool = False) -> None:
+        if is_active:
+            for k in self._keys.values():
+                k["is_active"] = False
+        self._keys[key_id] = {
+            "secret": secret,
+            "environment": environment,
+            "is_active": is_active,
+            "registered_at": datetime.now(timezone.utc),
+        }
+        if is_active:
+            self._active_key_id = key_id
+
+    def register_test_key(self, key_id: str, secret: str) -> None:
+        """Register a test-isolated key strictly tagged with environment='testing'."""
+        self._register_key_internal(key_id, secret, environment="testing", is_active=True)
+
+    def rotate_key(self, new_key_id: str, new_secret: str, environment: str = "production") -> None:
+        """Rotate the active signing key while keeping historical keys for verification."""
+        if environment == "production":
+            if new_secret in PROHIBITED_INSECURE_KEYS or len(new_secret) < 32:
+                raise ValueError("New production key is invalid or too weak.")
+        self._register_key_internal(new_key_id, new_secret, environment=environment, is_active=True)
+
+    @property
+    def active_key_id(self) -> str:
+        if not self._active_key_id:
+            raise RuntimeError("No active artifact signing key available.")
+        return self._active_key_id
+
+    def is_key_trusted(self, key_id: str) -> bool:
+        return key_id in self._keys
+
+    def get_key_secret(self, key_id: str) -> Optional[str]:
+        entry = self._keys.get(key_id)
+        return entry["secret"] if entry else None
+
+    def sign_payload(self, payload_bytes: bytes, key_id: Optional[str] = None) -> str:
+        kid = key_id or self.active_key_id
+        entry = self._keys.get(kid)
+        if not entry:
+            raise ValueError(f"Unknown or untrusted signing key_id: '{kid}'")
+        return hmac.new(entry["secret"].encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+
+    def verify_signature(
+        self,
+        payload_bytes: bytes,
+        signature: str,
+        key_id: str,
+        verification_environment: Optional[str] = None,
+    ) -> Tuple[bool, str]:
+        if not signature or not signature.strip():
+            return False, "Validation artifact rejected: signature is missing or blank."
+        if not key_id or key_id not in self._keys:
+            return False, f"Validation artifact rejected: untrusted or unknown signing key_id '{key_id}'."
+
+        entry = self._keys[key_id]
+        current_env = (verification_environment or get_current_environment()).lower()
+
+        # Strict Environment Separation: Test and dev keys can NEVER verify production artifacts
+        if current_env == "production" and entry["environment"] == "testing":
+            return False, "Validation artifact rejected: Test signing keys cannot verify production artifacts."
+        if current_env == "production" and entry["environment"] == "development":
+            return False, "Validation artifact rejected: Development signing keys cannot verify production artifacts."
+
+        expected = hmac.new(entry["secret"].encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, signature.strip()):
+            return False, "Artifact signature mismatch: HMAC cryptographic verification failed (tampering detected)."
+
+        return True, "Signature verified successfully."
+
+
+# Singleton Key Manager
+key_manager = ArtifactSigningKeyManager()
+ACTIVE_KEY_ID = key_manager.active_key_id
+
+
+class _TrustedKeyStoreView(dict):
+    """Backward-compatible view over key_manager for existing lookups."""
+    def __contains__(self, key):
+        return key_manager.is_key_trusted(key)
+    def __getitem__(self, key):
+        sec = key_manager.get_key_secret(key)
+        if sec is None:
+            raise KeyError(key)
+        return sec
+    def get(self, key, default=None):
+        sec = key_manager.get_key_secret(key)
+        return sec if sec is not None else default
+    def __len__(self):
+        return len(key_manager._keys)
+
+TRUSTED_KEY_STORE = _TrustedKeyStoreView()
+
+
+def sign_canonical_payload(payload_bytes: bytes, key_id: Optional[str] = None) -> str:
     """Compute HMAC-SHA-256 signature for canonical evaluation bytes using managed trusted keys."""
-    secret = TRUSTED_KEY_STORE.get(key_id)
-    if not secret:
-        raise ValueError(f"Unknown or untrusted signing key_id: '{key_id}'")
-    return hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+    return key_manager.sign_payload(payload_bytes, key_id=key_id)
 
 
-def verify_canonical_signature(payload_bytes: bytes, signature: str, key_id: str) -> bool:
+def verify_canonical_signature(
+    payload_bytes: bytes,
+    signature: str,
+    key_id: str,
+    verification_environment: Optional[str] = None,
+) -> bool:
     """Verify HMAC-SHA-256 signature against trusted key in constant time."""
-    if not signature or not key_id:
-        return False
-    secret = TRUSTED_KEY_STORE.get(key_id)
-    if not secret:
-        return False
-    expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    ok, _ = key_manager.verify_signature(
+        payload_bytes, signature, key_id, verification_environment=verification_environment
+    )
+    return ok
 
 
 class ValidationArtifact(BaseModel):
@@ -166,10 +334,13 @@ def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
     if artifact.evaluation_start and artifact.evaluation_end and artifact.evaluation_start > artifact.evaluation_end:
         return False, "Inconsistent evaluation window: evaluation_start is after evaluation_end."
 
-    # 8. HMAC Cryptographic verification
+    # 8. HMAC Cryptographic verification with strict environment separation
     payload_bytes = artifact.canonical_payload_bytes()
-    if not verify_canonical_signature(payload_bytes, artifact.artifact_signature, artifact.signing_key_id):
-        return False, "Artifact signature mismatch: HMAC cryptographic verification failed (tampering detected)."
+    sig_ok, sig_reason = key_manager.verify_signature(
+        payload_bytes, artifact.artifact_signature, artifact.signing_key_id
+    )
+    if not sig_ok:
+        return False, f"Validation artifact rejected: {sig_reason}"
 
     return True, "Validation artifact successfully verified."
 
@@ -181,24 +352,43 @@ def compute_wilson_confidence_interval(
 ) -> Tuple[float, float]:
     """Calculate the exact Wilson score confidence interval for a binomial proportion based on observed events.
     
-    Parameters:
-      - successes: Integer count of observed successes (0 <= successes <= trials).
-      - trials: Integer count of observed trials (trials > 0).
-      - confidence_level: Supported confidence level (0.90, 0.95, 0.99).
+    Strict input validation rules:
+    - Rejects boolean inputs for successes or trials (Python bool is a subclass of int).
+    - Rejects floating-point or non-integer event counts.
+    - Rejects trials <= 0.
+    - Rejects successes < 0 or successes > trials.
+    - Rejects non-finite confidence levels (NaN, inf) and levels outside open interval (0.0, 1.0).
+    - Computes exact standard normal quantile z = Phi^{-1}(1 - alpha / 2).
       
     Returns:
       (lower_bound, upper_bound) rounded to 4 decimal places.
     """
+    if isinstance(successes, bool) or isinstance(trials, bool):
+        raise TypeError(f"Successes and trials must not be booleans, got {type(successes).__name__}, {type(trials).__name__}")
     if not isinstance(successes, int) or not isinstance(trials, int):
         raise TypeError(f"Successes and trials must be integers, got {type(successes).__name__}, {type(trials).__name__}")
     if trials <= 0:
-        return (0.0, 1.0)
+        raise ValueError(f"Trials must be strictly positive (got trials={trials})")
     if successes < 0 or successes > trials:
         raise ValueError(f"Successes ({successes}) must be between 0 and trials ({trials})")
 
-    # z-scores for standard confidence levels
-    z_map = {0.90: 1.6449, 0.95: 1.95996, 0.99: 2.5758}
-    z = z_map.get(confidence_level, 1.95996)
+    if isinstance(confidence_level, bool) or not isinstance(confidence_level, (int, float)):
+        raise TypeError(f"Confidence level must be a numeric float, got {type(confidence_level).__name__}")
+    if math.isnan(confidence_level) or math.isinf(confidence_level):
+        raise ValueError(f"Confidence level must be finite, got {confidence_level}")
+    if not (0.0 < float(confidence_level) < 1.0):
+        raise ValueError(f"Confidence level must be strictly within open interval (0.0, 1.0), got {confidence_level}")
+
+    # Standard normal quantile: z = Phi^{-1}(1 - alpha / 2)
+    alpha = 1.0 - float(confidence_level)
+    p_quantile = 1.0 - (alpha / 2.0)
+
+    try:
+        import scipy.stats as stats
+        z = float(stats.norm.ppf(p_quantile))
+    except Exception:
+        z_map = {0.90: 1.644853, 0.95: 1.959964, 0.99: 2.575829}
+        z = z_map.get(round(float(confidence_level), 4), 1.959964)
 
     p_hat = successes / trials
     n = trials

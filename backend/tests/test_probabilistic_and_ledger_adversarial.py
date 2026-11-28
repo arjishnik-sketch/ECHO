@@ -15,7 +15,10 @@ from backend.app.intelligence.probabilistic_engine import (
     compute_target_probabilities,
     generate_multi_horizon_distribution,
 )
-from backend.app.intelligence.experiment_ledger import ExperimentLedger
+from backend.app.intelligence.experiment_ledger import (
+    ExperimentLedger,
+    HoldoutDatasetRegistry,
+)
 
 
 def test_wilson_ci_degrees_of_freedom_no_default_150():
@@ -144,11 +147,23 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
     with tempfile.TemporaryDirectory() as tmpdir:
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
+        HoldoutDatasetRegistry.clear()
+        records = [
+            {"timestamp": f"2026-01-{i+1:04d}", "features": {"f": i}, "actual_outcome": i % 2}
+            for i in range(100)
+        ]
+        ds = HoldoutDatasetRegistry.register_dataset(
+            dataset_id="ds_test",
+            records=records,
+            instrument_universe=["NIFTY50"],
+            forecast_horizon="10d",
+        )
+
         base_art = ValidationArtifact(
             artifact_id="art_base",
             model_version="echo-v0",
             dataset_id="ds_test",
-            dataset_content_hash="sha256_content_identical_1234",
+            dataset_content_hash=ds.dataset_content_hash,
             effective_sample_size=100,
             brier_score=0.200,
             directional_accuracy=65.0,
@@ -161,7 +176,7 @@ def test_experiment_ledger_strict_accuracy_non_inferiority():
             artifact_id="art_cand",
             model_version="echo-v1",
             dataset_id="ds_test",
-            dataset_content_hash="sha256_content_identical_1234",
+            dataset_content_hash=ds.dataset_content_hash,
             effective_sample_size=100,
             brier_score=0.185,  # 7.5% improvement
             directional_accuracy=64.8,  # Inferior!

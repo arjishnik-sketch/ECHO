@@ -5,9 +5,10 @@ cash flows, and balance sheet indicators for Indian equities from authentic prov
 with explicit missing-data handling, point-in-time filing date tagging, and provenance records.
 """
 
+import math
 import logging
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Dict, Optional, Any, Tuple, List
 
 import yfinance as yf
@@ -27,51 +28,113 @@ def normalize_financial_amount(
     source_currency: str = "INR",
     target_currency: str = "INR",
     fx_rate: Optional[float] = None,
+    fx_timestamp: Optional[datetime] = None,
+    fx_source: Optional[str] = None,
 ) -> Tuple[Optional[float], Dict[str, Any]]:
-    """Convert raw monetary amounts into INR Crores with explicit FX source and unit auditing.
+    """Convert raw monetary amounts into INR Crores with strict FX rate, timestamp, and source auditing.
+    
+    Rules:
+    - Never uses hardcoded fallback FX rates (e.g. 84.50).
+    - Requires an explicit positive, finite FX rate for cross-currency conversion.
+    - Requires an explicit, non-future FX observation timestamp.
+    - Requires an explicit FX source identifier.
+    - Preserves original amount, normalized amount, conversion factor, and audit metadata.
     
     1 INR Crore = 10,000,000 INR
     """
     if value_raw is None:
-        return None, {"status": "MISSING"}
+        return None, {"status": "MISSING", "error": "Raw amount is None"}
 
     norm_src_curr = (source_currency or "INR").upper().strip()
     norm_tgt_curr = (target_currency or "INR").upper().strip()
 
-    if norm_src_curr == "INR":
+    if norm_src_curr == "INR" and norm_tgt_curr == "INR":
         converted = value_raw / 1e7
         metadata = {
+            "status": "SUCCESS",
             "source_currency": "INR",
             "target_currency": "INR",
+            "original_amount": value_raw,
+            "normalized_amount": round(converted, 4),
             "source_unit": "RAW_INR",
             "target_unit": "INR_CRORE",
             "conversion_factor": 1e-7,
             "fx_rate": 1.0,
             "fx_source": "DIRECT_DOMESTIC_INR",
+            "fx_observation_timestamp": None,
         }
-        return round(converted, 2), metadata
+        return round(converted, 4), metadata
 
-    if norm_src_curr == "USD":
-        effective_fx = fx_rate if (fx_rate is not None and fx_rate > 0) else 84.50
+    if norm_src_curr == "USD" and norm_tgt_curr == "INR":
+        # Validate FX rate
+        if fx_rate is None or not isinstance(fx_rate, (int, float)) or math.isnan(fx_rate) or math.isinf(fx_rate) or fx_rate <= 0:
+            return None, {
+                "status": "CONVERSION_FAILED_INVALID_FX_RATE",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": "Cross-currency conversion requires explicit positive finite FX rate.",
+            }
+
+        # Validate FX timestamp
+        if fx_timestamp is None:
+            return None, {
+                "status": "CONVERSION_FAILED_MISSING_FX_TIMESTAMP",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": "Cross-currency conversion requires explicit FX observation timestamp.",
+            }
+
+        now_utc = datetime.now(timezone.utc)
+        fx_dt = fx_timestamp if isinstance(fx_timestamp, datetime) else datetime.fromisoformat(str(fx_timestamp).replace("Z", "+00:00"))
+        if fx_dt.tzinfo is None:
+            fx_dt = fx_dt.replace(tzinfo=timezone.utc)
+
+        if fx_dt > now_utc + timedelta(minutes=5):
+            return None, {
+                "status": "CONVERSION_FAILED_FUTURE_FX_TIMESTAMP",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": f"FX observation timestamp ({fx_dt.isoformat()}) is in the future.",
+            }
+
+        # Validate FX source
+        if not fx_source or not str(fx_source).strip():
+            return None, {
+                "status": "CONVERSION_FAILED_MISSING_FX_SOURCE",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": "Cross-currency conversion requires explicit FX source identifier.",
+            }
+
+        effective_fx = float(fx_rate)
         inr_val = value_raw * effective_fx
         converted = inr_val / 1e7
         metadata = {
+            "status": "SUCCESS",
             "source_currency": "USD",
             "target_currency": "INR",
+            "original_amount": value_raw,
+            "normalized_amount": round(converted, 4),
             "source_unit": "RAW_USD",
             "target_unit": "INR_CRORE",
             "conversion_factor": (effective_fx / 1e7),
             "fx_rate": effective_fx,
-            "fx_source": "RBI_REF_BENCHMARK" if fx_rate is None else "CALLER_SUPPLIED",
-            "fx_observation_timestamp": datetime.now(timezone.utc).isoformat(),
+            "fx_source": str(fx_source).strip(),
+            "fx_observation_timestamp": fx_dt.isoformat(),
         }
-        return round(converted, 2), metadata
+        return round(converted, 4), metadata
 
     # Other / unhandled currency without FX: do not silently assume INR
     metadata = {
         "status": "UNSUPPORTED_CURRENCY_CONVERSION",
         "source_currency": norm_src_curr,
         "target_currency": norm_tgt_curr,
+        "original_amount": value_raw,
+        "error": f"Unsupported currency conversion from {norm_src_curr} to {norm_tgt_curr}",
     }
     return None, metadata
 

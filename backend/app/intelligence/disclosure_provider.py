@@ -14,7 +14,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from enum import Enum
 from zoneinfo import ZoneInfo
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 
 from backend.app.intelligence.provenance import (
     ProvenanceRecord,
@@ -39,6 +39,36 @@ class ProviderFetchStatus(str, Enum):
     NETWORK_ERROR = "NETWORK_ERROR"
     SCHEMA_ERROR = "SCHEMA_ERROR"
     PARSE_ERROR = "PARSE_ERROR"
+
+
+class DisclosureVerificationState(str, Enum):
+    ORIGINAL_DOCUMENT_VERIFIED = "ORIGINAL_DOCUMENT_VERIFIED"
+    LISTING_RECORD_VERIFIED = "LISTING_RECORD_VERIFIED"
+    ORIGINAL_DOCUMENT_UNAVAILABLE = "ORIGINAL_DOCUMENT_UNAVAILABLE"
+    PROVENANCE_PARTIAL = "PROVENANCE_PARTIAL"
+    PROVENANCE_UNVERIFIED = "PROVENANCE_UNVERIFIED"
+    BLOCKED_EXTERNAL_DEPENDENCY = "BLOCKED_EXTERNAL_DEPENDENCY"
+
+
+def download_and_verify_document(
+    doc_url: Optional[str],
+    timeout_seconds: int = 5,
+) -> Tuple[Optional[str], DisclosureVerificationState, int]:
+    """Retrieve original announcement document bytes, compute SHA-256 hash, and verify document integrity."""
+    if not doc_url or not isinstance(doc_url, str) or not doc_url.startswith("http"):
+        return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
+    try:
+        req = urllib.request.Request(
+            doc_url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36"}
+        )
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+            content = resp.read()
+            doc_hash = hashlib.sha256(content).hexdigest()
+            return doc_hash, DisclosureVerificationState.ORIGINAL_DOCUMENT_VERIFIED, len(content)
+    except Exception as exc:
+        logger.warning(f"Failed to fetch original document from {doc_url}: {exc}")
+        return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
 
 
 def calculate_disclosure_materiality(category: str) -> float:
@@ -130,13 +160,16 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     if not pub_dt_utc:
                         pub_dt_utc = None
 
-                    doc_url = item.get("attFilePath") or f"https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol={clean_sym}"
+                    raw_att = item.get("attFilePath")
+                    doc_url = raw_att.strip() if (raw_att and isinstance(raw_att, str) and raw_att.strip()) else None
+                    has_document = doc_url is not None
                     unique_key = f"{clean_sym}_{an_dt_str}_{desc[:30]}"
                     item_id = hashlib.sha256(unique_key.encode("utf-8")).hexdigest()[:16]
 
-                    # Individual announcement payload hash (never reuse batch response hash)
-                    individual_payload_hash = sha256_canonical_json(item)
-                    doc_url_hash = hashlib.sha256(doc_url.encode("utf-8")).hexdigest()
+                    # Distinct hash types: listing item hash, listing response hash, original document hash
+                    listing_item_hash = sha256_canonical_json(item)
+                    listing_response_hash = raw_hash
+                    original_document_hash = None  # None until original document bytes are downloaded and verified
 
                     # Classify category - unclassified if no regulatory pattern matches
                     desc_lower = desc.lower()
@@ -159,6 +192,13 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     materiality = calculate_disclosure_materiality(cat)
                     confidence = calculate_extraction_confidence(item)
 
+                    verif_state = (
+                        DisclosureVerificationState.LISTING_RECORD_VERIFIED
+                        if has_document
+                        else DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE
+                    )
+
+                    # Provenance explicitly reflects that original document is not yet downloaded
                     provenance = ProvenanceRecord(
                         record_id=f"prov_nse_disc_{item_id}",
                         symbol=clean_sym,
@@ -168,13 +208,16 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         original_publication_timestamp=pub_dt_utc,
                         source_timestamp=pub_dt_utc,
                         retrieval_timestamp=datetime.now(timezone.utc),
-                        quality_status=DataQualityStatus.VERIFIED,
-                        verification_status=VerificationStatus.VERIFIED,
-                        original_payload_hash=individual_payload_hash,
+                        quality_status=DataQualityStatus.PARTIAL,
+                        verification_status=VerificationStatus.PROVISIONAL,
+                        original_payload_hash=listing_item_hash,
                         provider_response_metadata={
                             "http_status": resp.status,
-                            "batch_response_hash": raw_hash,
-                            "document_url_hash": doc_url_hash,
+                            "listing_item_hash": listing_item_hash,
+                            "listing_response_hash": listing_response_hash,
+                            "original_document_hash": original_document_hash,
+                            "verification_state": verif_state.value,
+                            "original_document_verified": False,
                             "source_timezone": "Asia/Kolkata",
                             "source_timestamp_raw": an_dt_str,
                             "classifier_version": "RuleBasedDisclosureClassifier_v2.0",
@@ -187,17 +230,23 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         "category": cat,
                         "source": "NSE Corporate Announcements (Live API)",
                         "document_url": doc_url,
+                        "document_status": "ORIGINAL_DOCUMENT_AVAILABLE" if has_document else "ORIGINAL_DOCUMENT_UNAVAILABLE",
+                        "original_document_verified": False,
+                        "verification_state": verif_state.value,
+                        "listing_item_hash": listing_item_hash,
+                        "listing_response_hash": listing_response_hash,
+                        "original_document_hash": original_document_hash,
                         "headline": f"{headline}: {desc[:60]}",
                         "details": desc,
-                        "published_at": pub_dt_utc.isoformat(),
-                        "event_timestamp": pub_dt_utc.isoformat(),
+                        "published_at": pub_dt_utc.isoformat() if pub_dt_utc else None,
+                        "event_timestamp": pub_dt_utc.isoformat() if pub_dt_utc else None,
                         "classification": classification,
                         "stated_facts": [desc[:120]],
                         "ai_interpretation": f"Official NSE regulatory announcement categorized as {cat}.",
                         "materiality_score": materiality,
                         "extraction_confidence": confidence,
-                        "original_payload_hash": individual_payload_hash,
-                        "normalized_hash": sha256_canonical_json({"symbol": clean_sym, "desc": desc, "date": pub_dt_utc.isoformat()}),
+                        "original_payload_hash": listing_item_hash,
+                        "normalized_hash": sha256_canonical_json({"symbol": clean_sym, "desc": desc, "date": pub_dt_utc.isoformat() if pub_dt_utc else None}),
                         "provenance": provenance.model_dump(),
                     })
 
@@ -285,14 +334,21 @@ class BSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     else:
                         cat = "UNCLASSIFIED"
 
+                    bse_att = item.get("ATTACHMENTNAME")
+                    bse_doc_url = bse_att.strip() if (bse_att and isinstance(bse_att, str) and bse_att.strip() and not bse_att.endswith(".html")) else None
+
                     results.append({
                         "id": f"bse_disc_{item_id}",
                         "symbol": clean_sym,
                         "category": cat,
                         "source": "BSE Corporate Announcements (Live API)",
-                        "document_url": item.get("ATTACHMENTNAME") or "https://www.bseindia.com/corporates/ann.html",
-                        "document_status": "ORIGINAL_DOCUMENT_UNAVAILABLE",
+                        "document_url": bse_doc_url,
+                        "document_status": "ORIGINAL_DOCUMENT_AVAILABLE" if bse_doc_url else "ORIGINAL_DOCUMENT_UNAVAILABLE",
                         "original_document_verified": False,
+                        "verification_state": DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE.value,
+                        "listing_item_hash": individual_hash,
+                        "listing_response_hash": raw_hash,
+                        "original_document_hash": None,
                         "headline": headline,
                         "details": desc,
                         "published_at": pub_dt_utc.isoformat() if pub_dt_utc else None,

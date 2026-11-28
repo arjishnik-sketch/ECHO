@@ -34,6 +34,21 @@ logger = logging.getLogger(__name__)
 _HISTORICAL_NEWS_ARCHIVE = FIXTURE_HISTORICAL_NEWS
 
 
+SOURCE_QUALITY_REGISTRY: Dict[str, float] = {
+    "BSE_FILINGS": 0.95,
+    "NSE_FILINGS": 0.95,
+    "REUTERS": 0.90,
+    "BLOOMBERG": 0.90,
+    "PRESS_TRUST_OF_INDIA": 0.85,
+    "MINT": 0.85,
+    "ECONOMIC_TIMES": 0.85,
+    "BUSINESS_STANDARD": 0.85,
+    "FINANCIAL_EXPRESS": 0.80,
+    "CNBC_TV18": 0.80,
+    "MONEYCONTROL": 0.80,
+}
+
+
 class DeepNewsIntelligenceEngine:
     """Dedicated news and announcement research subsystem with point-in-time enforcement."""
 
@@ -130,7 +145,16 @@ class DeepNewsIntelligenceEngine:
             if pub_dt is not None and pub_dt.tzinfo is None:
                 pub_dt = pub_dt.replace(tzinfo=timezone.utc)
 
-            # Strict point-in-time filter: never fabricate missing timestamps as now_utc
+            # Strict point-in-time and future timestamp quarantine:
+            # 1. Never fabricate missing timestamps as now_utc or evaluation cutoff.
+            # 2. Reject impossible future timestamps (never clamp to now).
+            now_utc = datetime.now(timezone.utc)
+            if pub_dt is not None and pub_dt > (now_utc + timedelta(minutes=5)):
+                pub_dt = None
+                is_pit_verified = False
+                if as_of is not None:
+                    continue
+
             if pub_dt is None:
                 is_pit_verified = False
                 # If point-in-time filter as_of is specified, undated items cannot enter PIT evaluation
@@ -162,7 +186,14 @@ class DeepNewsIntelligenceEngine:
                     event_dt = pub_dt
 
             rel_val = item.get("source_reliability")
-            source_rel = float(rel_val) if rel_val is not None else None
+            if rel_val is not None:
+                try:
+                    source_rel = float(rel_val)
+                except Exception:
+                    source_rel = None
+            else:
+                src_key = str(item.get("source", "")).upper().strip().replace(" ", "_")
+                source_rel = SOURCE_QUALITY_REGISTRY.get(src_key, None)
 
             matched.append(
                 NewsIntelligenceItem(
@@ -223,11 +254,19 @@ class DeepNewsIntelligenceEngine:
         sentiment_counts = {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0}
 
         for item in items:
-            pub_time = item.published_at or cutoff_utc
-            age_days = max(0.1, (cutoff_utc - pub_time).total_seconds() / 86400.0)
-            time_decay = 0.5 ** (age_days / 20.0)
+            # Undated items are strictly excluded from point-in-time historical evaluation
+            if as_of is not None and item.published_at is None:
+                continue
+
+            if item.published_at is not None:
+                age_days = max(0.1, (cutoff_utc - item.published_at).total_seconds() / 86400.0)
+                time_decay = 0.5 ** (age_days / 20.0)
+            else:
+                # Flat unverified decay for contemporary undated observation
+                time_decay = 0.40
+
             impact_multiplier = 1.5 if item.potential_impact == "HIGH" else (1.0 if item.potential_impact == "MEDIUM" else 0.6)
-            source_rel = item.source_reliability if item.source_reliability is not None else 0.80
+            source_rel = item.source_reliability if item.source_reliability is not None else 0.50
             effective_weight = source_rel * time_decay * impact_multiplier
 
             weighted_score_sum += item.sentiment_score * effective_weight

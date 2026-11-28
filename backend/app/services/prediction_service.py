@@ -299,6 +299,9 @@ def batch_create_universe_predictions(
     )
     if request.exchange.upper() != "ALL":
         q = q.filter(Instrument.exchange_code == request.exchange.upper())
+    else:
+        if not settings.GLOBAL_MARKET_ENABLED:
+            q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
 
     instruments = q.order_by(Instrument.id.asc()).all()
     if request.max_instruments:

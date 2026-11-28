@@ -45,6 +45,13 @@ class Settings(BaseSettings):
     # Frontend Public URL
     NEXT_PUBLIC_API_URL: str = "http://localhost:8000/api/v1"
 
+    # Operational Universe Configuration (India-First Scope)
+    OPERATIONAL_EXCHANGES: Union[str, List[str]] = "NSE,BSE"
+    GLOBAL_MARKET_ENABLED: bool = False
+
+    # Scheduler Persistence Configuration
+    SCHEDULER_STATE_FILE: Optional[str] = None
+
     # Security & Authentication
     ECHO_API_KEY: Optional[str] = None
     ECHO_ADMIN_KEY: Optional[str] = None
@@ -57,6 +64,29 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def operational_exchanges_list(self) -> List[str]:
+        if isinstance(self.OPERATIONAL_EXCHANGES, list):
+            return [e.upper() for e in self.OPERATIONAL_EXCHANGES]
+        if isinstance(self.OPERATIONAL_EXCHANGES, str):
+            val = self.OPERATIONAL_EXCHANGES.strip()
+            if val.startswith("[") and val.endswith("]"):
+                try:
+                    return [e.upper() for e in json.loads(val)]
+                except Exception:
+                    pass
+            return [e.strip().upper() for e in val.split(",") if e.strip()]
+        return ["NSE", "BSE"]
+
+    @property
+    def scheduler_state_path(self):
+        from pathlib import Path
+        if self.SCHEDULER_STATE_FILE:
+            return Path(self.SCHEDULER_STATE_FILE)
+        # Default relative to project root / backend / data
+        base_dir = Path(__file__).resolve().parents[2]
+        return base_dir / "backend" / "data" / "scheduler_state.json"
 
     @property
     def cors_origins_list(self) -> List[str]:

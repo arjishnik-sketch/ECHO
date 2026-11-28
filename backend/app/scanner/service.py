@@ -60,6 +60,9 @@ def create_scanner_run(
     )
     if request.exchange.upper() != "ALL":
         q = q.filter(Instrument.exchange_code == request.exchange.upper())
+    else:
+        if not settings.GLOBAL_MARKET_ENABLED:
+            q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
 
     total_inst = q.count()
     if request.max_instruments:
@@ -123,6 +126,9 @@ def _execute_scanner_run_background(
         )
         if run.exchange != "ALL":
             q = q.filter(Instrument.exchange_code == run.exchange)
+        else:
+            if not settings.GLOBAL_MARKET_ENABLED:
+                q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
 
         # Checkpoint support for resumption
         if run.checkpoint_instrument_id:

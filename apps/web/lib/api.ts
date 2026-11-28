@@ -1412,6 +1412,9 @@ export interface ModeADiscoveryResponse {
   unusual_volume: ModeADiscoveryOpportunity[];
   sector_opportunities: ModeADiscoveryOpportunity[];
   high_risk_candidates: ModeADiscoveryOpportunity[];
+  fundamental_improvement?: ModeADiscoveryOpportunity[];
+  corporate_event_opportunities?: ModeADiscoveryOpportunity[];
+  divergence_candidates?: ModeADiscoveryOpportunity[];
   disclaimer: string;
 }
 
@@ -1454,6 +1457,12 @@ export interface FundamentalIntelligence {
   promoter_holding_pct?: number | null;
   institutional_holding_pct?: number | null;
   promoter_pledged_pct?: number | null;
+  piotroski_f_score?: number | null;
+  piotroski_components?: Record<string, any>;
+  altman_z_score?: number | null;
+  altman_model_used?: string | null;
+  altman_zone?: string | null;
+  altman_components?: Record<string, any>;
   financial_health_score: number;
   health_assessment: string;
   valuation_verdict: string;

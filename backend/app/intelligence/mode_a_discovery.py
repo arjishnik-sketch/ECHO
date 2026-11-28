@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import settings
 from backend.app.models.instrument import Instrument
 from backend.app.services.candle_service import get_instrument_candles
 from backend.app.indicators.engine import (
@@ -62,17 +63,28 @@ class ModeADiscoveryEngine:
             Instrument.is_active.is_(True),
             Instrument.is_synthetic.is_(False),
         )
-        if exchange.upper() != "ALL":
-            q = q.filter(Instrument.exchange_code == exchange.upper())
+        if exchange.upper() == "ALL":
+            if not settings.GLOBAL_MARKET_ENABLED:
+                q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
+        else:
+            if not settings.GLOBAL_MARKET_ENABLED and exchange.upper() not in settings.operational_exchanges_list:
+                logger.warning(f"Exchange {exchange} requested, but global markets are disabled. Restricting to operational exchanges.")
+                q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
+            else:
+                q = q.filter(Instrument.exchange_code == exchange.upper())
         instruments = q.all()
 
         macro_data = self.macro_sector_engine.get_macro_intelligence()
 
         opportunities: List[ModeADiscoveryOpportunity] = []
 
+        global_symbols = {"SPY", "QQQ", "AAPL", "MSFT", "TSLA", "GOOGL", "AMZN", "NVDA"}
+
         for inst in instruments:
-            # Skip indices or synthetic test fixtures for equity opportunity scans
+            # Skip indices, synthetic test fixtures, or global instruments when global market is disabled
             if getattr(inst, "is_synthetic", False) or inst.asset_type.lower() == "index" or "TEST" in inst.symbol.upper():
+                continue
+            if not settings.GLOBAL_MARKET_ENABLED and (inst.symbol.upper() in global_symbols or inst.exchange_code not in settings.operational_exchanges_list):
                 continue
 
             try:
@@ -101,6 +113,9 @@ class ModeADiscoveryEngine:
         unusual_vol = [o for o in opportunities if o.discovery_category == DiscoveryCategory.UNUSUAL_VOLUME or "UNUSUAL_VOLUME_SURGE" in o.signals]
         sector_opps = [o for o in opportunities if o.discovery_category == DiscoveryCategory.SECTOR_LEADERSHIP or "SECTOR_OUTPERFORMER" in o.signals]
         high_risk = [o for o in opportunities if o.discovery_category == DiscoveryCategory.HIGH_RISK_OPPORTUNITY or o.volatility_regime == VolatilityRegime.EXTREME]
+        fund_imprv = [o for o in opportunities if "HIGH_PIOTROSKI_QUALITY" in o.signals or o.discovery_category == DiscoveryCategory.FUNDAMENTAL_IMPROVEMENT]
+        corp_events = [o for o in opportunities if len(o.relevant_catalysts) > 0 or o.discovery_category == DiscoveryCategory.CORPORATE_EVENT]
+        divergence = [o for o in opportunities if len(o.contradictory_evidence) > 0 or o.discovery_category == DiscoveryCategory.DIVERGENCE_CANDIDATE]
 
         return ModeADiscoveryResponse(
             scan_id=scan_id,
@@ -122,6 +137,9 @@ class ModeADiscoveryEngine:
             unusual_volume=unusual_vol,
             sector_opportunities=sector_opps,
             high_risk_candidates=high_risk,
+            fundamental_improvement=fund_imprv,
+            corporate_event_opportunities=corp_events,
+            divergence_candidates=divergence,
         )
 
     def _evaluate_single_stock(

@@ -7,6 +7,8 @@ and maintain persistence across restarts.
 
 import json
 import logging
+import os
+import tempfile
 import threading
 import time
 from datetime import datetime, timezone, timedelta
@@ -14,13 +16,17 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import settings
 from backend.app.db.session import SessionLocal
 from backend.app.models.instrument import Instrument
 from backend.app.market_data.historical_ingestion_service import HistoricalIngestionService
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_STATE_FILE = Path(r"D:\AI\Projects\ECHO\backend\data\scheduler_state.json")
+
+def get_default_state_file() -> Path:
+    """Return portable configured state file path."""
+    return settings.scheduler_state_path
 
 
 class MarketCloseScheduler:
@@ -34,7 +40,7 @@ class MarketCloseScheduler:
     ):
         self.target_hour_ist = target_hour_ist
         self.target_minute_ist = target_minute_ist
-        self.state_file = state_file or DEFAULT_STATE_FILE
+        self.state_file = Path(state_file) if state_file else get_default_state_file()
         self.is_running = False
         self._thread: Optional[threading.Thread] = None
         self.last_sync_timestamp: Optional[datetime] = None
@@ -56,7 +62,7 @@ class MarketCloseScheduler:
             logger.warning(f"Could not load scheduler state from {self.state_file}: {exc}")
 
     def _save_state(self, state_dict: Optional[Dict[str, Any]] = None):
-        """Save persistent execution state to disk."""
+        """Save persistent execution state to disk atomically."""
         try:
             if state_dict:
                 if state_dict.get("last_sync_timestamp"):
@@ -70,13 +76,19 @@ class MarketCloseScheduler:
                 self.last_sync_result = state_dict
 
             self.state_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.state_file, "w", encoding="utf-8") as f:
-                json.dump({
-                    "last_sync_timestamp": self.last_sync_timestamp.isoformat() if self.last_sync_timestamp else None,
-                    "last_sync_result": self.last_sync_result,
-                    "target_hour_ist": self.target_hour_ist,
-                    "target_minute_ist": self.target_minute_ist,
-                }, f, indent=2)
+            payload = {
+                "last_sync_timestamp": self.last_sync_timestamp.isoformat() if self.last_sync_timestamp else None,
+                "last_sync_result": self.last_sync_result,
+                "target_hour_ist": self.target_hour_ist,
+                "target_minute_ist": self.target_minute_ist,
+            }
+            # Atomic write to temporary file followed by atomic replace
+            temp_file = self.state_file.with_name(f"{self.state_file.name}.tmp")
+            with open(temp_file, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temp_file, self.state_file)
         except Exception as exc:
             logger.warning(f"Could not persist scheduler state to {self.state_file}: {exc}")
 
@@ -118,11 +130,13 @@ class MarketCloseScheduler:
             now_utc = datetime.now(timezone.utc)
             start_date = (now_utc - timedelta(days=5)).strftime("%Y-%m-%d")
 
-            # 1. Ingest finalized daily candles (excluding synthetic test fixtures)
+            # 1. Ingest finalized daily candles (excluding synthetic test fixtures & enforcing operational scope)
             q = db.query(Instrument).filter(
                 Instrument.is_active == True,
                 Instrument.is_synthetic == False,
             )
+            if not settings.GLOBAL_MARKET_ENABLED:
+                q = q.filter(Instrument.exchange_code.in_(settings.operational_exchanges_list))
             if symbols:
                 q = q.filter(Instrument.symbol.in_([s.upper() for s in symbols]))
             active_instruments = q.all()

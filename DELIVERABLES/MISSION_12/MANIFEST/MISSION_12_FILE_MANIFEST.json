@@ -1,0 +1,133 @@
+{
+  "milestone": "MISSION_12",
+  "title": "Institutional Research Signals & Multi-Layer Intelligence Expansion",
+  "timestamp_ist": "2026-11-28T11:40:00+05:30",
+  "files": [
+    {
+      "path": "REPORTS/MISSION_12_ARCHITECTURE_SPECIFICATION.md",
+      "category": "REPORTS",
+      "size_bytes": 9823,
+      "sha256": "1237b035b4c9ce88ab22a2744ffd2660cb8a8b62d1d4c939a5288f70798617a0"
+    },
+    {
+      "path": "REPORTS/MISSION_12_DISCLOSURE_INTELLIGENCE_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 3611,
+      "sha256": "ae0b9d1d0f18b410c3635d3d811e58d6c672fe2bf846c07e68cbc91b85eda376"
+    },
+    {
+      "path": "REPORTS/MISSION_12_EVIDENCE_FUSION_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 2302,
+      "sha256": "b4a5c837b366cb3f6238f9a4eb59f9a4eb9abd0985c47a322e72721f748f6585"
+    },
+    {
+      "path": "REPORTS/MISSION_12_EXECUTIVE_SUMMARY.md",
+      "category": "REPORTS",
+      "size_bytes": 5763,
+      "sha256": "3d18fb77f603f4981e7642da6c8b41886fc3578a5fcb51b759116184b85b157e"
+    },
+    {
+      "path": "REPORTS/MISSION_12_FORECAST_VALIDATION_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 2029,
+      "sha256": "518aefa2774057c8d84120cfb803b6279a088f91643cc8e78082bd15d0e6942f"
+    },
+    {
+      "path": "REPORTS/MISSION_12_FUNDAMENTAL_INTELLIGENCE_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 3182,
+      "sha256": "1b53a5e5e6ca7743477ae5e3f8221644adecbd02693474be4cf5ba782a962763"
+    },
+    {
+      "path": "REPORTS/MISSION_12_MODE_A_DISCOVERY_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 2480,
+      "sha256": "564b72ed03a8dcf1ba5c3c0199b0f51a12c928a473ee0842801af8ec3f374509"
+    },
+    {
+      "path": "REPORTS/MISSION_12_MODE_B_RESEARCH_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 2826,
+      "sha256": "995e7ee848a0899f6e6757a52e594cfb969f1fe7d9cbe88c52006b10d596641b"
+    },
+    {
+      "path": "REPORTS/MISSION_12_MULTI_TIMEFRAME_AUDIT.md",
+      "category": "REPORTS",
+      "size_bytes": 3347,
+      "sha256": "db7c9b3c34653fecd3c1242eec502878519846bf7227d521d1e04d09c4eff52e"
+    },
+    {
+      "path": "REPORTS/MISSION_12_NEWS_INTELLIGENCE_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 2076,
+      "sha256": "65a98366a461b544bef4689e3cb574f89e2f8e0bcf62ca173e884278961c9175"
+    },
+    {
+      "path": "REPORTS/MISSION_12_NEXT_MILESTONE_PLAN.md",
+      "category": "REPORTS",
+      "size_bytes": 4036,
+      "sha256": "78bba2403ded852593978d532966f0e45ba8b6d218bffca3e1b3afc8bfa47502"
+    },
+    {
+      "path": "REPORTS/MISSION_12_OPERATIONAL_SCOPE_AND_DATA_INTEGRITY.md",
+      "category": "REPORTS",
+      "size_bytes": 4274,
+      "sha256": "9adc8f7ee740957aed63fbf18136da9cac568aabd87d57c2683c3cffc0b190c4"
+    },
+    {
+      "path": "REPORTS/MISSION_12_PREFLIGHT_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 3763,
+      "sha256": "7ec4153cdc2d3a88df1c80d0f7ffda6511e2d11f1cf2fadb20fef20d9291783f"
+    },
+    {
+      "path": "REPORTS/MISSION_12_SECURITY_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 1730,
+      "sha256": "d4f8c87076955cf41a96cbe0f892e14f3f36a621791b11904d019fb95f51a000"
+    },
+    {
+      "path": "REPORTS/MISSION_12_TEST_EXECUTION_REPORT.md",
+      "category": "REPORTS",
+      "size_bytes": 4992,
+      "sha256": "cdd2b5e85e14d6515dc602edaf3ec99369f5c3e1a1fab75b3c4b37ee6ea3bd6b"
+    },
+    {
+      "path": "EVIDENCE/canonical_instrument_coverage_audit.json",
+      "category": "EVIDENCE",
+      "size_bytes": 75579,
+      "sha256": "e5cf859a6e63845c7d3715f6ab287abc169ee0e198c5c8e1f0863bbc0b04787d"
+    },
+    {
+      "path": "TEST_RESULTS/baseline_pytest_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 9776,
+      "sha256": "4c0dc6d24b83a8fc1b9a430031766299c8d7fdebe08294742102193b86470cf0"
+    },
+    {
+      "path": "TEST_RESULTS/eslint_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 146,
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964"
+    },
+    {
+      "path": "TEST_RESULTS/frontend_build_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 3344,
+      "sha256": "67e629bf03dd0ee7fe6dbd94e0fe063e95b89c4e26cd85f602d95f1eec109c03"
+    },
+    {
+      "path": "TEST_RESULTS/full_pytest_regression_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 21106,
+      "sha256": "257e15ac72e2fceaa27900da2683b34d6a3f2f31254f7d910f1ca55265bce994"
+    },
+    {
+      "path": "TEST_RESULTS/tsc_output.txt",
+      "category": "TEST_RESULTS",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

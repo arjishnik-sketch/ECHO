@@ -5,11 +5,15 @@ and Historical Analogue subsystems into an explainable, non-linear fused synthes
 """
 
 import logging
-from typing import Dict, List, Tuple, Any
+from typing import Dict, List, Tuple, Any, Optional
 from backend.app.intelligence.schemas import (
     IntelligenceEvidence,
     AnalyticalLayer,
     DirectionalStance,
+)
+from backend.app.intelligence.contradiction_engine import (
+    CrossLayerContradictionDetector,
+    StructuredContradiction,
 )
 
 logger = logging.getLogger(__name__)
@@ -18,11 +22,15 @@ logger = logging.getLogger(__name__)
 class CrossLayerFusionEngine:
     """Fuses multi-layered market evidence, detects contradictions, and derives composite conviction."""
 
+    def __init__(self):
+        self.contradiction_detector = CrossLayerContradictionDetector()
+
     def fuse_evidence(
         self,
         evidence_list: List[IntelligenceEvidence],
         symbol: str,
         reference_price: float,
+        structured_contradictions: Optional[List[StructuredContradiction]] = None,
     ) -> Dict[str, Any]:
         """Synthesize all available analytical layers into a cohesive verdict."""
         if not evidence_list:
@@ -83,9 +91,14 @@ class CrossLayerFusionEngine:
         if "sector" in bearish_layers and "technical" in bullish_layers:
             contradictions.append("Stock technical strength is diverging from a lagging or declining broader sector.")
 
-        # 3. Determine Overall Directional Stance
-        # A high contradiction penalty dampens raw score
-        contradiction_penalty = 0.85 if contradictions else 1.0
+        # Ingest structured cross-layer contradictions
+        if structured_contradictions:
+            for sc in structured_contradictions:
+                contradictions.append(f"[{sc.severity.value}] {sc.category}: {sc.conflicting_evidence}")
+            contradiction_penalty = self.contradiction_detector.calculate_penalty(structured_contradictions)
+        else:
+            contradiction_penalty = 0.85 if contradictions else 1.0
+
         adjusted_score = fused_score * contradiction_penalty
 
         if adjusted_score >= 0.20 and len(bullish_layers) >= len(bearish_layers):
@@ -117,7 +130,55 @@ class CrossLayerFusionEngine:
         else:
             invalidation_criteria.append("Breakout above 20-day high or breakdown below 20-day low.")
 
-        # 5. Synthesize Explainable Rationale
+        # 5. Granular Conviction & Risk Breakdown (WP5 Criteria)
+        tech_ev = next((e for e in evidence_list if e.layer == AnalyticalLayer.TECHNICAL), None)
+        fund_ev = next((e for e in evidence_list if e.layer == AnalyticalLayer.FUNDAMENTAL), None)
+        macro_ev = next((e for e in evidence_list if e.layer == AnalyticalLayer.MACRO), None)
+        analogue_ev = next((e for e in evidence_list if e.layer == AnalyticalLayer.ANALOGUE), None)
+
+        tech_conviction = round(max(0.0, min(100.0, abs(tech_ev.score) * 100.0 if tech_ev else 50.0)), 1)
+        fund_conviction = round(max(0.0, min(100.0, (fund_ev.details.get("health_score", 50.0) if fund_ev else 50.0))), 1)
+        
+        # Event Risk
+        has_critical_contra = bool(structured_contradictions and any(sc.severity == "CRITICAL" for sc in structured_contradictions))
+        event_risk_score = 75.0 if has_critical_contra else (45.0 if contradictions else 15.0)
+
+        # Macro Risk
+        vix_val = macro_ev.details.get("india_vix", 14.5) if macro_ev else 14.5
+        macro_risk_score = round(min(100.0, max(10.0, (vix_val / 30.0) * 100.0)), 1)
+
+        # Analogue Support
+        analogue_sim = analogue_ev.confidence if analogue_ev else 0.5
+        analogue_support_score = round(analogue_sim * 100.0, 1)
+
+        # Contradiction Severity Classification
+        if has_critical_contra:
+            max_severity = "CRITICAL"
+        elif any("HIGH" in c for c in contradictions):
+            max_severity = "HIGH"
+        elif any("MEDIUM" in c for c in contradictions):
+            max_severity = "MEDIUM"
+        elif contradictions:
+            max_severity = "LOW"
+        else:
+            max_severity = "NONE"
+
+        # Overall Evidence Strength (Weighted Confidence)
+        overall_evidence_strength = round(
+            sum(e.confidence * e.weight for e in evidence_list) / max(0.1, sum(e.weight for e in evidence_list)) * 100.0,
+            1
+        )
+
+        # Expected Attractiveness Score (EAS, 0-100)
+        # Fuses directional conviction, technical momentum, fundamental strength, discounted by risk
+        directional_component = (fused_score + 1.0) * 35.0  # 0 to 70
+        quality_component = (fund_conviction / 100.0) * 20.0  # 0 to 20
+        momentum_component = (tech_conviction / 100.0) * 10.0  # 0 to 10
+        raw_eas = (directional_component + quality_component + momentum_component) * contradiction_penalty
+        risk_discount = 1.0 - (event_risk_score / 300.0)  # Up to 33% discount for extreme event risk
+        eas_final = round(max(5.0, min(95.0, raw_eas * risk_discount)), 1)
+
+        # 6. Synthesize Explainable Rationale
         supporting_summaries = [
             f"{e.layer.value.upper()}: {e.summary}"
             for e in evidence_list
@@ -127,21 +188,21 @@ class CrossLayerFusionEngine:
 
         if overall_stance == DirectionalStance.BULLISH:
             rationale = (
-                f"Confluent bullish posture ({composite_conviction}/100 conviction). "
+                f"Confluent bullish posture ({composite_conviction}/100 conviction, EAS {eas_final}). "
                 f"Supported by {', '.join(bullish_layers)}. "
             )
             if contradictions:
                 rationale += f"Caution advised due to friction: {contradictions[0]} "
         elif overall_stance == DirectionalStance.BEARISH:
             rationale = (
-                f"Defensive/bearish posture ({composite_conviction}/100 conviction). "
+                f"Defensive/bearish posture ({composite_conviction}/100 conviction, EAS {eas_final}). "
                 f"Downward pressure reinforced by {', '.join(bearish_layers)}. "
             )
             if contradictions:
                 rationale += f"Note: {contradictions[0]} "
         else:
             rationale = (
-                f"Neutral equilibrium / consolidation stance ({composite_conviction}/100 conviction). "
+                f"Neutral equilibrium / consolidation stance ({composite_conviction}/100 conviction, EAS {eas_final}). "
                 "Evidence across technical indicators, sector flows, and fundamentals exhibits balanced forces. "
                 "Capital preservation / abstention recommended until directional breakout confirms."
             )
@@ -149,6 +210,14 @@ class CrossLayerFusionEngine:
         return {
             "overall_directional_bias": overall_stance,
             "composite_conviction": composite_conviction,
+            "expected_attractiveness_score": eas_final,
+            "technical_conviction": tech_conviction,
+            "fundamental_conviction": fund_conviction,
+            "event_risk": event_risk_score,
+            "macro_risk": macro_risk_score,
+            "analogue_support": analogue_support_score,
+            "contradiction_severity": max_severity,
+            "overall_evidence_strength": overall_evidence_strength,
             "fusion_rationale": rationale,
             "layer_contributions": layer_contributions,
             "agreements": agreements,

@@ -210,6 +210,9 @@ export default function AutonomousDiscoveryPage() {
           { key: "unusual_volume", label: "Unusual Volume", icon: Volume2 },
           { key: "sector_opportunities", label: "Sector Leadership", icon: SlidersHorizontal },
           { key: "high_risk_candidates", label: "High Risk / High Vol", icon: ShieldAlert },
+          { key: "fundamental_improvement", label: "Fundamental Turnaround", icon: Activity },
+          { key: "corporate_event_opportunities", label: "Corporate Catalysts", icon: Info },
+          { key: "divergence_candidates", label: "Divergence Setups", icon: SlidersHorizontal },
         ].map((tab) => {
           const Icon = tab.icon;
           const count = discovery ? ((discovery as any)[tab.key] || []).length : 0;

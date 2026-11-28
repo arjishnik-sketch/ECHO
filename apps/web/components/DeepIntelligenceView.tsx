@@ -459,11 +459,31 @@ export const DeepIntelligenceView: React.FC<Props> = ({ instrumentId }) => {
         {/* Tab 3: Fundamental Intelligence */}
         {activeLayerTab === "fundamentals" && report.fundamental_intelligence && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 text-center">
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">
                 <span className="text-muted-foreground text-[11px] block">Health Score</span>
                 <span className="text-lg font-bold font-mono text-primary">
                   {report.fundamental_intelligence.financial_health_score}/100
+                </span>
+              </div>
+              <div className="p-3 rounded-lg border border-border bg-surface-elevated">
+                <span className="text-muted-foreground text-[11px] block">Piotroski F-Score</span>
+                <span className="text-lg font-bold font-mono text-emerald-400">
+                  {report.fundamental_intelligence.piotroski_f_score !== undefined && report.fundamental_intelligence.piotroski_f_score !== null
+                    ? `${report.fundamental_intelligence.piotroski_f_score}/9`
+                    : "N/A"}
+                </span>
+                <span className="text-[10px] text-muted-foreground block">Accounting Quality</span>
+              </div>
+              <div className="p-3 rounded-lg border border-border bg-surface-elevated">
+                <span className="text-muted-foreground text-[11px] block">Altman Z-Score</span>
+                <span className="text-lg font-bold font-mono text-foreground">
+                  {report.fundamental_intelligence.altman_z_score !== undefined && report.fundamental_intelligence.altman_z_score !== null
+                    ? report.fundamental_intelligence.altman_z_score.toFixed(2)
+                    : "N/A"}
+                </span>
+                <span className="text-[10px] text-primary block">
+                  {report.fundamental_intelligence.altman_zone || "N/A"}
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface-elevated">

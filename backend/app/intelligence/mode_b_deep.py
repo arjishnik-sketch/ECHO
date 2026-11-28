@@ -22,6 +22,11 @@ from backend.app.indicators.engine import (
     calculate_atr,
     calculate_relative_volume,
 )
+from backend.app.indicators.multi_timeframe import (
+    evaluate_multi_timeframe_alignment,
+    compute_volume_profile,
+    resample_to_weekly,
+)
 from backend.app.analogue.service import search_analogues, get_research_envelopes
 
 from backend.app.intelligence.schemas import (
@@ -32,6 +37,7 @@ from backend.app.intelligence.schemas import (
     VolatilityRegime,
 )
 from backend.app.intelligence.news_engine import DeepNewsIntelligenceEngine
+from backend.app.intelligence.disclosure_engine import CorporateDisclosureEngine
 from backend.app.intelligence.fundamental_engine import FundamentalIntelligenceEngine
 from backend.app.intelligence.macro_sector_engine import MacroSectorIntelligenceEngine
 from backend.app.intelligence.probabilistic_engine import (
@@ -48,6 +54,7 @@ class ModeBDeepIntelligenceEngine:
 
     def __init__(self):
         self.news_engine = DeepNewsIntelligenceEngine()
+        self.disclosure_engine = CorporateDisclosureEngine()
         self.fundamental_engine = FundamentalIntelligenceEngine()
         self.macro_sector_engine = MacroSectorIntelligenceEngine()
         self.fusion_engine = CrossLayerFusionEngine()
@@ -197,10 +204,23 @@ class ModeBDeepIntelligenceEngine:
         if v_rvol >= 1.5:
             tech_signals.append(f"Above Average Volume ({v_rvol:.1f}x)")
 
+        # Multi-Timeframe Alignment & Rolling 60-day Volume Profile
+        mtf_data = evaluate_multi_timeframe_alignment(df)
+        weekly_trend = mtf_data.get("weekly", {}).get("weekly_trend", "NEUTRAL")
+        vp_data = mtf_data.get("volume_profile", {})
+        vp_status = vp_data.get("acceptance_status", "UNKNOWN")
+
+        tech_signals.append(f"Weekly Trend: {weekly_trend}")
+        if vp_data.get("status") == "VALID":
+            tech_signals.append(f"VP POC: ₹{vp_data.get('poc_price')} ({vp_status})")
+
+        # Modulate technical score by MTF conviction modifier
+        conv_mod = mtf_data.get("conviction_modifier", 1.0)
+        tech_score = tech_score * conv_mod
         tech_score = max(-1.0, min(1.0, tech_score))
         tech_stance = (
-            DirectionalStance.BULLISH if tech_score >= 0.25 else (
-                DirectionalStance.BEARISH if tech_score <= -0.25 else DirectionalStance.NEUTRAL
+            DirectionalStance.BULLISH if tech_score >= 0.20 else (
+                DirectionalStance.BEARISH if tech_score <= -0.20 else DirectionalStance.NEUTRAL
             )
         )
 
@@ -208,9 +228,9 @@ class ModeBDeepIntelligenceEngine:
             layer=AnalyticalLayer.TECHNICAL,
             direction=tech_stance,
             score=round(tech_score, 4),
-            confidence=0.88,
+            confidence=round(0.85 * conv_mod, 2),
             weight=1.2,
-            summary=f"Technical structure is {tech_stance.value.upper()}: {', '.join(tech_signals[:3])}.",
+            summary=f"Technical structure is {tech_stance.value.upper()}: {', '.join(tech_signals[:4])}.",
             details={
                 "close": curr_close,
                 "sma_20": v_sma20,
@@ -222,6 +242,11 @@ class ModeBDeepIntelligenceEngine:
                 "support_level": round(p20_low, 2),
                 "resistance_level": round(p20_high, 2),
                 "patterns": detected_patterns,
+                "multi_timeframe_alignment": mtf_data.get("alignment_status"),
+                "weekly_trend": weekly_trend,
+                "volume_profile": vp_data,
+                "mtf_contradictions": mtf_data.get("contradictions", []),
+                "mtf_agreements": mtf_data.get("agreements", []),
             },
         )
 
@@ -304,14 +329,25 @@ class ModeBDeepIntelligenceEngine:
             reference_price=curr_close,
         )
 
+        # Merge Multi-Timeframe and Volume Profile contradictions & agreements
+        for c in mtf_data.get("contradictions", []):
+            if c not in fusion_verdict["contradictions"]:
+                fusion_verdict["contradictions"].append(c)
+        for a in mtf_data.get("agreements", []):
+            if a not in fusion_verdict["agreements"]:
+                fusion_verdict["agreements"].append(a)
+
         overall_bias = fusion_verdict["overall_directional_bias"]
         composite_conviction = fusion_verdict["composite_conviction"]
         fusion_rationale = fusion_verdict["fusion_rationale"]
 
+        # Corporate Disclosures
+        disclosures = self.disclosure_engine.get_disclosures_point_in_time(symbol, as_of=as_of)
+
         # -------------------------------------------------------------
-        # 4. Multi-Horizon Probabilistic Target Distributions
+        # 4. Multi-Horizon Probabilistic Target Distributions (WP6 Horizons)
         # -------------------------------------------------------------
-        horizons = ["1d", "5d", "10d", "20d", "60d"]
+        horizons = ["1d", "3d", "5d", "10d", "20d", "60d"]
         multi_horizon_map: Dict[str, Any] = {}
 
         for h in horizons:
@@ -356,6 +392,7 @@ class ModeBDeepIntelligenceEngine:
             news_intelligence={
                 "evidence": news_evidence.model_dump(),
                 "recent_articles": [item.model_dump() for item in news_items[:5]],
+                "corporate_disclosures": [item.model_dump() for item in disclosures[:5]],
             },
             fundamental_intelligence=fund_profile,
             sector_intelligence=sec_profile,

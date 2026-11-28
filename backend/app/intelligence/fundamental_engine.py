@@ -12,6 +12,11 @@ from backend.app.intelligence.schemas import (
     AnalyticalLayer,
     DirectionalStance,
 )
+from backend.app.intelligence.fundamental_models import (
+    compute_piotroski_f_score,
+    compute_altman_z_score,
+    fuse_fundamental_intelligence,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -149,8 +154,12 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "revenue_growth_yoy_pct": 4.2,
         "ebitda_cr": 18.2,
         "ebitda_margin_pct": 7.43,
+        "ebitda_margin_prior_pct": 9.10,
         "net_profit_cr": 6.8,
         "net_profit_margin_pct": 2.78,
+        "cfo_cr": 2.2,
+        "roa_pct": 2.1,
+        "roa_prior_pct": 3.5,
         "eps_inr": 0.82,
         "pe_ratio": 21.0,
         "pb_ratio": 1.45,
@@ -158,11 +167,18 @@ _FUNDAMENTALS_DATABASE: Dict[str, Dict[str, Any]] = {
         "roe_pct": 7.2,
         "roce_pct": 8.9,
         "debt_to_equity": 0.85,
+        "debt_to_equity_prior": 0.60,
+        "current_ratio": 1.10,
+        "current_ratio_prior": 1.35,
+        "working_capital_cr": 10.0,
+        "retained_earnings_cr": 8.0,
+        "total_assets_cr": 185.0,
+        "market_cap_cr": 142.8,
         "free_cash_flow_cr": 4.5,
         "promoter_holding_pct": 46.20,
         "institutional_holding_pct": 4.10,
         "promoter_pledged_pct": 8.5,
-        "sector": "Textiles & Apparel",
+        "sector": "Textiles & Apparel (Manufacturing)",
     },
 }
 
@@ -251,11 +267,26 @@ class FundamentalIntelligenceEngine:
         else:
             val_verdict = "FAIRLY VALUED (In-line with Sector)"
 
-        health_assessment = (
-            "ROBUST / INSTITUTIONAL QUALITY" if score >= 75.0 else (
-                "ADEQUATE / STABLE" if score >= 55.0 else "VULNERABLE / SCRUTINY REQUIRED"
-            )
+        # Piotroski F-Score & Altman Z-Score Fusion
+        fusion_res = fuse_fundamental_intelligence(
+            financials=data,
+            symbol=sym,
+            sector=data.get("sector", "Diversified"),
         )
+        composite_score = fusion_res["composite_score"]
+        health_assessment = fusion_res["health_assessment"]
+        piotroski_res = fusion_res["piotroski"]
+        altman_res = fusion_res["altman"]
+
+        # Merge strengths and red flags
+        for s in fusion_res["strengths"]:
+            if s not in strengths:
+                strengths.append(s)
+        for r in fusion_res["red_flags"]:
+            if r not in red_flags:
+                red_flags.append(r)
+
+        final_health_score = round(0.40 * score + 0.60 * composite_score, 1)
 
         return FundamentalIntelligence(
             symbol=sym,
@@ -277,7 +308,13 @@ class FundamentalIntelligenceEngine:
             promoter_holding_pct=data.get("promoter_holding_pct"),
             institutional_holding_pct=data.get("institutional_holding_pct"),
             promoter_pledged_pct=data.get("promoter_pledged_pct"),
-            financial_health_score=round(score, 1),
+            piotroski_f_score=piotroski_res["score"],
+            piotroski_components=piotroski_res["components"],
+            altman_z_score=altman_res.get("score"),
+            altman_model_used=altman_res.get("model"),
+            altman_zone=altman_res.get("zone"),
+            altman_components=altman_res.get("components", {}),
+            financial_health_score=final_health_score,
             health_assessment=health_assessment,
             valuation_verdict=val_verdict,
             red_flags=red_flags,

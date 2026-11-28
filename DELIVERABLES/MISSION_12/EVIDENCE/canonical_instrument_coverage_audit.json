@@ -1,0 +1,2310 @@
+{
+  "milestone": "MISSION_12",
+  "audit_timestamp": "2026-11-28T05:43:34.847675+00:00",
+  "summary": {
+    "total_instruments_audited": 121,
+    "active_instruments": 121,
+    "synthetic_instruments": 1,
+    "ten_plus_years_continuous": 21,
+    "approx_one_to_two_years": 93,
+    "partial_history": 3,
+    "zero_candles": 4
+  },
+  "instruments": [
+    {
+      "instrument_id": 1,
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "name": "Reliance Industries Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 336,
+      "total_candle_count": 3519,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL",
+        "LIVE_AGGREGATED"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 2,
+      "symbol": "TCS",
+      "exchange": "NSE",
+      "name": "TATA CONSULTANCY",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 3,
+      "symbol": "INFY",
+      "exchange": "NSE",
+      "name": "Infosys Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 250,
+      "total_candle_count": 3433,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 4,
+      "symbol": "HDFCBANK",
+      "exchange": "NSE",
+      "name": "HDFC Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 5,
+      "symbol": "NIFTY50",
+      "exchange": "NSE",
+      "name": "Nifty 50 Index",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3170,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3170,
+      "first_daily_timestamp": "2014-01-02T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 6,
+      "symbol": "AAPL",
+      "exchange": "NASDAQ",
+      "name": "Apple Inc.",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 255,
+      "intraday_candle_count": 11,
+      "total_candle_count": 266,
+      "first_daily_timestamp": "2025-10-24T09:30:00+05:30",
+      "last_daily_timestamp": "2026-11-27T10:30:00+05:30",
+      "sources": [
+        "HISTORICAL",
+        "LIVE_AGGREGATED"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 7,
+      "symbol": "MSFT",
+      "exchange": "NASDAQ",
+      "name": "Microsoft Corporation",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 255,
+      "intraday_candle_count": 0,
+      "total_candle_count": 255,
+      "first_daily_timestamp": "2025-10-24T09:30:00+05:30",
+      "last_daily_timestamp": "2026-11-27T10:30:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 8,
+      "symbol": "SPY",
+      "exchange": "NYSE",
+      "name": "SPDR S&P 500 ETF Trust",
+      "asset_type": "etf",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 255,
+      "intraday_candle_count": 0,
+      "total_candle_count": 255,
+      "first_daily_timestamp": "2025-10-24T09:30:00+05:30",
+      "last_daily_timestamp": "2026-11-27T10:30:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 9,
+      "symbol": "QQQ",
+      "exchange": "NASDAQ",
+      "name": "Invesco QQQ Trust",
+      "asset_type": "etf",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 255,
+      "intraday_candle_count": 0,
+      "total_candle_count": 255,
+      "first_daily_timestamp": "2025-10-24T09:30:00+05:30",
+      "last_daily_timestamp": "2026-11-27T10:30:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 10,
+      "symbol": "BAJAJINDEF",
+      "exchange": "NSE",
+      "name": "BAJAJ INDEF",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 269,
+      "intraday_candle_count": 0,
+      "total_candle_count": 269,
+      "first_daily_timestamp": "2025-10-24T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 11,
+      "symbol": "VIPCLOTHNG",
+      "exchange": "NSE",
+      "name": "VIP CLOTHING",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 268,
+      "intraday_candle_count": 0,
+      "total_candle_count": 268,
+      "first_daily_timestamp": "2025-10-24T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 12,
+      "symbol": "NESTLEIND",
+      "exchange": "NSE",
+      "name": "NESTLE INDIA",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 270,
+      "intraday_candle_count": 0,
+      "total_candle_count": 270,
+      "first_daily_timestamp": "2025-10-24T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 13,
+      "symbol": "RELIANCE",
+      "exchange": "BSE",
+      "name": "RELIANCE IND",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 10,
+      "intraday_candle_count": 0,
+      "total_candle_count": 10,
+      "first_daily_timestamp": "2026-10-23T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "PARTIAL_HISTORY_INSUFFICIENT",
+      "usable_analytical_horizon": "INSUFFICIENT_FOR_SWING_MODELS"
+    },
+    {
+      "instrument_id": 14,
+      "symbol": "TCS",
+      "exchange": "BSE",
+      "name": "TATA CONSULTANCY",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3179,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3179,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 107,
+      "symbol": "TESTSTREAM",
+      "exchange": "NSE",
+      "name": "Test Stream Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": true,
+      "daily_candle_count": 0,
+      "intraday_candle_count": 58,
+      "total_candle_count": 58,
+      "first_daily_timestamp": null,
+      "last_daily_timestamp": null,
+      "sources": [
+        "LIVE_AGGREGATED"
+      ],
+      "coverage_classification": "ZERO_CANDLES_PENDING_INGESTION",
+      "usable_analytical_horizon": "UNUSABLE"
+    },
+    {
+      "instrument_id": 534,
+      "symbol": "NIFTYBANK",
+      "exchange": "NSE",
+      "name": "Nifty Bank Index",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3177,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3177,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 535,
+      "symbol": "INDIAVIX",
+      "exchange": "NSE",
+      "name": "India Volatility Index",
+      "asset_type": "index",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3161,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3161,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 536,
+      "symbol": "HCLTECH",
+      "exchange": "NSE",
+      "name": "HCL Technologies Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 537,
+      "symbol": "WIPRO",
+      "exchange": "NSE",
+      "name": "Wipro Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 538,
+      "symbol": "TECHM",
+      "exchange": "NSE",
+      "name": "Tech Mahindra Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 539,
+      "symbol": "LTIM",
+      "exchange": "NSE",
+      "name": "LTIMindtree Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 0,
+      "intraday_candle_count": 0,
+      "total_candle_count": 0,
+      "first_daily_timestamp": null,
+      "last_daily_timestamp": null,
+      "sources": [],
+      "coverage_classification": "ZERO_CANDLES_PENDING_INGESTION",
+      "usable_analytical_horizon": "UNUSABLE"
+    },
+    {
+      "instrument_id": 540,
+      "symbol": "PERSISTENT",
+      "exchange": "NSE",
+      "name": "Persistent Systems Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 541,
+      "symbol": "COFORGE",
+      "exchange": "NSE",
+      "name": "Coforge Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 542,
+      "symbol": "MPHASIS",
+      "exchange": "NSE",
+      "name": "Mphasis Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 543,
+      "symbol": "TATAELXSI",
+      "exchange": "NSE",
+      "name": "Tata Elxsi Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 544,
+      "symbol": "ICICIBANK",
+      "exchange": "NSE",
+      "name": "ICICI Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 545,
+      "symbol": "SBIN",
+      "exchange": "NSE",
+      "name": "State Bank of India",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 546,
+      "symbol": "KOTAKBANK",
+      "exchange": "NSE",
+      "name": "Kotak Mahindra Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 547,
+      "symbol": "AXISBANK",
+      "exchange": "NSE",
+      "name": "Axis Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 548,
+      "symbol": "INDUSINDBK",
+      "exchange": "NSE",
+      "name": "IndusInd Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 549,
+      "symbol": "BANKBARODA",
+      "exchange": "NSE",
+      "name": "Bank of Baroda",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 550,
+      "symbol": "PNB",
+      "exchange": "NSE",
+      "name": "Punjab National Bank",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 551,
+      "symbol": "CANBK",
+      "exchange": "NSE",
+      "name": "Canara Bank",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 552,
+      "symbol": "FEDERALBNK",
+      "exchange": "NSE",
+      "name": "The Federal Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 553,
+      "symbol": "IDFCFIRSTB",
+      "exchange": "NSE",
+      "name": "IDFC FIRST Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 554,
+      "symbol": "AUBANK",
+      "exchange": "NSE",
+      "name": "AU Small Finance Bank Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 555,
+      "symbol": "BAJFINANCE",
+      "exchange": "NSE",
+      "name": "Bajaj Finance Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 556,
+      "symbol": "BAJAJFINSV",
+      "exchange": "NSE",
+      "name": "Bajaj Finserv Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 557,
+      "symbol": "CHOLAFIN",
+      "exchange": "NSE",
+      "name": "Cholamandalam Investment & Finance",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 558,
+      "symbol": "SHRIRAMFIN",
+      "exchange": "NSE",
+      "name": "Shriram Finance Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 559,
+      "symbol": "MUTHOOTFIN",
+      "exchange": "NSE",
+      "name": "Muthoot Finance Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 560,
+      "symbol": "HDFCLIFE",
+      "exchange": "NSE",
+      "name": "HDFC Life Insurance Co Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 561,
+      "symbol": "SBILIFE",
+      "exchange": "NSE",
+      "name": "SBI Life Insurance Co Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 562,
+      "symbol": "ICICIPRULI",
+      "exchange": "NSE",
+      "name": "ICICI Prudential Life Insurance",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 91,
+      "intraday_candle_count": 0,
+      "total_candle_count": 91,
+      "first_daily_timestamp": "2026-07-17T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "PARTIAL_HISTORY_INSUFFICIENT",
+      "usable_analytical_horizon": "INSUFFICIENT_FOR_SWING_MODELS"
+    },
+    {
+      "instrument_id": 563,
+      "symbol": "ICICIGI",
+      "exchange": "NSE",
+      "name": "ICICI Lombard General Insurance",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 564,
+      "symbol": "PFC",
+      "exchange": "NSE",
+      "name": "Power Finance Corporation Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 565,
+      "symbol": "RECLTD",
+      "exchange": "NSE",
+      "name": "REC Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 566,
+      "symbol": "ONGC",
+      "exchange": "NSE",
+      "name": "Oil & Natural Gas Corporation Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 567,
+      "symbol": "BPCL",
+      "exchange": "NSE",
+      "name": "Bharat Petroleum Corp Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 568,
+      "symbol": "IOC",
+      "exchange": "NSE",
+      "name": "Indian Oil Corporation Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 569,
+      "symbol": "NTPC",
+      "exchange": "NSE",
+      "name": "NTPC Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 570,
+      "symbol": "POWERGRID",
+      "exchange": "NSE",
+      "name": "Power Grid Corporation of India",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 571,
+      "symbol": "TATAPOWER",
+      "exchange": "NSE",
+      "name": "Tata Power Co Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 572,
+      "symbol": "ADANIGREEN",
+      "exchange": "NSE",
+      "name": "Adani Green Energy Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 573,
+      "symbol": "ADANIPOWER",
+      "exchange": "NSE",
+      "name": "Adani Power Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 574,
+      "symbol": "COALINDIA",
+      "exchange": "NSE",
+      "name": "Coal India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 575,
+      "symbol": "GAIL",
+      "exchange": "NSE",
+      "name": "GAIL (India) Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 576,
+      "symbol": "PETRONET",
+      "exchange": "NSE",
+      "name": "Petronet LNG Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 577,
+      "symbol": "TATAMOTORS",
+      "exchange": "NSE",
+      "name": "Tata Motors Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 0,
+      "intraday_candle_count": 0,
+      "total_candle_count": 0,
+      "first_daily_timestamp": null,
+      "last_daily_timestamp": null,
+      "sources": [],
+      "coverage_classification": "ZERO_CANDLES_PENDING_INGESTION",
+      "usable_analytical_horizon": "UNUSABLE"
+    },
+    {
+      "instrument_id": 578,
+      "symbol": "MARUTI",
+      "exchange": "NSE",
+      "name": "Maruti Suzuki India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 579,
+      "symbol": "M&M",
+      "exchange": "NSE",
+      "name": "Mahindra & Mahindra Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 580,
+      "symbol": "BAJAJ-AUTO",
+      "exchange": "NSE",
+      "name": "Bajaj Auto Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 581,
+      "symbol": "HEROMOTOCO",
+      "exchange": "NSE",
+      "name": "Hero MotoCorp Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 582,
+      "symbol": "EICHERMOT",
+      "exchange": "NSE",
+      "name": "Eicher Motors Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 583,
+      "symbol": "TVSMOTOR",
+      "exchange": "NSE",
+      "name": "TVS Motor Company Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 584,
+      "symbol": "BHARATFORG",
+      "exchange": "NSE",
+      "name": "Bharat Forge Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 585,
+      "symbol": "SAMVARDHANA",
+      "exchange": "NSE",
+      "name": "Samvardhana Motherson International",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 4,
+      "intraday_candle_count": 0,
+      "total_candle_count": 4,
+      "first_daily_timestamp": "2026-11-23T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "PARTIAL_HISTORY_INSUFFICIENT",
+      "usable_analytical_horizon": "INSUFFICIENT_FOR_SWING_MODELS"
+    },
+    {
+      "instrument_id": 586,
+      "symbol": "BOSCHLTD",
+      "exchange": "NSE",
+      "name": "Bosch Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 587,
+      "symbol": "HINDUNILVR",
+      "exchange": "NSE",
+      "name": "Hindustan Unilever Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 588,
+      "symbol": "ITC",
+      "exchange": "NSE",
+      "name": "ITC Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 589,
+      "symbol": "BRITANNIA",
+      "exchange": "NSE",
+      "name": "Britannia Industries Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 590,
+      "symbol": "TATACONSUM",
+      "exchange": "NSE",
+      "name": "Tata Consumer Products Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 591,
+      "symbol": "DABUR",
+      "exchange": "NSE",
+      "name": "Dabur India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 592,
+      "symbol": "MARICO",
+      "exchange": "NSE",
+      "name": "Marico Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 593,
+      "symbol": "GODREJCP",
+      "exchange": "NSE",
+      "name": "Godrej Consumer Products Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 594,
+      "symbol": "COLPAL",
+      "exchange": "NSE",
+      "name": "Colgate-Palmolive (India) Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 595,
+      "symbol": "VBL",
+      "exchange": "NSE",
+      "name": "Varun Beverages Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 596,
+      "symbol": "TATASTEEL",
+      "exchange": "NSE",
+      "name": "Tata Steel Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 597,
+      "symbol": "JSWSTEEL",
+      "exchange": "NSE",
+      "name": "JSW Steel Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 598,
+      "symbol": "HINDALCO",
+      "exchange": "NSE",
+      "name": "Hindalco Industries Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 599,
+      "symbol": "VEDL",
+      "exchange": "NSE",
+      "name": "Vedanta Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 600,
+      "symbol": "JINDALSTEL",
+      "exchange": "NSE",
+      "name": "Jindal Steel & Power Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 601,
+      "symbol": "NMDC",
+      "exchange": "NSE",
+      "name": "NMDC Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 602,
+      "symbol": "SAIL",
+      "exchange": "NSE",
+      "name": "Steel Authority of India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 603,
+      "symbol": "SUNPHARMA",
+      "exchange": "NSE",
+      "name": "Sun Pharmaceutical Industries",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 604,
+      "symbol": "DRREDDY",
+      "exchange": "NSE",
+      "name": "Dr. Reddy's Laboratories Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 605,
+      "symbol": "CIPLA",
+      "exchange": "NSE",
+      "name": "Cipla Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 606,
+      "symbol": "APOLLOHOSP",
+      "exchange": "NSE",
+      "name": "Apollo Hospitals Enterprise Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 607,
+      "symbol": "DIVISLAB",
+      "exchange": "NSE",
+      "name": "Divi's Laboratories Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 608,
+      "symbol": "LUPIN",
+      "exchange": "NSE",
+      "name": "Lupin Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 609,
+      "symbol": "MANKIND",
+      "exchange": "NSE",
+      "name": "Mankind Pharma Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 610,
+      "symbol": "ZYDUSLIFE",
+      "exchange": "NSE",
+      "name": "Zydus Lifesciences Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 611,
+      "symbol": "TORNTPHARM",
+      "exchange": "NSE",
+      "name": "Torrent Pharmaceuticals Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 612,
+      "symbol": "AUROPHARMA",
+      "exchange": "NSE",
+      "name": "Aurobindo Pharma Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 613,
+      "symbol": "LT",
+      "exchange": "NSE",
+      "name": "Larsen & Toubro Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3183,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3183,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 614,
+      "symbol": "ADANIENT",
+      "exchange": "NSE",
+      "name": "Adani Enterprises Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 615,
+      "symbol": "ADANIPORTS",
+      "exchange": "NSE",
+      "name": "Adani Ports & SEZ Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 616,
+      "symbol": "SIEMENS",
+      "exchange": "NSE",
+      "name": "Siemens Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 617,
+      "symbol": "ABB",
+      "exchange": "NSE",
+      "name": "ABB India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 618,
+      "symbol": "BEL",
+      "exchange": "NSE",
+      "name": "Bharat Electronics Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 619,
+      "symbol": "HAL",
+      "exchange": "NSE",
+      "name": "Hindustan Aeronautics Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 620,
+      "symbol": "POLYCAB",
+      "exchange": "NSE",
+      "name": "Polycab India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 621,
+      "symbol": "HAVELLS",
+      "exchange": "NSE",
+      "name": "Havells India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 622,
+      "symbol": "CUMMINSIND",
+      "exchange": "NSE",
+      "name": "Cummins India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 623,
+      "symbol": "TITAN",
+      "exchange": "NSE",
+      "name": "Titan Company Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3182,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3182,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 624,
+      "symbol": "TRENT",
+      "exchange": "NSE",
+      "name": "Trent Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 625,
+      "symbol": "ASIANPAINT",
+      "exchange": "NSE",
+      "name": "Asian Paints Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 626,
+      "symbol": "BERGEPAINT",
+      "exchange": "NSE",
+      "name": "Berger Paints India Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 627,
+      "symbol": "BHARTIARTL",
+      "exchange": "NSE",
+      "name": "Bharti Airtel Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3182,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3182,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    },
+    {
+      "instrument_id": 628,
+      "symbol": "INDIGO",
+      "exchange": "NSE",
+      "name": "InterGlobe Aviation Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 629,
+      "symbol": "ZOMATO",
+      "exchange": "NSE",
+      "name": "Zomato Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 0,
+      "intraday_candle_count": 0,
+      "total_candle_count": 0,
+      "first_daily_timestamp": null,
+      "last_daily_timestamp": null,
+      "sources": [],
+      "coverage_classification": "ZERO_CANDLES_PENDING_INGESTION",
+      "usable_analytical_horizon": "UNUSABLE"
+    },
+    {
+      "instrument_id": 630,
+      "symbol": "NAUKRI",
+      "exchange": "NSE",
+      "name": "Info Edge (India) Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 631,
+      "symbol": "DLF",
+      "exchange": "NSE",
+      "name": "DLF Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 632,
+      "symbol": "GODREJPROP",
+      "exchange": "NSE",
+      "name": "Godrej Properties Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 633,
+      "symbol": "PIDILITIND",
+      "exchange": "NSE",
+      "name": "Pidilite Industries Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 634,
+      "symbol": "SRF",
+      "exchange": "NSE",
+      "name": "SRF Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 635,
+      "symbol": "GRASIM",
+      "exchange": "NSE",
+      "name": "Grasim Industries Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 636,
+      "symbol": "ULTRACEMCO",
+      "exchange": "NSE",
+      "name": "UltraTech Cement Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 637,
+      "symbol": "AMBUJACEM",
+      "exchange": "NSE",
+      "name": "Ambuja Cements Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 246,
+      "intraday_candle_count": 0,
+      "total_candle_count": 246,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-27T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 638,
+      "symbol": "SHREECEM",
+      "exchange": "NSE",
+      "name": "Shree Cement Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 245,
+      "intraday_candle_count": 0,
+      "total_candle_count": 245,
+      "first_daily_timestamp": "2025-11-28T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "APPROX_ONE_TO_TWO_YEARS",
+      "usable_analytical_horizon": "DAILY_UP_TO_20D_SUPPORTED"
+    },
+    {
+      "instrument_id": 639,
+      "symbol": "ASHOKLEY",
+      "exchange": "NSE",
+      "name": "Ashok Leyland Ltd",
+      "asset_type": "equity",
+      "is_active": true,
+      "is_synthetic": false,
+      "daily_candle_count": 3182,
+      "intraday_candle_count": 0,
+      "total_candle_count": 3182,
+      "first_daily_timestamp": "2014-01-01T00:00:00+05:30",
+      "last_daily_timestamp": "2026-11-26T00:00:00+05:30",
+      "sources": [
+        "HISTORICAL"
+      ],
+      "coverage_classification": "TEN_PLUS_YEARS_CONTINUOUS",
+      "usable_analytical_horizon": "ALL_HORIZONS_SUPPORTED"
+    }
+  ]
+}

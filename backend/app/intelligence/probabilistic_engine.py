@@ -141,6 +141,7 @@ def generate_multi_horizon_distribution(
     """Generate comprehensive probabilistic return and price distribution for a specified horizon."""
     horizon_map = {
         "1d": 1,
+        "3d": 3,
         "5d": 5,
         "10d": 10,
         "20d": 20,
@@ -307,5 +308,98 @@ def generate_scenarios(
             potential_downside_pct=round(abs(tail_ret[0]) * 100.0, 2),
         ),
     ]
+    return scenarios
+
+
+def calculate_forecast_calibration_metrics(
+    predicted_probabilities: List[float],
+    actual_binary_outcomes: List[int],
+    predicted_returns: Optional[List[float]] = None,
+    actual_returns: Optional[List[float]] = None,
+) -> Dict[str, Any]:
+    """Compute institutional forecast calibration metrics:
+    - Brier Score: Mean squared error of probabilistic forecasts
+    - Log Loss: Cross-entropy error
+    - Directional Accuracy & Balanced Accuracy
+    - Precision & Recall
+    - MAE and RMSE against zero-return baseline
+    - Calibration bins (reliability diagram)
+    """
+    n = len(predicted_probabilities)
+    if n == 0 or len(actual_binary_outcomes) != n:
+        return {"status": "INSUFFICIENT_DATA", "sample_size": n}
+
+    probs = np.clip(np.array(predicted_probabilities, dtype=float), 1e-6, 1.0 - 1e-6)
+    actuals = np.array(actual_binary_outcomes, dtype=int)
+
+    # 1. Brier Score
+    brier_score = float(np.mean((probs - actuals) ** 2))
+
+    # 2. Log Loss
+    log_loss = float(-np.mean(actuals * np.log(probs) + (1 - actuals) * np.log(1.0 - probs)))
+
+    # 3. Binary Classification Metrics (threshold 0.50)
+    preds_binary = (probs >= 0.50).astype(int)
+    tp = int(np.sum((preds_binary == 1) & (actuals == 1)))
+    fp = int(np.sum((preds_binary == 1) & (actuals == 0)))
+    tn = int(np.sum((preds_binary == 0) & (actuals == 0)))
+    fn = int(np.sum((preds_binary == 0) & (actuals == 1)))
+
+    directional_acc = float((tp + tn) / n) if n > 0 else 0.0
+    sensitivity = float(tp / (tp + fn)) if (tp + fn) > 0 else 0.0
+    specificity = float(tn / (tn + fp)) if (tn + fp) > 0 else 0.0
+    balanced_acc = float((sensitivity + specificity) / 2.0)
+    precision = float(tp / (tp + fp)) if (tp + fp) > 0 else 0.0
+    recall = sensitivity
+
+    # 4. Calibration Curve Bins (5 equal intervals: [0, 0.2), [0.2, 0.4), ...)
+    bins = np.linspace(0.0, 1.0, 6)
+    calibration_bins = []
+    for i in range(len(bins) - 1):
+        low, high = bins[i], bins[i + 1]
+        mask = (probs >= low) & (probs <= high if i == len(bins) - 2 else probs < high)
+        bin_count = int(np.sum(mask))
+        if bin_count > 0:
+            avg_pred = float(np.mean(probs[mask]))
+            observed_freq = float(np.mean(actuals[mask]))
+        else:
+            avg_pred = float((low + high) / 2.0)
+            observed_freq = 0.0
+        calibration_bins.append({
+            "bin_range": f"{low:.1f}-{high:.1f}",
+            "sample_count": bin_count,
+            "mean_predicted_prob": round(avg_pred, 3),
+            "observed_frequency": round(observed_freq, 3),
+        })
+
+    # 5. Return Metrics vs Zero-Return Baseline
+    return_metrics = {}
+    if predicted_returns and actual_returns and len(predicted_returns) == len(actual_returns):
+        p_ret = np.array(predicted_returns, dtype=float)
+        a_ret = np.array(actual_returns, dtype=float)
+        mae_model = float(np.mean(np.abs(p_ret - a_ret)))
+        rmse_model = float(np.sqrt(np.mean((p_ret - a_ret) ** 2)))
+        mae_zero = float(np.mean(np.abs(a_ret)))
+        rmse_zero = float(np.sqrt(np.mean(a_ret ** 2)))
+        return_metrics = {
+            "model_mae": round(mae_model, 4),
+            "model_rmse": round(rmse_model, 4),
+            "zero_baseline_mae": round(mae_zero, 4),
+            "zero_baseline_rmse": round(rmse_zero, 4),
+            "mae_beat_baseline": bool(mae_model < mae_zero),
+        }
+
+    return {
+        "status": "CALIBRATED",
+        "sample_size": n,
+        "brier_score": round(brier_score, 4),
+        "log_loss": round(log_loss, 4),
+        "directional_accuracy_pct": round(directional_acc * 100.0, 2),
+        "balanced_accuracy_pct": round(balanced_acc * 100.0, 2),
+        "precision": round(precision, 3),
+        "recall": round(recall, 3),
+        "calibration_bins": calibration_bins,
+        "return_error_metrics": return_metrics,
+    }
 
     return scenarios

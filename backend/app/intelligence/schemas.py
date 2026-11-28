@@ -44,9 +44,13 @@ class DiscoveryCategory(str, Enum):
     TOP_OPPORTUNITY = "top_opportunity"
     BULLISH_MOMENTUM = "bullish_momentum"
     BEARISH_BREAKDOWN = "bearish_breakdown"
+    EMERGING_MOMENTUM = "emerging_momentum"
     UNUSUAL_VOLUME = "unusual_volume"
     SECTOR_LEADERSHIP = "sector_leadership"
     HIGH_RISK_OPPORTUNITY = "high_risk_opportunity"
+    FUNDAMENTAL_IMPROVEMENT = "fundamental_improvement"
+    CORPORATE_EVENT = "corporate_event"
+    DIVERGENCE_CANDIDATE = "divergence_candidate"
     VALUE_COMPRESSION = "value_compression"
     REVERSAL_CANDIDATE = "reversal_candidate"
 
@@ -172,6 +176,9 @@ class ModeADiscoveryResponse(BaseModel):
     unusual_volume: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
     sector_opportunities: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
     high_risk_candidates: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
+    fundamental_improvement: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
+    corporate_event_opportunities: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
+    divergence_candidates: List[ModeADiscoveryOpportunity] = Field(default_factory=list)
     
     disclaimer: str = "RESEARCH ONLY. Statistical pattern discovery and probabilistic simulations are not financial trading recommendations."
 
@@ -225,6 +232,12 @@ class FundamentalIntelligence(BaseModel):
     promoter_holding_pct: Optional[float] = None
     institutional_holding_pct: Optional[float] = None
     promoter_pledged_pct: Optional[float] = None
+    piotroski_f_score: Optional[int] = None
+    piotroski_components: Dict[str, Any] = Field(default_factory=dict)
+    altman_z_score: Optional[float] = None
+    altman_model_used: Optional[str] = None
+    altman_zone: Optional[str] = None
+    altman_components: Dict[str, Any] = Field(default_factory=dict)
     financial_health_score: float = Field(..., ge=0.0, le=100.0)
     health_assessment: str
     valuation_verdict: str

@@ -8,8 +8,11 @@ extracts normalized event metadata, and manages safe blocked-dependency fallback
 import hashlib
 import json
 import logging
+import socket
+import ipaddress
 import urllib.request
 import urllib.error
+import urllib.parse
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from enum import Enum
@@ -28,6 +31,72 @@ from backend.app.intelligence.fixtures.disclosure_fixtures import FIXTURE_DISCLO
 logger = logging.getLogger(__name__)
 
 IST_TZ = ZoneInfo("Asia/Kolkata")
+
+ALLOWED_DISCLOSURE_DOMAINS = frozenset([
+    "www.nseindia.com",
+    "nsearchives.nseindia.com",
+    "nseindia.com",
+    "api.bseindia.com",
+    "www.bseindia.com",
+    "bseindia.com",
+    "archives.bseindia.com",
+    "corporate.bseindia.com",
+])
+
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def is_ip_blocked(ip_str: str) -> bool:
+    """Return True if an IP is private, loopback, link-local, reserved, or multicast."""
+    try:
+        ip = ipaddress.ip_address(ip_str)
+        return (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_multicast
+            or ip.is_unspecified
+        )
+    except Exception:
+        return True
+
+
+def validate_and_resolve_url(doc_url: str) -> Tuple[bool, str, Optional[str]]:
+    """Validate doc_url against trusted exchange domains and block private/SSRF destination IPs."""
+    if not doc_url or not isinstance(doc_url, str):
+        return False, "URL is missing or not a string", None
+
+    try:
+        parsed = urllib.parse.urlparse(doc_url.strip())
+    except Exception as exc:
+        return False, f"Malformed URL: {exc}", None
+
+    if parsed.scheme not in ("https", "http"):
+        return False, f"Unsupported URL scheme: '{parsed.scheme}'. Only HTTPS/HTTP permitted.", None
+
+    hostname = (parsed.hostname or "").lower()
+    if not hostname:
+        return False, "URL missing hostname", None
+
+    is_allowed = (
+        hostname in ALLOWED_DISCLOSURE_DOMAINS
+        or hostname.endswith(".nseindia.com")
+        or hostname.endswith(".bseindia.com")
+    )
+    if not is_allowed:
+        return False, f"Domain '{hostname}' is not in allowed NSE/BSE trusted domains.", None
+
+    try:
+        addr_info = socket.getaddrinfo(hostname, parsed.port or (443 if parsed.scheme == "https" else 80))
+        for item in addr_info:
+            ip_str = item[4][0]
+            if is_ip_blocked(ip_str):
+                return False, f"SSRF blocked: Hostname '{hostname}' resolved to private/reserved IP {ip_str}.", None
+    except Exception as exc:
+        return False, f"DNS resolution failed for '{hostname}': {exc}", None
+
+    return True, "URL and IP validated successfully.", hostname
 
 
 class ProviderFetchStatus(str, Enum):
@@ -48,26 +117,56 @@ class DisclosureVerificationState(str, Enum):
     PROVENANCE_PARTIAL = "PROVENANCE_PARTIAL"
     PROVENANCE_UNVERIFIED = "PROVENANCE_UNVERIFIED"
     BLOCKED_EXTERNAL_DEPENDENCY = "BLOCKED_EXTERNAL_DEPENDENCY"
+    HASH_MISMATCH = "HASH_MISMATCH"
 
 
 def download_and_verify_document(
     doc_url: Optional[str],
     timeout_seconds: int = 5,
 ) -> Tuple[Optional[str], DisclosureVerificationState, int]:
-    """Retrieve original announcement document bytes, compute SHA-256 hash, and verify document integrity."""
-    if not doc_url or not isinstance(doc_url, str) or not doc_url.startswith("http"):
+    """Retrieve original announcement document bytes, compute SHA-256 hash, and verify document integrity.
+    
+    Enforces SSRF prevention, trusted domain allowlisting, size limits, and timeout controls.
+    """
+    if not doc_url or not isinstance(doc_url, str) or not doc_url.strip():
         return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
+
+    is_valid, reason, hostname = validate_and_resolve_url(doc_url)
+    if not is_valid:
+        logger.warning(f"Disclosure URL rejected: {reason}")
+        return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
+
+    req = urllib.request.Request(
+        doc_url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36",
+            "Referer": "https://www.nseindia.com/" if (hostname and "nse" in hostname) else "https://www.bseindia.com/",
+        }
+    )
+
     try:
-        req = urllib.request.Request(
-            doc_url,
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36"}
-        )
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-            content = resp.read()
+            chunks = []
+            total_bytes = 0
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > MAX_DOCUMENT_BYTES:
+                    return None, DisclosureVerificationState.PROVENANCE_PARTIAL, total_bytes
+                chunks.append(chunk)
+
+            content = b"".join(chunks)
+            if len(content) == 0:
+                return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
+
             doc_hash = hashlib.sha256(content).hexdigest()
             return doc_hash, DisclosureVerificationState.ORIGINAL_DOCUMENT_VERIFIED, len(content)
+
+    except urllib.error.HTTPError as exc:
+        return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
     except Exception as exc:
-        logger.warning(f"Failed to fetch original document from {doc_url}: {exc}")
         return None, DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE, 0
 
 
@@ -192,13 +291,24 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     materiality = calculate_disclosure_materiality(cat)
                     confidence = calculate_extraction_confidence(item)
 
-                    verif_state = (
-                        DisclosureVerificationState.LISTING_RECORD_VERIFIED
-                        if has_document
-                        else DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE
-                    )
+                    if has_document and doc_url:
+                        doc_hash, verif_state, doc_len = download_and_verify_document(
+                            doc_url, timeout_seconds=self.timeout_seconds
+                        )
+                        doc_meta = {"byte_length": doc_len}
+                        original_document_hash = doc_hash
+                        doc_verified = (verif_state == DisclosureVerificationState.ORIGINAL_DOCUMENT_VERIFIED)
+                    else:
+                        doc_hash = None
+                        verif_state = DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE
+                        doc_meta = {"error": "No attachment URL present in listing"}
+                        doc_verified = False
+                        original_document_hash = None
 
-                    # Provenance explicitly reflects that original document is not yet downloaded
+                    prov_quality = DataQualityStatus.VERIFIED if doc_verified else DataQualityStatus.PARTIAL
+                    prov_verif = VerificationStatus.VERIFIED if doc_verified else VerificationStatus.PROVISIONAL
+
+                    # Provenance explicitly reflects document verification status
                     provenance = ProvenanceRecord(
                         record_id=f"prov_nse_disc_{item_id}",
                         symbol=clean_sym,
@@ -208,8 +318,8 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         original_publication_timestamp=pub_dt_utc,
                         source_timestamp=pub_dt_utc,
                         retrieval_timestamp=datetime.now(timezone.utc),
-                        quality_status=DataQualityStatus.PARTIAL,
-                        verification_status=VerificationStatus.PROVISIONAL,
+                        quality_status=prov_quality,
+                        verification_status=prov_verif,
                         original_payload_hash=listing_item_hash,
                         provider_response_metadata={
                             "http_status": resp.status,
@@ -217,7 +327,8 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                             "listing_response_hash": listing_response_hash,
                             "original_document_hash": original_document_hash,
                             "verification_state": verif_state.value,
-                            "original_document_verified": False,
+                            "original_document_verified": doc_verified,
+                            "document_verification_metadata": doc_meta,
                             "source_timezone": "Asia/Kolkata",
                             "source_timestamp_raw": an_dt_str,
                             "classifier_version": "RuleBasedDisclosureClassifier_v2.0",
@@ -231,7 +342,7 @@ class NSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                         "source": "NSE Corporate Announcements (Live API)",
                         "document_url": doc_url,
                         "document_status": "ORIGINAL_DOCUMENT_AVAILABLE" if has_document else "ORIGINAL_DOCUMENT_UNAVAILABLE",
-                        "original_document_verified": False,
+                        "original_document_verified": doc_verified,
                         "verification_state": verif_state.value,
                         "listing_item_hash": listing_item_hash,
                         "listing_response_hash": listing_response_hash,
@@ -337,18 +448,36 @@ class BSECorporateAnnouncementsProvider(BaseDisclosureProvider):
                     bse_att = item.get("ATTACHMENTNAME")
                     bse_doc_url = bse_att.strip() if (bse_att and isinstance(bse_att, str) and bse_att.strip() and not bse_att.endswith(".html")) else None
 
+                    if bse_doc_url:
+                        # Normalize relative BSE attachment URL to full official URL if needed
+                        if not bse_doc_url.startswith("http"):
+                            full_bse_url = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{bse_doc_url}"
+                        else:
+                            full_bse_url = bse_doc_url
+                        bse_doc_hash, bse_verif_state, bse_doc_len = download_and_verify_document(
+                            full_bse_url, timeout_seconds=self.timeout_seconds
+                        )
+                        bse_doc_meta = {"byte_length": bse_doc_len}
+                        bse_doc_verified = (bse_verif_state == DisclosureVerificationState.ORIGINAL_DOCUMENT_VERIFIED)
+                    else:
+                        full_bse_url = None
+                        bse_doc_hash = None
+                        bse_verif_state = DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE
+                        bse_doc_meta = {"error": "No attachment URL"}
+                        bse_doc_verified = False
+
                     results.append({
                         "id": f"bse_disc_{item_id}",
                         "symbol": clean_sym,
                         "category": cat,
                         "source": "BSE Corporate Announcements (Live API)",
-                        "document_url": bse_doc_url,
-                        "document_status": "ORIGINAL_DOCUMENT_AVAILABLE" if bse_doc_url else "ORIGINAL_DOCUMENT_UNAVAILABLE",
-                        "original_document_verified": False,
-                        "verification_state": DisclosureVerificationState.ORIGINAL_DOCUMENT_UNAVAILABLE.value,
+                        "document_url": full_bse_url,
+                        "document_status": "ORIGINAL_DOCUMENT_AVAILABLE" if full_bse_url else "ORIGINAL_DOCUMENT_UNAVAILABLE",
+                        "original_document_verified": bse_doc_verified,
+                        "verification_state": bse_verif_state.value,
                         "listing_item_hash": individual_hash,
                         "listing_response_hash": raw_hash,
-                        "original_document_hash": None,
+                        "original_document_hash": bse_doc_hash,
                         "headline": headline,
                         "details": desc,
                         "published_at": pub_dt_utc.isoformat() if pub_dt_utc else None,

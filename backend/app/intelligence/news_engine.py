@@ -136,7 +136,8 @@ class DeepNewsIntelligenceEngine:
             pub_dt = None
             if isinstance(pub_val, str) and pub_val.strip():
                 try:
-                    pub_dt = datetime.fromisoformat(pub_val.strip())
+                    clean_pub_val = pub_val.strip().replace("Z", "+00:00")
+                    pub_dt = datetime.fromisoformat(clean_pub_val)
                 except Exception:
                     pub_dt = None
             elif isinstance(pub_val, datetime):
@@ -207,7 +208,7 @@ class DeepNewsIntelligenceEngine:
                     sentiment=sentiment,
                     sentiment_score=float(sentiment_score),
                     event_classification=item.get("event_classification", "GENERAL"),
-                    potential_impact=item.get("potential_impact", "MEDIUM"),
+                    potential_impact=item.get("potential_impact") or "UNKNOWN",
                     expected_impact_horizon=item.get("expected_impact_horizon", "SWING"),
                     source_reliability=source_rel,
                     corroborating_sources=item.get("corroborating_sources", []),
@@ -228,7 +229,7 @@ class DeepNewsIntelligenceEngine:
         as_of: Optional[datetime] = None,
         lookback_days: int = 90,
     ) -> IntelligenceEvidence:
-        """Synthesize news intelligence into a standardized atomic evidence unit."""
+        """Synthesize news intelligence into a standardized atomic evidence unit without fabricated defaults."""
         items = self.get_news_for_instrument(symbol, as_of=as_of, lookback_days=lookback_days)
         if not items:
             return IntelligenceEvidence(
@@ -240,6 +241,7 @@ class DeepNewsIntelligenceEngine:
                 summary="No material company disclosures or regulatory filings found in lookback window.",
                 details={
                     "news_count": 0,
+                    "scored_items_count": 0,
                     "status": DataQualityStatus.NO_VERIFIED_RECORDS.value,
                     "sentiment_distribution": {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0},
                 },
@@ -252,27 +254,40 @@ class DeepNewsIntelligenceEngine:
         total_weight = 0.0
         weighted_score_sum = 0.0
         sentiment_counts = {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0}
+        scored_rels: List[float] = []
+        excluded_undated = 0
+        excluded_unknown_source = 0
+        excluded_unknown_impact = 0
 
         for item in items:
-            # Undated items are strictly excluded from point-in-time historical evaluation
-            if as_of is not None and item.published_at is None:
+            # 1. Undated items are excluded from scoring (never assign arbitrary 0.40 time decay)
+            if item.published_at is None:
+                excluded_undated += 1
                 continue
 
-            if item.published_at is not None:
-                age_days = max(0.1, (cutoff_utc - item.published_at).total_seconds() / 86400.0)
-                time_decay = 0.5 ** (age_days / 20.0)
-            else:
-                # Flat unverified decay for contemporary undated observation
-                time_decay = 0.40
+            # 2. Unknown source reliability items are excluded (never default to 0.50)
+            if item.source_reliability is None:
+                excluded_unknown_source += 1
+                continue
+
+            # 3. Missing/unknown impact items are excluded from directional weighting
+            if not item.potential_impact or item.potential_impact == "UNKNOWN":
+                excluded_unknown_impact += 1
+                continue
+
+            age_days = max(0.1, (cutoff_utc - item.published_at).total_seconds() / 86400.0)
+            time_decay = 0.5 ** (age_days / 20.0)
 
             impact_multiplier = 1.5 if item.potential_impact == "HIGH" else (1.0 if item.potential_impact == "MEDIUM" else 0.6)
-            source_rel = item.source_reliability if item.source_reliability is not None else 0.50
+            source_rel = float(item.source_reliability)
             effective_weight = source_rel * time_decay * impact_multiplier
 
             weighted_score_sum += item.sentiment_score * effective_weight
             total_weight += effective_weight
+            scored_rels.append(source_rel)
             sentiment_counts[item.sentiment] = sentiment_counts.get(item.sentiment, 0) + 1
 
+        scored_count = len(scored_rels)
         fused_score = (weighted_score_sum / total_weight) if total_weight > 0 else 0.0
         fused_score = max(-1.0, min(1.0, fused_score))
 
@@ -286,20 +301,31 @@ class DeepNewsIntelligenceEngine:
             stance = DirectionalStance.NEUTRAL
             summary = "Balanced / neutral news backdrop across recent corporate filings."
 
-        confidence = min(0.95, 0.4 + (len(items) * 0.12))
+        # Mathematically grounded confidence based on verified source reliability and coverage ratio
+        if scored_count > 0 and len(items) > 0:
+            avg_rel = sum(scored_rels) / scored_count
+            coverage_ratio = scored_count / len(items)
+            calibrated_confidence = round(avg_rel * coverage_ratio, 3)
+        else:
+            calibrated_confidence = 0.0
 
         return IntelligenceEvidence(
             layer=AnalyticalLayer.NEWS,
             direction=stance,
             score=round(fused_score, 4),
-            confidence=round(confidence, 3),
+            confidence=calibrated_confidence,
             weight=1.2,
             summary=summary,
             details={
                 "news_count": len(items),
+                "scored_items_count": scored_count,
+                "excluded_undated_count": excluded_undated,
+                "excluded_unknown_source_count": excluded_unknown_source,
+                "excluded_unknown_impact_count": excluded_unknown_impact,
+                "confidence_methodology": "EVIDENCE_PROVENANCE_AND_SOURCE_CREDIBILITY",
                 "sentiment_distribution": sentiment_counts,
                 "latest_headline": items[0].headline if items else None,
-                "latest_published_at": items[0].published_at.isoformat() if items else None,
+                "latest_published_at": items[0].published_at.isoformat() if (items and items[0].published_at) else None,
                 "fused_sentiment_score": round(fused_score, 4),
             },
         )

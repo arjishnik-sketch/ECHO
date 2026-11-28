@@ -53,22 +53,21 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         )
         base_art.artifact_signature = base_art.compute_signature()
 
-        # Case 1: Direct metric injection without artifact -> Must REJECT
-        rec_injected = ledger.evaluate_and_register_candidate(
-            candidate_version="echo-injected-v1",
-            baseline_version="echo-baseline-v0",
-            dataset_hash=frozen_ds.dataset_content_hash,
-            evaluation_window="2026-06-01 to 2026-11-20",
-            sample_size=100,
-            candidate_brier=0.180,
-            baseline_brier=0.200,
-            candidate_acc=65.0,
-            baseline_acc=60.0,
-            candidate_log_loss=0.50,
-            baseline_log_loss=0.55,
-        )
-        assert rec_injected.is_promoted is False
-        assert "Direct metric injection without verified evaluation artifact is prohibited" in rec_injected.promotion_verdict
+        # Case 1: Direct metric injection without artifact -> Must REJECT with SecurityError
+        with pytest.raises(SecurityError, match="Caller-controlled evaluation and metric injection is strictly prohibited"):
+            ledger.evaluate_and_register_candidate(
+                candidate_version="echo-injected-v1",
+                baseline_version="echo-baseline-v0",
+                dataset_hash=frozen_ds.dataset_content_hash,
+                evaluation_window="2026-06-01 to 2026-11-20",
+                sample_size=100,
+                candidate_brier=0.180,
+                baseline_brier=0.200,
+                candidate_acc=65.0,
+                baseline_acc=60.0,
+                candidate_log_loss=0.50,
+                baseline_log_loss=0.55,
+            )
 
         # Case 2: Only 0.5% relative Brier improvement (below 1.5% threshold) -> Must REJECT
         marginal_art = ValidationArtifact(
@@ -89,7 +88,7 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         assert "REJECTED" in rec_marginal.promotion_verdict
         assert "Insufficient Brier improvement" in rec_marginal.promotion_verdict
 
-        # Case 3: 5.0% relative Brier improvement (>= 1.5%) with valid artifact -> Must PROMOTE
+        # Case 3: 5.0% relative Brier improvement (>= 1.5%) with fresh valid artifact -> Must PROMOTE
         superior_art = ValidationArtifact(
             artifact_id="art_cand_superior",
             model_version="echo-superior-v2",
@@ -103,7 +102,20 @@ def test_experiment_ledger_relative_brier_improvement_rule():
         )
         superior_art.artifact_signature = superior_art.compute_signature()
 
-        rec_pass = ledger.promote_from_evaluation_artifacts(superior_art, base_art)
+        base_art_2 = ValidationArtifact(
+            artifact_id="art_base_2",
+            model_version="echo-baseline-v0",
+            dataset_id="holdout_hash01",
+            dataset_content_hash=frozen_ds.dataset_content_hash,
+            effective_sample_size=100,
+            brier_score=0.200,
+            directional_accuracy=60.0,
+            log_loss=0.55,
+            evaluation_window="2026-06-01 to 2026-11-20",
+        )
+        base_art_2.artifact_signature = base_art_2.compute_signature()
+
+        rec_pass = ledger.promote_from_evaluation_artifacts(superior_art, base_art_2)
         assert rec_pass.is_promoted is True
         assert "PROMOTED" in rec_pass.promotion_verdict
 

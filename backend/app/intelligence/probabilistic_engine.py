@@ -144,8 +144,10 @@ class ArtifactSigningKeyManager:
         return key_id in self._keys
 
     def get_key_secret(self, key_id: str) -> Optional[str]:
-        entry = self._keys.get(key_id)
-        return entry["secret"] if entry else None
+        raise SecurityError(
+            "Direct retrieval of signing key secrets via public API is strictly prohibited. "
+            "Key material is protected within the cryptographic boundary."
+        )
 
     def sign_payload(self, payload_bytes: bytes, key_id: Optional[str] = None) -> str:
         kid = key_id or self.active_key_id
@@ -187,19 +189,22 @@ key_manager = ArtifactSigningKeyManager()
 ACTIVE_KEY_ID = key_manager.active_key_id
 
 
-class _TrustedKeyStoreView(dict):
-    """Backward-compatible view over key_manager for existing lookups."""
-    def __contains__(self, key):
+class SecurityError(Exception):
+    """Raised when an operation violates cryptographic or trust boundaries."""
+    pass
+
+
+class _TrustedKeyStoreView:
+    """Read-only view verifying key presence without exposing raw secret material."""
+    def __contains__(self, key: str) -> bool:
         return key_manager.is_key_trusted(key)
-    def __getitem__(self, key):
-        sec = key_manager.get_key_secret(key)
-        if sec is None:
-            raise KeyError(key)
-        return sec
-    def get(self, key, default=None):
-        sec = key_manager.get_key_secret(key)
-        return sec if sec is not None else default
-    def __len__(self):
+    def __getitem__(self, key: str) -> str:
+        raise SecurityError("Direct key retrieval from TRUSTED_KEY_STORE is prohibited for security isolation.")
+    def get(self, key: str, default: Any = None) -> Any:
+        if key_manager.is_key_trusted(key):
+            return "[PROTECTED_KEY_MATERIAL]"
+        return default
+    def __len__(self) -> int:
         return len(key_manager._keys)
 
 TRUSTED_KEY_STORE = _TrustedKeyStoreView()
@@ -208,6 +213,14 @@ TRUSTED_KEY_STORE = _TrustedKeyStoreView()
 def sign_canonical_payload(payload_bytes: bytes, key_id: Optional[str] = None) -> str:
     """Compute HMAC-SHA-256 signature for canonical evaluation bytes using managed trusted keys."""
     return key_manager.sign_payload(payload_bytes, key_id=key_id)
+
+
+def sign_evaluation_artifact(artifact: "ValidationArtifact", key_id: Optional[str] = None) -> str:
+    """Cryptographically sign a ValidationArtifact using internal key manager without exposing secrets."""
+    kid = key_id or artifact.signing_key_id or key_manager.active_key_id
+    sig = key_manager.sign_payload(artifact.canonical_payload_bytes(), key_id=kid)
+    artifact.artifact_signature = sig
+    return sig
 
 
 def verify_canonical_signature(
@@ -226,17 +239,28 @@ def verify_canonical_signature(
 class ValidationArtifact(BaseModel):
     """Immutable, cryptographically authenticated validation artifact required for empirical calibration status.
     
-    Signs 21 material fields influencing model validation and promotion using HMAC-SHA-256.
+    Signs 31 material fields influencing model validation and promotion using HMAC-SHA-256,
+    binding evaluation nonces, policy versions, and exact input/output hashes.
     """
     artifact_id: str = Field(default_factory=lambda: f"art_{uuid.uuid4().hex[:12]}")
-    schema_version: str = "1.1"
+    schema_version: str = "1.2"
     model_id: str = "echo_fusion"
     model_version: str
     dataset_id: str
+    dataset_version: str = "v1"
     dataset_content_hash: str
     feature_snapshot_hash: str = "snap_baseline_v1"
     target_definition: str = "close_exceeds_target_horizon"
     forecast_horizon: str = "10d"
+    evaluation_id: str = Field(default_factory=lambda: f"eval_{uuid.uuid4().hex[:12]}")
+    evaluation_nonce: str = Field(default_factory=lambda: uuid.uuid4().hex)
+    model_artifact_hash: str = "hash_artifact_v1"
+    evaluation_policy_id: str = "policy_strict_holdout_v1"
+    evaluation_policy_version: str = "1.0"
+    prediction_output_hash: str = "pred_hash_v1"
+    ground_truth_hash: str = "truth_hash_v1"
+    created_at_utc: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    expires_at_utc: Optional[str] = None
     evaluation_window: str = "2024-2026"
     evaluation_start: Optional[datetime] = None
     evaluation_end: Optional[datetime] = None
@@ -256,26 +280,36 @@ class ValidationArtifact(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
     def canonical_payload_bytes(self) -> bytes:
-        """Construct deterministic canonical bytes across all 21 material validation fields."""
+        """Construct deterministic canonical bytes across all material validation fields."""
         data = {
             "artifact_id": self.artifact_id,
             "brier_score": round(self.brier_score, 6),
             "brier_skill_score": round(self.brier_skill_score, 6),
             "created_at": self.created_at.isoformat() if self.created_at else None,
+            "created_at_utc": getattr(self, "created_at_utc", ""),
             "dataset_content_hash": self.dataset_content_hash,
             "dataset_id": self.dataset_id,
+            "dataset_version": getattr(self, "dataset_version", "v1"),
             "directional_accuracy": round(self.directional_accuracy, 4),
             "ece": round(self.ece, 6),
             "effective_sample_size": self.effective_sample_size,
             "evaluation_end": self.evaluation_end.isoformat() if self.evaluation_end else None,
+            "evaluation_id": getattr(self, "evaluation_id", ""),
+            "evaluation_nonce": getattr(self, "evaluation_nonce", ""),
+            "evaluation_policy_id": getattr(self, "evaluation_policy_id", "policy_strict_holdout_v1"),
+            "evaluation_policy_version": getattr(self, "evaluation_policy_version", "1.0"),
             "evaluation_start": self.evaluation_start.isoformat() if self.evaluation_start else None,
             "evaluation_window": self.evaluation_window,
+            "expires_at_utc": getattr(self, "expires_at_utc", None),
             "feature_snapshot_hash": self.feature_snapshot_hash,
             "forecast_horizon": self.forecast_horizon,
+            "ground_truth_hash": getattr(self, "ground_truth_hash", ""),
             "log_loss": round(self.log_loss, 6),
             "mce": round(self.mce, 6),
+            "model_artifact_hash": getattr(self, "model_artifact_hash", ""),
             "model_id": self.model_id,
             "model_version": self.model_version,
+            "prediction_output_hash": getattr(self, "prediction_output_hash", ""),
             "sample_size": self.sample_size,
             "schema_version": self.schema_version,
             "signing_key_id": self.signing_key_id,
@@ -287,7 +321,7 @@ class ValidationArtifact(BaseModel):
     def compute_signature(self, key_id: Optional[str] = None) -> str:
         """Generate HMAC-SHA-256 signature using the specified or active key ID."""
         kid = key_id or self.signing_key_id
-        return sign_canonical_payload(self.canonical_payload_bytes(), key_id=kid)
+        return sign_evaluation_artifact(self, key_id=kid)
 
 
 def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
@@ -311,7 +345,7 @@ def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
         return False, f"Validation artifact rejected: untrusted or unknown signing key_id '{artifact.signing_key_id}'."
 
     # 3. Schema version check
-    if artifact.schema_version not in ("1.0", "1.1"):
+    if artifact.schema_version not in ("1.0", "1.1", "1.2"):
         return False, f"Validation artifact rejected: unsupported schema version '{artifact.schema_version}'."
 
     # 4. Minimum sample size
@@ -345,6 +379,64 @@ def verify_validation_artifact(artifact: Any) -> Tuple[bool, str]:
     return True, "Validation artifact successfully verified."
 
 
+def standard_normal_quantile(p: float) -> float:
+    """Exact inverse of standard normal CDF (quantile function / probit) using Acklam's algorithm.
+    Accurate to within 1.15e-9 across the entire interval (0, 1). Eliminates reliance on default z-scores.
+    """
+    if not isinstance(p, (float, int)) or isinstance(p, bool):
+        raise TypeError(f"Probability must be a numeric float, got {type(p).__name__}")
+    if not math.isfinite(p):
+        raise ValueError(f"Probability must be finite, got {p}")
+    if not (0.0 < float(p) < 1.0):
+        raise ValueError(f"Probability must be strictly within open interval (0.0, 1.0), got {p}")
+
+    p = float(p)
+    # Rational approximation coefficients
+    a = [
+        -3.969683028665376e+01,
+        2.209460984245205e+02,
+        -2.759285104469687e+02,
+        1.383577518672690e+02,
+        -3.066479806614716e+01,
+        2.506628277459239e+00,
+    ]
+    b = [
+        -5.447609879822406e+01,
+        1.615858368580409e+02,
+        -1.556989798598866e+02,
+        6.680131188771972e+01,
+        -1.328068155288572e+01,
+    ]
+    c = [
+        -7.784894002430293e-03,
+        -3.223964580411365e-01,
+        -2.400758277161838e+00,
+        -2.549732539343734e+00,
+        4.374664141464968e+00,
+        2.938163982698783e+00,
+    ]
+    d = [
+        7.784695709041462e-03,
+        3.224671290700398e-01,
+        2.445134137142996e+00,
+        3.754408661907416e+00,
+    ]
+
+    p_low = 0.02425
+    p_high = 1.0 - p_low
+
+    if p < p_low:
+        q = math.sqrt(-2.0 * math.log(p))
+        return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1.0)
+    elif p <= p_high:
+        q = p - 0.5
+        r = q * q
+        return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1.0)
+    else:
+        q = math.sqrt(-2.0 * math.log(1.0 - p))
+        return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1.0)
+
+
 def compute_wilson_confidence_interval(
     successes: int,
     trials: int,
@@ -358,7 +450,7 @@ def compute_wilson_confidence_interval(
     - Rejects trials <= 0.
     - Rejects successes < 0 or successes > trials.
     - Rejects non-finite confidence levels (NaN, inf) and levels outside open interval (0.0, 1.0).
-    - Computes exact standard normal quantile z = Phi^{-1}(1 - alpha / 2).
+    - Computes exact standard normal quantile z = Phi^{-1}(1 - alpha / 2) via Acklam's algorithm without fallback approximation.
       
     Returns:
       (lower_bound, upper_bound) rounded to 4 decimal places.
@@ -382,13 +474,7 @@ def compute_wilson_confidence_interval(
     # Standard normal quantile: z = Phi^{-1}(1 - alpha / 2)
     alpha = 1.0 - float(confidence_level)
     p_quantile = 1.0 - (alpha / 2.0)
-
-    try:
-        import scipy.stats as stats
-        z = float(stats.norm.ppf(p_quantile))
-    except Exception:
-        z_map = {0.90: 1.644853, 0.95: 1.959964, 0.99: 2.575829}
-        z = z_map.get(round(float(confidence_level), 4), 1.959964)
+    z = standard_normal_quantile(p_quantile)
 
     p_hat = successes / trials
     n = trials

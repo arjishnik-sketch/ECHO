@@ -22,6 +22,19 @@ from backend.app.intelligence.fixtures.fundamental_fixtures import FIXTURE_FUNDA
 
 logger = logging.getLogger(__name__)
 
+FX_SOURCE_REGISTRY = frozenset([
+    "RBI_REF",
+    "RBI_REFERENCE",
+    "RBI_OFFICIAL",
+    "FED_H10",
+    "ECB_REF",
+    "BLOOMBERG_FIXING",
+    "REUTERS_WM",
+    "DIRECT_DOMESTIC_INR",
+    "NSE_HISTORICAL_FX",
+    "BSE_HISTORICAL_FX",
+])
+
 
 def normalize_financial_amount(
     value_raw: Optional[float],
@@ -30,14 +43,17 @@ def normalize_financial_amount(
     fx_rate: Optional[float] = None,
     fx_timestamp: Optional[datetime] = None,
     fx_source: Optional[str] = None,
+    as_of: Optional[datetime] = None,
 ) -> Tuple[Optional[float], Dict[str, Any]]:
-    """Convert raw monetary amounts into INR Crores with strict FX rate, timestamp, and source auditing.
+    """Convert raw monetary amounts into INR Crores with strict FX rate, timestamp, source registry, and as-of auditing.
     
     Rules:
     - Never uses hardcoded fallback FX rates (e.g. 84.50).
     - Requires an explicit positive, finite FX rate for cross-currency conversion.
-    - Requires an explicit, non-future FX observation timestamp.
-    - Requires an explicit FX source identifier.
+    - Requires an explicit, non-future, timezone-aware UTC FX observation timestamp (rejects naive datetimes).
+    - Requires an explicit, registered FX source from FX_SOURCE_REGISTRY.
+    - If as_of is provided, enforces that fx_timestamp <= as_of (no lookahead / future FX rewrite).
+    - Enforces max 7-day staleness limit relative to as_of.
     - Preserves original amount, normalized amount, conversion factor, and audit metadata.
     
     1 INR Crore = 10,000,000 INR
@@ -66,7 +82,7 @@ def normalize_financial_amount(
         return round(converted, 4), metadata
 
     if norm_src_curr == "USD" and norm_tgt_curr == "INR":
-        # Validate FX rate
+        # 1. Validate FX rate
         if fx_rate is None or not isinstance(fx_rate, (int, float)) or math.isnan(fx_rate) or math.isinf(fx_rate) or fx_rate <= 0:
             return None, {
                 "status": "CONVERSION_FAILED_INVALID_FX_RATE",
@@ -76,7 +92,7 @@ def normalize_financial_amount(
                 "error": "Cross-currency conversion requires explicit positive finite FX rate.",
             }
 
-        # Validate FX timestamp
+        # 2. Validate FX timestamp presence
         if fx_timestamp is None:
             return None, {
                 "status": "CONVERSION_FAILED_MISSING_FX_TIMESTAMP",
@@ -86,11 +102,41 @@ def normalize_financial_amount(
                 "error": "Cross-currency conversion requires explicit FX observation timestamp.",
             }
 
-        now_utc = datetime.now(timezone.utc)
-        fx_dt = fx_timestamp if isinstance(fx_timestamp, datetime) else datetime.fromisoformat(str(fx_timestamp).replace("Z", "+00:00"))
-        if fx_dt.tzinfo is None:
-            fx_dt = fx_dt.replace(tzinfo=timezone.utc)
+        # 3. Reject naive timestamps strictly
+        if isinstance(fx_timestamp, datetime) and fx_timestamp.tzinfo is None:
+            return None, {
+                "status": "CONVERSION_FAILED_NAIVE_TIMESTAMP",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": "FX observation timestamp must be timezone-aware UTC. Naive datetime is prohibited.",
+            }
 
+        now_utc = datetime.now(timezone.utc)
+        if isinstance(fx_timestamp, datetime):
+            fx_dt = fx_timestamp.astimezone(timezone.utc)
+        else:
+            try:
+                parsed_dt = datetime.fromisoformat(str(fx_timestamp).replace("Z", "+00:00"))
+                if parsed_dt.tzinfo is None:
+                    return None, {
+                        "status": "CONVERSION_FAILED_NAIVE_TIMESTAMP",
+                        "source_currency": "USD",
+                        "target_currency": "INR",
+                        "original_amount": value_raw,
+                        "error": "FX observation timestamp must be timezone-aware UTC. Naive datetime is prohibited.",
+                    }
+                fx_dt = parsed_dt.astimezone(timezone.utc)
+            except Exception:
+                return None, {
+                    "status": "CONVERSION_FAILED_INVALID_TIMESTAMP_FORMAT",
+                    "source_currency": "USD",
+                    "target_currency": "INR",
+                    "original_amount": value_raw,
+                    "error": "Unparseable FX observation timestamp.",
+                }
+
+        # 4. Reject future timestamps
         if fx_dt > now_utc + timedelta(minutes=5):
             return None, {
                 "status": "CONVERSION_FAILED_FUTURE_FX_TIMESTAMP",
@@ -100,7 +146,7 @@ def normalize_financial_amount(
                 "error": f"FX observation timestamp ({fx_dt.isoformat()}) is in the future.",
             }
 
-        # Validate FX source
+        # 5. Validate FX source and registry lookup
         if not fx_source or not str(fx_source).strip():
             return None, {
                 "status": "CONVERSION_FAILED_MISSING_FX_SOURCE",
@@ -109,6 +155,38 @@ def normalize_financial_amount(
                 "original_amount": value_raw,
                 "error": "Cross-currency conversion requires explicit FX source identifier.",
             }
+
+        clean_source = str(fx_source).strip().upper()
+        if clean_source not in FX_SOURCE_REGISTRY:
+            return None, {
+                "status": "CONVERSION_FAILED_UNREGISTERED_SOURCE",
+                "source_currency": "USD",
+                "target_currency": "INR",
+                "original_amount": value_raw,
+                "error": f"FX source '{fx_source}' is not registered in trusted FX_SOURCE_REGISTRY.",
+            }
+
+        # 6. As-of temporal binding and staleness policy
+        if as_of is not None:
+            if not isinstance(as_of, datetime) or as_of.tzinfo is None:
+                raise ValueError("as_of parameter must be a timezone-aware UTC datetime.")
+            as_of_utc = as_of.astimezone(timezone.utc)
+            if fx_dt > as_of_utc:
+                return None, {
+                    "status": "CONVERSION_FAILED_AS_OF_VIOLATION",
+                    "source_currency": "USD",
+                    "target_currency": "INR",
+                    "original_amount": value_raw,
+                    "error": f"FX timestamp ({fx_dt.isoformat()}) is after financial statement as_of ({as_of_utc.isoformat()}).",
+                }
+            if (as_of_utc - fx_dt) > timedelta(days=7):
+                return None, {
+                    "status": "CONVERSION_FAILED_STALE_FX",
+                    "source_currency": "USD",
+                    "target_currency": "INR",
+                    "original_amount": value_raw,
+                    "error": f"FX observation is stale: observation {fx_dt.isoformat()} is >7 days prior to as_of {as_of_utc.isoformat()}.",
+                }
 
         effective_fx = float(fx_rate)
         inr_val = value_raw * effective_fx
@@ -123,8 +201,9 @@ def normalize_financial_amount(
             "target_unit": "INR_CRORE",
             "conversion_factor": (effective_fx / 1e7),
             "fx_rate": effective_fx,
-            "fx_source": str(fx_source).strip(),
+            "fx_source": clean_source,
             "fx_observation_timestamp": fx_dt.isoformat(),
+            "as_of_timestamp": as_of.isoformat() if as_of else None,
         }
         return round(converted, 4), metadata
 

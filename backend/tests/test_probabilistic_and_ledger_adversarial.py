@@ -18,6 +18,7 @@ from backend.app.intelligence.probabilistic_engine import (
 from backend.app.intelligence.experiment_ledger import (
     ExperimentLedger,
     HoldoutDatasetRegistry,
+    SecurityError,
 )
 
 
@@ -123,23 +124,22 @@ def test_experiment_ledger_rejects_direct_metric_injection():
     with tempfile.TemporaryDirectory() as tmpdir:
         ledger = ExperimentLedger(ledger_file=Path(tmpdir) / "ledger.json")
 
-        # Caller injects glowing metrics directly
-        record = ledger.evaluate_and_register_candidate(
-            candidate_version="forged-model-v99",
-            baseline_version="prod-baseline-v0",
-            dataset_hash="hash_fake",
-            evaluation_window="2026",
-            sample_size=500,
-            candidate_brier=0.100,  # 50% better
-            baseline_brier=0.200,
-            candidate_acc=85.0,
-            baseline_acc=60.0,
-            candidate_log_loss=0.30,
-            baseline_log_loss=0.55,
-            verified_artifact=None,  # No artifact!
-        )
-        assert record.is_promoted is False
-        assert "Direct metric injection without verified evaluation artifact is prohibited" in record.promotion_verdict
+        # Caller injects glowing metrics directly - must raise SecurityError and fail closed
+        with pytest.raises(SecurityError, match="Caller-controlled evaluation and metric injection is strictly prohibited"):
+            ledger.evaluate_and_register_candidate(
+                candidate_version="forged-model-v99",
+                baseline_version="prod-baseline-v0",
+                dataset_hash="hash_fake",
+                evaluation_window="2026",
+                sample_size=500,
+                candidate_brier=0.100,  # 50% better
+                baseline_brier=0.200,
+                candidate_acc=85.0,
+                baseline_acc=60.0,
+                candidate_log_loss=0.30,
+                baseline_log_loss=0.55,
+                verified_artifact=None,  # No artifact!
+            )
 
 
 def test_experiment_ledger_strict_accuracy_non_inferiority():

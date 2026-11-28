@@ -308,7 +308,9 @@ def test_frozen_holdout_registry_hash_recomputed_from_content():
     assert retrieved.dataset_content_hash == ds.dataset_content_hash
 
     # Tamper with stored records in memory
-    retrieved.records[0]["y"] = 999
+    for k in list(HoldoutDatasetRegistry._datasets.keys()):
+        if k[0] == "ds_verified_01":
+            HoldoutDatasetRegistry._datasets[k].records[0]["y"] = 999
     with pytest.raises(ValueError, match="content hash mismatch"):
         HoldoutDatasetRegistry.get_dataset("ds_verified_01")
 

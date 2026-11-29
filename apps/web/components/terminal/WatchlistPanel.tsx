@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Filter, TrendingUp, TrendingDown, Layers, ArrowUpRight } from "lucide-react";
-import { Instrument, fetchInstruments, fetchLatestQuote } from "@/lib/api";
+import { Search, Filter, TrendingUp, TrendingDown, Layers, ArrowUpRight, AlertCircle } from "lucide-react";
+import { Instrument, fetchInstruments, fetchBatchQuotes } from "@/lib/api";
 import { formatPrice, formatChange } from "@/lib/formatters";
 
 interface WatchlistPanelProps {
@@ -17,15 +17,28 @@ export const WatchlistPanel: React.FC<WatchlistPanelProps> = ({
   className = "",
 }) => {
   const [instruments, setInstruments] = useState<Instrument[]>([]);
+  const [quotes, setQuotes] = useState<Record<string, {
+    price: number | null;
+    change: number | null;
+    percent_change: number | null;
+    feed_status: string;
+    provider: string;
+  }>>({});
   const [search, setSearch] = useState("");
   const [exchangeFilter, setExchangeFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
 
+  // 1. Fetch Instruments Universe
   useEffect(() => {
     fetchInstruments({ limit: 100 })
       .then((res) => {
         if (res && res.items) {
           setInstruments(res.items);
+          // Batch fetch quotes for initial symbols
+          const topSymbols = res.items.slice(0, 30).map((i) => i.symbol);
+          fetchBatchQuotes(topSymbols)
+            .then(setQuotes)
+            .catch(() => null);
         }
       })
       .catch((err) => console.error("Watchlist fetch failed:", err))
@@ -100,6 +113,12 @@ export const WatchlistPanel: React.FC<WatchlistPanelProps> = ({
         ) : (
           filtered.map((inst) => {
             const isActive = inst.id === activeInstrumentId;
+            const quote = quotes[inst.symbol.toUpperCase()];
+            const hasQuote = quote && quote.price !== null && quote.price !== undefined;
+            const chg = hasQuote && quote.change !== null && quote.change !== undefined
+              ? formatChange(quote.change)
+              : null;
+
             return (
               <button
                 key={inst.id}
@@ -121,13 +140,28 @@ export const WatchlistPanel: React.FC<WatchlistPanelProps> = ({
                 </div>
 
                 <div className="flex flex-col items-end shrink-0">
-                  <span className="text-xs font-bold text-slate-200 tabular-nums">
-                    {inst.currency === "USD" ? "$" : "₹"}
-                    {inst.id === 1 ? "1,268.40" : (inst.id * 123.45 % 3000 + 100).toFixed(2)}
-                  </span>
-                  <span className="text-[10px] text-emerald-400 font-semibold tabular-nums">
-                    +{(inst.id * 0.37 % 3.5).toFixed(2)}%
-                  </span>
+                  {hasQuote ? (
+                    <>
+                      <span className="text-xs font-bold text-slate-200 tabular-nums">
+                        {inst.currency === "USD" ? "$" : "₹"}
+                        {quote.price!.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                      {chg ? (
+                        <span className={`text-[10px] font-semibold tabular-nums ${chg.isPositive ? "text-emerald-400" : chg.isNegative ? "text-coral" : "text-slate-400"}`}>
+                          {chg.text}
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-end">
+                      <span className="text-[10px] text-slate-500 italic">
+                        Unavailable
+                      </span>
+                      <span className="text-[9px] text-slate-600">
+                        No valid quote
+                      </span>
+                    </div>
+                  )}
                 </div>
               </button>
             );

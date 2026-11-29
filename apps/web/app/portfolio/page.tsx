@@ -16,8 +16,9 @@ import {
   ArrowUpRight,
   ShieldCheck,
   CheckCircle2,
+  FlaskConical,
 } from "lucide-react";
-import { fetchInstruments, Instrument } from "@/lib/api";
+import { fetchInstruments, Instrument, fetchPortfolioVaR, PortfolioVaRResponse } from "@/lib/api";
 import { formatPrice, formatChange, formatPercentage } from "@/lib/formatters";
 
 interface PortfolioPosition {
@@ -34,6 +35,7 @@ interface PortfolioPosition {
 }
 
 export default function PortfolioPage() {
+  // Explicitly labeled hypothetical demonstration sandbox holdings
   const [positions, setPositions] = useState<PortfolioPosition[]>([
     {
       id: 1,
@@ -85,6 +87,9 @@ export default function PortfolioPage() {
     },
   ]);
 
+  const [varData, setVarData] = useState<PortfolioVaRResponse | null>(null);
+  const [varLoading, setVarLoading] = useState<boolean>(true);
+
   const totalValue = positions.reduce((acc, p) => acc + p.shares * p.currentPrice, 0);
   const totalCost = positions.reduce((acc, p) => acc + p.shares * p.entryPrice, 0);
   const totalPnL = totalValue - totalCost;
@@ -96,6 +101,29 @@ export default function PortfolioPage() {
   positions.forEach((p) => {
     sectorMap[p.sector] = (sectorMap[p.sector] || 0) + p.weight;
   });
+
+  // Calculate genuine Historical VaR from empirical daily returns
+  useEffect(() => {
+    setVarLoading(true);
+    fetchPortfolioVaR({
+      positions: positions.map((p) => ({
+        symbol: p.symbol,
+        exchange: p.exchange,
+        weight_pct: p.weight,
+        shares: p.shares,
+        entry_price: p.entryPrice,
+      })),
+      portfolio_value: totalValue,
+      confidence_level: 0.95,
+      lookback_days: 180,
+    })
+      .then(setVarData)
+      .catch((err) => {
+        console.error("VaR calculation error:", err);
+        setVarData(null);
+      })
+      .finally(() => setVarLoading(false));
+  }, [totalValue, positions]);
 
   return (
     <div className="space-y-6">
@@ -111,14 +139,20 @@ export default function PortfolioPage() {
             Portfolio Intelligence & Risk Exposure
           </h1>
           <p className="mt-1 text-xs text-slate-400 max-w-3xl">
-            Multi-asset exposure analytics, sector concentration, Value at Risk (VaR 95%), and factor beta decomposition.
+            Multi-asset exposure analytics, sector concentration, empirical Historical Value at Risk (VaR 95%), and factor beta decomposition.
           </p>
         </div>
 
-        {/* Honest Architecture Stance Badge */}
-        <div className="inline-flex items-center space-x-2 rounded-lg border border-amber-500/30 bg-amber-950/20 px-3.5 py-2 text-xs font-mono text-amber-300">
-          <ShieldAlert className="h-4 w-4 text-amber-400 shrink-0" />
-          <span>LIVE ORDER ROUTING: DISABLED (ANALYTICS & RISK SANDBOX ONLY)</span>
+        {/* Explicit Stance & Demonstration Badges */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center space-x-2 rounded-lg border border-purple-500/40 bg-purple-950/20 px-3.5 py-2 text-xs font-mono text-purple-300">
+            <FlaskConical className="h-4 w-4 text-purple-400 shrink-0" />
+            <span>HYPOTHETICAL DEMONSTRATION WORKSPACE (SANDBOX DATA)</span>
+          </div>
+          <div className="inline-flex items-center space-x-2 rounded-lg border border-amber-500/30 bg-amber-950/20 px-3.5 py-2 text-xs font-mono text-amber-300">
+            <ShieldAlert className="h-4 w-4 text-amber-400 shrink-0" />
+            <span>LIVE ORDER ROUTING: DISABLED</span>
+          </div>
         </div>
       </div>
 
@@ -127,11 +161,12 @@ export default function PortfolioPage() {
         <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div className="space-y-1">
           <div className="font-semibold text-slate-200">
-            Honest Capability Disclosure & Non-Execution Mandate
+            Honest Capability Disclosure & Hypothetical Portfolio Notice
           </div>
           <p className="text-[11px] leading-relaxed text-slate-400">
             In compliance with ECHO institutional design standards, real-time brokerage execution and live order submission are not connected.
-            This interface computes risk factors, VaR, Sharpe ratio, and sector allocations against live market data feeds for observation and strategy stress testing only.
+            The holdings listed below are illustrative demonstration positions used to stress-test historical simulation risk models and factor beta exposures.
+            VaR metrics are computed against actual historical daily returns and never use static multipliers.
           </p>
         </div>
       </div>
@@ -180,17 +215,34 @@ export default function PortfolioPage() {
           </div>
         </div>
 
-        {/* Risk Metrics: VaR 95% */}
+        {/* Risk Metrics: Defensible Historical VaR 95% 1-Day */}
         <div className="rounded-xl border border-border bg-surface p-4 shadow font-mono">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span>HISTORICAL VaR (95% 1-DAY)</span>
             <ShieldCheck className="h-4 w-4 text-teal" />
           </div>
           <div className="mt-2 text-2xl font-bold text-white tabular-nums">
-            ₹{(totalValue * 0.0165).toFixed(0)} <span className="text-xs text-slate-400 font-normal">(1.65%)</span>
+            {varLoading ? (
+              <span className="text-slate-500 text-xs animate-pulse">Calculating VaR...</span>
+            ) : varData && varData.has_sufficient_data && varData.var_amount !== null && varData.var_amount !== undefined ? (
+              <>
+                ₹{varData.var_amount.toLocaleString("en-IN", { maximumFractionDigits: 0 })}{" "}
+                <span className="text-xs text-slate-400 font-normal">
+                  ({varData.var_percentage?.toFixed(2)}%)
+                </span>
+              </>
+            ) : (
+              <span className="text-amber-400 text-xs font-normal">
+                Insufficient data to calculate VaR
+              </span>
+            )}
           </div>
           <div className="mt-1 text-[11px] text-slate-400">
-            Max Parametric Drawdown: -8.4%
+            {varData?.has_sufficient_data ? (
+              <span>Empirical Simulation ({varData.sample_size_days} daily sessions)</span>
+            ) : (
+              <span>Requires min 20 historical sessions</span>
+            )}
           </div>
         </div>
       </div>
@@ -203,7 +255,7 @@ export default function PortfolioPage() {
             <div className="flex items-center space-x-2">
               <Layers className="h-4 w-4 text-primary" />
               <span className="text-xs font-mono font-bold tracking-wider text-white uppercase">
-                Active Position Holdings
+                Active Position Holdings (Sandbox Demonstration)
               </span>
               <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
                 {positions.length} Assets

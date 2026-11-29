@@ -1,0 +1,6 @@
+=== TEJHQ VALIDATION RUN 2026-11-29T05:32:58.308036+00:00 ===
+[TEJHQ OK] RELIANCE: 11 rows, OHLC valid=True in 910.6ms
+[TEJHQ OK] TCS: 11 rows, OHLC valid=True in 835.3ms
+[TEJHQ OK] INFY: 11 rows, OHLC valid=True in 619.2ms
+[TEJHQ OK] HDFCBANK: 11 rows, OHLC valid=True in 602.7ms
+[TEJHQ OK] ICICIBANK: 11 rows, OHLC valid=True in 655.0ms

@@ -1595,3 +1595,127 @@ export async function fetchInstrumentFundamentals(
   }
   return res.json();
 }
+
+
+// ============================================================================
+// MISSION 13.1 GENUINE MARKET DATA & PROVENANCE CONTRACT INTERFACES
+// ============================================================================
+
+export interface IndexQuoteItem {
+  symbol: string;
+  name: string;
+  price: number | null;
+  change: number | null;
+  percent_change: number | null;
+  instrument_id?: number | null;
+  provider: string;
+  feed_status: "LIVE" | "DELAYED_15M" | "END_OF_DAY" | "STALE" | "UNAVAILABLE" | "PROVIDER_ERROR";
+  market_timestamp?: string | null;
+  retrieval_timestamp: string;
+  status_explanation?: string | null;
+}
+
+export interface MarketRegimeResponse {
+  regime_classification: string;
+  realized_volatility_pct: number | null;
+  india_vix: number | null;
+  lookback_sessions: number;
+  calculation_methodology: string;
+  source_index: string;
+  timestamp_utc: string;
+  feed_status: string;
+}
+
+export interface PortfolioPositionInput {
+  symbol: string;
+  exchange: string;
+  weight_pct: number;
+  shares?: number;
+  entry_price?: number;
+}
+
+export interface PortfolioVaRRequest {
+  positions: {
+    symbol: string;
+    exchange: string;
+    weight_pct: number;
+    shares?: number;
+    entry_price?: number;
+  }[];
+  portfolio_value: number;
+  confidence_level?: number;
+  lookback_days?: number;
+}
+
+export interface PortfolioVaRResponse {
+  has_sufficient_data: boolean;
+  var_amount?: number | null;
+  var_percentage?: number | null;
+  sample_size_days: number;
+  confidence_level: number;
+  lookback_window_days: number;
+  return_frequency: string;
+  methodology: string;
+  limitations: string;
+  calculation_timestamp_utc: string;
+  message?: string | null;
+}
+
+export interface ProviderTelemetryItem {
+  id: string;
+  name: string;
+  category: string;
+  connection_status: string;
+  reachability_status: string;
+  latency_ms: number | null;
+  last_checked_utc: string;
+  licensing_class: string;
+  rate_limits: string;
+  notes: string;
+}
+
+export async function fetchIndexQuotes(): Promise<IndexQuoteItem[]> {
+  const res = await fetch(`${API_BASE_URL}/market-data/index-quotes`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch index quotes: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchBatchQuotes(symbols: string[]): Promise<Record<string, {
+  price: number | null;
+  change: number | null;
+  percent_change: number | null;
+  volume: number | null;
+  feed_status: string;
+  provider: string;
+  timestamp?: string;
+  status_explanation?: string;
+}>> {
+  if (symbols.length === 0) return {};
+  const query = new URLSearchParams({ symbols: symbols.join(",") });
+  const res = await fetch(`${API_BASE_URL}/market-data/batch-quotes?${query.toString()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch batch quotes: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchMarketRegime(): Promise<MarketRegimeResponse> {
+  const res = await fetch(`${API_BASE_URL}/market-data/regime`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch market regime: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchPortfolioVaR(payload: PortfolioVaRRequest): Promise<PortfolioVaRResponse> {
+  const res = await fetch(`${API_BASE_URL}/market-data/portfolio-var`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Failed to calculate portfolio VaR: ${res.statusText}`);
+  return res.json();
+}
+
+export async function fetchProvidersTelemetry(): Promise<ProviderTelemetryItem[]> {
+  const res = await fetch(`${API_BASE_URL}/market-data/providers-telemetry`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch providers telemetry: ${res.statusText}`);
+  return res.json();
+}

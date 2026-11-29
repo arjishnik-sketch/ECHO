@@ -1,0 +1,153 @@
+{
+  "mission": "13.1",
+  "title": "Live Data Integrity, Provider Verification & Trading Terminal Correction",
+  "timestamp_utc": "2026-11-29T05:43:29.627129+00:00",
+  "total_files": 29,
+  "files": [
+    {
+      "path": "docs/data/MISSION_13_1_SOURCE_AUDIT.md",
+      "sha256": "0b6821f6f9198ed82e1e7fd0d14e7b8efd836dd8adc757baf028e7518d3b40a7",
+      "size_bytes": 9647
+    },
+    {
+      "path": "docs/data/MISSION_13_1_CROSS_PROVIDER_RECONCILIATION.md",
+      "sha256": "1ba09f4b68dedf0cdc99eb36e4b9b25788773a0ed2e6fa0f562b7f8f3331a881",
+      "size_bytes": 5211
+    },
+    {
+      "path": "docs/data/MISSION_13_1_DATA_LICENSING_REVIEW.md",
+      "sha256": "33e10cf7b9301c706c3900d9dca714af786caf834ddf3280dfb8eb95079248c2",
+      "size_bytes": 5906
+    },
+    {
+      "path": "docs/data/MISSION_13_1_MARKET_DATA_CONTRACT.md",
+      "sha256": "5f9a5a5bfc089e9143eca7f02e44e783aa02502b430adbe41bd3b4e3006433ff",
+      "size_bytes": 7131
+    },
+    {
+      "path": "docs/data/MISSION_13_1_PROVIDER_VALIDATION.md",
+      "sha256": "8b50c252cde15b3365b582342f888bfc4080458614622a8a21c98f5681ba96d0",
+      "size_bytes": 4691
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_IMPLEMENTATION_REPORT.md",
+      "sha256": "2b59b9c9c0aaaccaf29e842fc28bb6454ceb806e00afa19d5515679d36a597e3",
+      "size_bytes": 4485
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_TEST_REPORT.md",
+      "sha256": "9649c553124da078f506f46eaa0622d0200c0c26c72ac3287bd47603dc81066d",
+      "size_bytes": 4250
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_DATA_QUALITY_REPORT.md",
+      "sha256": "6234ed66182f4cc6102df75b6f77ee3aefb54b1b358c0ff149b4917d058ca157",
+      "size_bytes": 3211
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_VISUAL_QA_REPORT.md",
+      "sha256": "ee959deaabd8e538e5b0307ccddad531ac640820ffa7bec2fc55e91ced7940f3",
+      "size_bytes": 4923
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_KNOWN_LIMITATIONS.md",
+      "sha256": "012e39eca0eb0ab365b19729e824477cf23e24d4475b12ec84fbdf74debb0b88",
+      "size_bytes": 2331
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_ACCEPTANCE_MATRIX.md",
+      "sha256": "7ebc6abc16748cab848183a14ca0783882c7e62172af4ac76987466b51f1431b",
+      "size_bytes": 3273
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/PROVIDER_TEST_SUMMARY.json",
+      "sha256": "2d68eecb1213e5f3cd256a5441840488278e5a3070fb204ae706eee73bae9fe7",
+      "size_bytes": 18691
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/yahoo_finance_validation.log",
+      "sha256": "29c7b6e27d1f014c764add93038581f2add8f7bfefa6ab5363387ae74a08b637",
+      "size_bytes": 1643
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/tejhq_validation.log",
+      "sha256": "87486130059309d0aa5fa9b92d969c89a721f09e5cade5e7ff8c8e6e3ae41f4f",
+      "size_bytes": 345
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/nse_official_reports_validation.log",
+      "sha256": "216fc93266b69fb2a144e5ce645e23fc44ecc900d2bcbd6125a858064475d754",
+      "size_bytes": 153
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/twelve_data_validation.log",
+      "sha256": "c6fb0c4db39c53748785171670e6a8f3ad32c9ad8d56a9cd3f23aeb5b3fede0c",
+      "size_bytes": 107
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/finnhub_validation.log",
+      "sha256": "9c5bbc6af6422b9e3a520a8b6c0e902a51865fa4f474dfdf63d3bd49e8deaf0d",
+      "size_bytes": 140
+    },
+    {
+      "path": "artifacts/mission_13_1/MISSION_13_1_PROVIDER_TEST_RAW_LOGS/stooq_validation.log",
+      "sha256": "6d160ae1df4379ff88333f6b018b83e31d431da9ce15327d61e56c3fdf37e9ad",
+      "size_bytes": 132
+    },
+    {
+      "path": "backend/scripts/audit_frontend_financial_data.py",
+      "sha256": "e1944b4777e260b531fcaef30db1152c427ca72f42662c2a66b4c729445c8f65",
+      "size_bytes": 5424
+    },
+    {
+      "path": "backend/scripts/test_market_data_providers.py",
+      "sha256": "5daf1b500432781e4e532fc159b3fcb3a6d5f784d2c95dbbc68c529268178aaa",
+      "size_bytes": 20315
+    },
+    {
+      "path": "backend/scripts/package_mission_13_1.py",
+      "sha256": "8a338098f1fbbba55ee52e726b3ff5b60a93e6b6f6e87be51d4cb91866e12e5a",
+      "size_bytes": 7099
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/market_data.py",
+      "sha256": "cbcc0e10304692c649739195c365fff4c2cffb82f4ea85bff08094dab591fd2b",
+      "size_bytes": 20895
+    },
+    {
+      "path": "backend/tests/test_mission_13_1_endpoints.py",
+      "sha256": "aa1c9efdb78f72a550289b854aad93a28d78845b12b44891dd7514f078395806",
+      "size_bytes": 3166
+    },
+    {
+      "path": "apps/web/lib/api.ts",
+      "sha256": "e5b301fa700909404750c5783c2fc9d7881f0ee7191ed666f6868a15fdb1c1af",
+      "size_bytes": 54912
+    },
+    {
+      "path": "apps/web/components/terminal/MarketTickerRibbon.tsx",
+      "sha256": "ad28aee73aac8c8845d79ba604baa2ef6f9cdcf57c274eb7e683bf52aca0d944",
+      "size_bytes": 3948
+    },
+    {
+      "path": "apps/web/components/terminal/WatchlistPanel.tsx",
+      "sha256": "6bccd3ae854f81cda33d26c07ea7d713f38636879734e3c3c7a28022408b416a",
+      "size_bytes": 7006
+    },
+    {
+      "path": "apps/web/components/terminal/MarketRegimeWidget.tsx",
+      "sha256": "c1821543cddc8f6e05c015ee0b94c82aa4226498baedf29edecaf1b3a3f3a3b1",
+      "size_bytes": 3890
+    },
+    {
+      "path": "apps/web/components/DataSourceMonitor.tsx",
+      "sha256": "8c421621d7d594acc3118a1994b3e2cfb2baadeab8f91b312a7b0ba0decad7ec",
+      "size_bytes": 7919
+    },
+    {
+      "path": "apps/web/app/portfolio/page.tsx",
+      "sha256": "dee9229f7319c0ae9bf865683b193469954376cb5dfb55a3c87e5a8c455799fe",
+      "size_bytes": 16134
+    }
+  ]
+}

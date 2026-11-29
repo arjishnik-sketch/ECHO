@@ -1,0 +1,40 @@
+ECHO INTELLIGENCE — MISSION 13.2.1 ARCHIVE & MIRROR INTEGRITY VERIFICATION
+Timestamp UTC: 2026-11-29T08:19:50.218642+00:00
+Archive File: MISSION_13_2_1_COMPLETE.zip
+Archive Size: 69,503 bytes
+Archive SHA-256: 2907f4fa9512399599422b9cd436ee89409fa91cee8736d8c41c5d3f4963fe00
+--------------------------------------------------------------------------------
+CRC32 Verification: ALL MEMBERS PASSED (testzip() returned None)
+
+[METADATA_MEMBER] MISSION_13_2_1_MANIFEST.json                                           CRC32: 0xEE17BE6E Size:     5931B SHA-256: ae6b8bbbae39d436e4a7c754e23b5c4427773f931e48df36bacc6fe38f676351
+[METADATA_MEMBER] MISSION_13_2_1_SHA256SUMS.txt                                          CRC32: 0x4280AA86 Size:     3557B SHA-256: 87fc174b3eb9706ea66c4d02fb129db7f21d7c970bc988404c9921a286313d23
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_BASELINE_REPORT.md      CRC32: 0xF0308A8F Size:     2602B SHA-256: 619d583971159391fb529201f5ac4022a453a7f0228cb8b678fc362d40fa7fbc
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_FINDINGS_REGISTER.md    CRC32: 0xDBB7DD3E Size:     5588B SHA-256: d59f87add89b5af9a719267522c8555aa88264caa6e2de61703744298f99f830
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_PROVIDER_VALIDATION_REPORT.md CRC32: 0xCE1C7A93 Size:     4402B SHA-256: 7b71617ef388d1e729d9eaa6604ba97e96a87500d7bf5d93f0be60cf18798af9
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_TELEMETRY_VERIFICATION_REPORT.md CRC32: 0x66C8EC16 Size:     3159B SHA-256: b5a61e2f218b6df508ecb8eed3d85f28cc1cd8dd419c7e94759e8f9785cd6851
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_MARKET_REGIME_VALIDATION_REPORT.md CRC32: 0x916E981B Size:     2714B SHA-256: 547c76e7e26e8b755230a23a41d32a38be6e0b27e7d54b19676da22bdf46b5f1
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_VAR_OBSERVATION_ACCOUNTING_REPORT.md CRC32: 0xDDA935F1 Size:     2658B SHA-256: 98283ff4fa3c3b06f26f0fd68f622e4b739ab7efc0133a1895c1ab65ca6dd34f
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_DETERMINISTIC_TEST_REPORT.md CRC32: 0xD1555FA6 Size:     2694B SHA-256: a8c05f52c2c1d494afff3d40e39a60bb9b44aee788a60acfe73b6ee5326cfc19
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_RESIDUAL_RISK_REPORT.md CRC32: 0x1D951CD4 Size:     1995B SHA-256: 4b14744d0b6f51fbcdc3a9f5b9156b080e9666cda9afe84ce36c61c1d0d492fc
+[MATCH] reports/missions/mission_13_2_1/MISSION_13_2_1_FINAL_ACCEPTANCE_REPORT.md CRC32: 0x8097C130 Size:     4100B SHA-256: 57192da25b048e9f21ff073644312248e5ca16e49f739fade0d17fba2f58f88b
+[MATCH] reports/missions/mission_13_2_1/finnhub_validation.log                 CRC32: 0xB479D5DB Size:      125B SHA-256: 604616d57654e4710a0cada758a0489511ffd5549411bf09d88b96a3ce386c0b
+[MATCH] reports/missions/mission_13_2_1/nse_official_reports_validation.log    CRC32: 0x2E17B8AB Size:      170B SHA-256: 1cd5e4cb2c4b08ec9d084ecaf8288b8f9b885894d3b18b3a187527c750b372e1
+[MATCH] reports/missions/mission_13_2_1/stooq_validation.log                   CRC32: 0x8387263C Size:      132B SHA-256: aac13c5b90a839bc4e46370ed64c7c4c9212216653a05d21cac4fc7b7701d5f5
+[MATCH] reports/missions/mission_13_2_1/tejhq_validation.log                   CRC32: 0x86F788F2 Size:      375B SHA-256: 1b8bfe484d783e9fd77454e1d01d9004038114a1b63a0523e134c8dfcac39a9a
+[MATCH] reports/missions/mission_13_2_1/twelve_data_validation.log             CRC32: 0x9A457CD4 Size:      495B SHA-256: 9c2af7426c7cc56db03c1baadc1f2b2d32b93102fb4a77ead1f46d2e4801c9fb
+[MATCH] reports/missions/mission_13_2_1/yahoo_finance_validation.log           CRC32: 0xD434AE1A Size:     1848B SHA-256: e327569c354b5cf482d3b1549691ed326245e346f04c6efcd4d7b0090e79b156
+[MATCH] reports/missions/mission_13_2_1/PROVIDER_REPORT_TABLE.md               CRC32: 0x3CEED438 Size:      752B SHA-256: f6e59f3d72d17f0df5e480c620aef366065195469f9ba1cc5ea8ca8a59198565
+[MATCH] reports/missions/mission_13_2_1/PROVIDER_TEST_SUMMARY.json             CRC32: 0x2D5C2B3E Size:    40283B SHA-256: 066f471fc6fc3e7c0fe11c13d6c4ccb8d8ee548834fb386061573c406359edfc
+[MATCH] reports/missions/mission_13_2_1/FULL_BACKEND_TEST_OUTPUT.txt           CRC32: 0x45252B54 Size:     4071B SHA-256: 8b80a7c22d3f6d7041d74f729e19f745fb54c6aa8ae3f6058561be428fd076fa
+[MATCH] reports/missions/mission_13_2_1/FRONTEND_LINT_OUTPUT.txt               CRC32: 0x22F28130 Size:      146B SHA-256: ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964
+[MATCH] reports/missions/mission_13_2_1/FRONTEND_BUILD_OUTPUT.txt              CRC32: 0xAB2754B2 Size:     3474B SHA-256: 3216d437cbc842b3f198cec713674dd5b685f9f8dc2a534721f9dba8523d1e45
+[MATCH] reports/missions/mission_13_2_1/FRONTEND_TEST_OUTPUT.txt               CRC32: 0x5C618743 Size:     1670B SHA-256: 916a0b663699178169554caeb0935facf64a64c7f1455fd9d9d573b6df56fe7d
+[MATCH] backend/app/api/v1/endpoints/market_data.py                            CRC32: 0xFBA6A40E Size:    36232B SHA-256: df7e58a905c43b0b23acb6ccf1fea8f7244091dbd467278b3ff2178e6ebe752a
+[MATCH] backend/scripts/test_market_data_providers.py                          CRC32: 0xA36790CF Size:    54688B SHA-256: 60db3b8e08b2eb8865a620aa23e67c18382ff996e0b986b8a4354f6a81b229af
+[MATCH] backend/tests/test_portfolio_var_deterministic.py                      CRC32: 0xED223334 Size:    18181B SHA-256: 8927de764aa5f748e227e050d1b1aa35cbd574b37ae636064fc2fdfdffab24de
+[MATCH] backend/tests/test_mission_13_1_endpoints.py                           CRC32: 0xF4B331F7 Size:     9661B SHA-256: 213784ae82a7c33d9208ba7a6261dd9db53f5e4fa4d1e2d85900cbe3be1c2141
+[MATCH] apps/web/lib/api.ts                                                    CRC32: 0xF556E697 Size:    55868B SHA-256: 754d5db8546d9b5af8a75f765326c5211bd17207059a23edf74186c7a6ad7e41
+[MATCH] apps/web/components/terminal/MarketRegimeWidget.tsx                    CRC32: 0x29662DA7 Size:     4766B SHA-256: 1ab5b2851b34bf8b2b97ad70605e2f0b85aa454bff407e3b6b4323f88d7eaf5d
+[MATCH] apps/web/tests/freshness_state_machine.test.mjs                        CRC32: 0x2433C387 Size:    10715B SHA-256: b42758ffc4a8b3b931571c464461e7bf3480ddf4110b284e1ae20f2867f713ea
+--------------------------------------------------------------------------------
+VERIFICATION SUCCESS: All 28 manifest members verified against source checksums.

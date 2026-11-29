@@ -1,0 +1,49 @@
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 61%]
+........................................................................ [ 81%]
+.................................................................        [100%]
+============================== warnings summary ===============================
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\_internal\_config.py:291: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+backend\tests\smoke\test_live_market_data.py:15
+  D:\AI\Projects\ECHO\backend\tests\smoke\test_live_market_data.py:15: PytestUnknownMarkWarning: Unknown pytest.mark.smoke - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.smoke
+
+backend\tests\smoke\test_live_market_data.py:24
+  D:\AI\Projects\ECHO\backend\tests\smoke\test_live_market_data.py:24: PytestUnknownMarkWarning: Unknown pytest.mark.smoke - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.smoke
+
+backend\tests\smoke\test_live_market_data.py:33
+  D:\AI\Projects\ECHO\backend\tests\smoke\test_live_market_data.py:33: PytestUnknownMarkWarning: Unknown pytest.mark.smoke - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.smoke
+
+backend/tests/test_scanner.py: 10 warnings
+backend/tests/test_synthetic_isolation.py: 1 warning
+backend/tests/test_wp0_operational_scope_and_integrity.py: 1 warning
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\main.py:1114: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn('The `dict` method is deprecated; use `model_dump` instead.', category=PydanticDeprecatedSince20)
+
+backend/tests/test_signals.py::test_signal_api_endpoints
+  D:\AI\Projects\ECHO\backend\app\analogue\service.py:243: RuntimeWarning: Mean of empty slice
+    col_means = np.nanmean(cand_matrix, axis=0)
+
+backend/tests/test_signals.py::test_signal_api_endpoints
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\numpy\lib\_nanfunctions_impl.py:2053: RuntimeWarning: Degrees of freedom <= 0 for slice.
+    var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+backend/tests/test_validation_audit.py::test_invalid_candle_rejection_in_upsert
+  D:\AI\Projects\ECHO\backend\.venv\lib\site-packages\pydantic\main.py:1269: PydanticDeprecatedSince20: The `construct` method is deprecated; use `model_construct` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+353 passed, 26 warnings in 199.83s (0:03:19)

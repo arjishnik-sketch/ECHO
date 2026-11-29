@@ -382,3 +382,94 @@ def test_lookback_longer_than_available(mock_yf):
     data = resp.json()
     assert data["has_sufficient_data"] is True
     assert data["actual_observation_count"] == 29
+
+
+@patch("yfinance.download")
+def test_exact_calendar_boundary_enforcement(mock_yf):
+    """Test 21: Exact calendar date boundary cut-off excludes older historical dates."""
+    dates_100 = pd.date_range("2024-01-01", periods=100, freq="D")
+    df_100 = pd.DataFrame(
+        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 100)) * 100},
+        index=dates_100,
+    )
+    mock_yf.return_value = {"Close": df_100}
+
+    # Request lookback 30 calendar days
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["requested_lookback_days"] == 30
+    assert data["calendar_start_date"] is not None
+    assert data["calendar_end_date"] is not None
+    # 30 calendar days inclusive (T-30 to T = 31 price points, yielding 30 daily returns)
+    assert data["actual_observation_count"] == 30
+
+
+@patch("yfinance.download")
+def test_exact_trading_session_boundary_enforcement(mock_yf):
+    """Test 22: lookback_trading_sessions selects exact number of trading sessions."""
+    dates_60 = pd.date_range("2024-01-01", periods=60, freq="B")
+    df_60 = pd.DataFrame(
+        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 60)) * 100},
+        index=dates_60,
+    )
+    mock_yf.return_value = {"Close": df_60}
+
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 180,
+        "lookback_trading_sessions": 25,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["actual_observation_count"] == 25
+    assert data["sample_size_days"] == 25
+
+
+@patch("yfinance.download")
+def test_missing_observations_accounting_different_calendars(mock_yf):
+    """Test 23: Accurate missing observations accounting across assets with different trading calendars."""
+    dates = pd.date_range("2024-01-01", periods=35, freq="B")
+    df_cal = pd.DataFrame(
+        {
+            "RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 35)) * 100,
+            "AAPL": np.cumprod(1 + np.random.normal(0, 0.01, 35)) * 150,
+        },
+        index=dates,
+    )
+    # Inject 3 holiday / missing observations for AAPL (US holiday) and 2 for RELIANCE (India holiday)
+    df_cal.iloc[5, 1] = np.nan
+    df_cal.iloc[12, 1] = np.nan
+    df_cal.iloc[20, 1] = np.nan
+    df_cal.iloc[7, 0] = np.nan
+    df_cal.iloc[18, 0] = np.nan
+
+    mock_yf.return_value = {"Close": df_cal}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "AAPL", "exchange": "NASDAQ", "weight_pct": 50.0},
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 180,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    # Exactly 5 sessions had NaNs across the two assets
+    assert data["missing_observation_count"] == 5
+    assert data["actual_observation_count"] == (35 - 5 - 1)  # 29 returns

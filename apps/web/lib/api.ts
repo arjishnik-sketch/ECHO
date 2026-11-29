@@ -1618,12 +1618,24 @@ export interface IndexQuoteItem {
 export interface MarketRegimeResponse {
   regime_classification: string;
   realized_volatility_pct: number | null;
+  directional_trend?: string;
+  sma_10?: number | null;
+  sma_20?: number | null;
   india_vix: number | null;
+  vix_feed_status?: string;
+  vix_calculation_status?: string;
   lookback_sessions: number;
+  min_required_sessions?: number;
   calculation_methodology: string;
   source_index: string;
+  first_observation_date?: string | null;
+  last_observation_date?: string | null;
   timestamp_utc: string;
+  calculation_status?: string;
   feed_status: string;
+  is_stale?: boolean;
+  freshness_status?: string;
+  max_acceptable_age_days?: number;
 }
 
 export interface PortfolioPositionInput {
@@ -1645,6 +1657,7 @@ export interface PortfolioVaRRequest {
   portfolio_value: number;
   confidence_level?: number;
   lookback_days?: number;
+  lookback_trading_sessions?: number;
 }
 
 export interface PortfolioVaRResponse {
@@ -1654,9 +1667,12 @@ export interface PortfolioVaRResponse {
   sample_size_days: number;
   confidence_level: number;
   requested_lookback_days: number;
+  requested_lookback_trading_sessions?: number | null;
   actual_observation_count?: number;
   first_observation_date?: string | null;
   last_observation_date?: string | null;
+  calendar_start_date?: string | null;
+  calendar_end_date?: string | null;
   missing_observation_count?: number;
   return_frequency: string;
   methodology: string;

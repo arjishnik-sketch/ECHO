@@ -1,0 +1,148 @@
+{
+  "mission": "13.2.1",
+  "description": "Provider Validation Correction, Telemetry Truthfulness & Evidence Closure",
+  "timestamp_utc": "2026-11-29T08:19:50.167614+00:00",
+  "total_files": 28,
+  "files": [
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_BASELINE_REPORT.md",
+      "sha256": "619d583971159391fb529201f5ac4022a453a7f0228cb8b678fc362d40fa7fbc",
+      "size_bytes": 2602
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_FINDINGS_REGISTER.md",
+      "sha256": "d59f87add89b5af9a719267522c8555aa88264caa6e2de61703744298f99f830",
+      "size_bytes": 5588
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_PROVIDER_VALIDATION_REPORT.md",
+      "sha256": "7b71617ef388d1e729d9eaa6604ba97e96a87500d7bf5d93f0be60cf18798af9",
+      "size_bytes": 4402
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_TELEMETRY_VERIFICATION_REPORT.md",
+      "sha256": "b5a61e2f218b6df508ecb8eed3d85f28cc1cd8dd419c7e94759e8f9785cd6851",
+      "size_bytes": 3159
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_MARKET_REGIME_VALIDATION_REPORT.md",
+      "sha256": "547c76e7e26e8b755230a23a41d32a38be6e0b27e7d54b19676da22bdf46b5f1",
+      "size_bytes": 2714
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_VAR_OBSERVATION_ACCOUNTING_REPORT.md",
+      "sha256": "98283ff4fa3c3b06f26f0fd68f622e4b739ab7efc0133a1895c1ab65ca6dd34f",
+      "size_bytes": 2658
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_DETERMINISTIC_TEST_REPORT.md",
+      "sha256": "a8c05f52c2c1d494afff3d40e39a60bb9b44aee788a60acfe73b6ee5326cfc19",
+      "size_bytes": 2694
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_RESIDUAL_RISK_REPORT.md",
+      "sha256": "4b14744d0b6f51fbcdc3a9f5b9156b080e9666cda9afe84ce36c61c1d0d492fc",
+      "size_bytes": 1995
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/MISSION_13_2_1_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "57192da25b048e9f21ff073644312248e5ca16e49f739fade0d17fba2f58f88b",
+      "size_bytes": 4100
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/finnhub_validation.log",
+      "sha256": "604616d57654e4710a0cada758a0489511ffd5549411bf09d88b96a3ce386c0b",
+      "size_bytes": 125
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/nse_official_reports_validation.log",
+      "sha256": "1cd5e4cb2c4b08ec9d084ecaf8288b8f9b885894d3b18b3a187527c750b372e1",
+      "size_bytes": 170
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/stooq_validation.log",
+      "sha256": "aac13c5b90a839bc4e46370ed64c7c4c9212216653a05d21cac4fc7b7701d5f5",
+      "size_bytes": 132
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/tejhq_validation.log",
+      "sha256": "1b8bfe484d783e9fd77454e1d01d9004038114a1b63a0523e134c8dfcac39a9a",
+      "size_bytes": 375
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/twelve_data_validation.log",
+      "sha256": "9c2af7426c7cc56db03c1baadc1f2b2d32b93102fb4a77ead1f46d2e4801c9fb",
+      "size_bytes": 495
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/yahoo_finance_validation.log",
+      "sha256": "e327569c354b5cf482d3b1549691ed326245e346f04c6efcd4d7b0090e79b156",
+      "size_bytes": 1848
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/PROVIDER_REPORT_TABLE.md",
+      "sha256": "f6e59f3d72d17f0df5e480c620aef366065195469f9ba1cc5ea8ca8a59198565",
+      "size_bytes": 752
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/PROVIDER_TEST_SUMMARY.json",
+      "sha256": "066f471fc6fc3e7c0fe11c13d6c4ccb8d8ee548834fb386061573c406359edfc",
+      "size_bytes": 40283
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/FULL_BACKEND_TEST_OUTPUT.txt",
+      "sha256": "8b80a7c22d3f6d7041d74f729e19f745fb54c6aa8ae3f6058561be428fd076fa",
+      "size_bytes": 4071
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/FRONTEND_LINT_OUTPUT.txt",
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964",
+      "size_bytes": 146
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/FRONTEND_BUILD_OUTPUT.txt",
+      "sha256": "3216d437cbc842b3f198cec713674dd5b685f9f8dc2a534721f9dba8523d1e45",
+      "size_bytes": 3474
+    },
+    {
+      "path": "reports/missions/mission_13_2_1/FRONTEND_TEST_OUTPUT.txt",
+      "sha256": "916a0b663699178169554caeb0935facf64a64c7f1455fd9d9d573b6df56fe7d",
+      "size_bytes": 1670
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/market_data.py",
+      "sha256": "df7e58a905c43b0b23acb6ccf1fea8f7244091dbd467278b3ff2178e6ebe752a",
+      "size_bytes": 36232
+    },
+    {
+      "path": "backend/scripts/test_market_data_providers.py",
+      "sha256": "60db3b8e08b2eb8865a620aa23e67c18382ff996e0b986b8a4354f6a81b229af",
+      "size_bytes": 54688
+    },
+    {
+      "path": "backend/tests/test_portfolio_var_deterministic.py",
+      "sha256": "8927de764aa5f748e227e050d1b1aa35cbd574b37ae636064fc2fdfdffab24de",
+      "size_bytes": 18181
+    },
+    {
+      "path": "backend/tests/test_mission_13_1_endpoints.py",
+      "sha256": "213784ae82a7c33d9208ba7a6261dd9db53f5e4fa4d1e2d85900cbe3be1c2141",
+      "size_bytes": 9661
+    },
+    {
+      "path": "apps/web/lib/api.ts",
+      "sha256": "754d5db8546d9b5af8a75f765326c5211bd17207059a23edf74186c7a6ad7e41",
+      "size_bytes": 55868
+    },
+    {
+      "path": "apps/web/components/terminal/MarketRegimeWidget.tsx",
+      "sha256": "1ab5b2851b34bf8b2b97ad70605e2f0b85aa454bff407e3b6b4323f88d7eaf5d",
+      "size_bytes": 4766
+    },
+    {
+      "path": "apps/web/tests/freshness_state_machine.test.mjs",
+      "sha256": "b42758ffc4a8b3b931571c464461e7bf3480ddf4110b284e1ae20f2867f713ea",
+      "size_bytes": 10715
+    }
+  ]
+}

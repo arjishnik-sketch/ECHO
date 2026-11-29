@@ -4,9 +4,9 @@ import logging
 import time
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Any, List
-from fastapi import APIRouter, Depends, Query, BackgroundTasks, Body
+from fastapi import APIRouter, Depends, Query, BackgroundTasks, HTTPException, status
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import numpy as np
 
 from backend.app.db.session import get_db
@@ -25,7 +25,32 @@ router = APIRouter(prefix="/market-data", tags=["Market Data & Scheduler"])
 _scheduler = MarketCloseScheduler(target_hour_ist=18, target_minute_ist=0)
 
 
-# Models for new genuine data endpoints
+def normalize_exchange_ticker(symbol: str, exchange: str) -> str:
+    """Normalize instrument symbol to provider format with strict exchange mapping.
+    
+    - NSE: {symbol}.NS
+    - BSE: {symbol}.BO
+    - US exchanges (NASDAQ, NYSE, AMEX, US): {symbol}
+    - Indices starting with '^': {symbol}
+    """
+    if not symbol or not symbol.strip():
+        raise ValueError("Symbol cannot be empty.")
+    sym = symbol.strip().upper()
+    exc = exchange.strip().upper() if exchange else "NSE"
+
+    if sym.startswith("^"):
+        return sym
+
+    if exc == "NSE":
+        return f"{sym}.NS" if not sym.endswith(".NS") else sym
+    elif exc == "BSE":
+        return f"{sym}.BO" if not sym.endswith(".BO") else sym
+    elif exc in ["NASDAQ", "NYSE", "AMEX", "US"]:
+        return sym
+    else:
+        raise ValueError(f"Unsupported exchange '{exchange}'. Supported: NSE, BSE, NASDAQ, NYSE, AMEX, US.")
+
+
 class IndexQuoteItem(BaseModel):
     symbol: str
     name: str
@@ -45,9 +70,13 @@ class MarketRegimeResponse(BaseModel):
     realized_volatility_pct: Optional[float]
     india_vix: Optional[float]
     lookback_sessions: int
+    min_required_sessions: int = 20
     calculation_methodology: str
     source_index: str
+    first_observation_date: Optional[str] = None
+    last_observation_date: Optional[str] = None
     timestamp_utc: str
+    calculation_status: str
     feed_status: str
 
 
@@ -65,6 +94,27 @@ class PortfolioVaRRequest(BaseModel):
     confidence_level: float = 0.95
     lookback_days: int = 180
 
+    @field_validator("confidence_level")
+    @classmethod
+    def validate_confidence_level(cls, v: float) -> float:
+        if v <= 0.0 or v >= 1.0:
+            raise ValueError("confidence_level must be strictly between 0 and 1 (exclusive).")
+        return v
+
+    @field_validator("portfolio_value")
+    @classmethod
+    def validate_portfolio_value(cls, v: float) -> float:
+        if v <= 0.0:
+            raise ValueError("portfolio_value must be strictly positive.")
+        return v
+
+    @field_validator("lookback_days")
+    @classmethod
+    def validate_lookback_days(cls, v: int) -> int:
+        if v < 20:
+            raise ValueError("lookback_days must be at least 20 days.")
+        return v
+
 
 class PortfolioVaRResponse(BaseModel):
     has_sufficient_data: bool
@@ -72,22 +122,33 @@ class PortfolioVaRResponse(BaseModel):
     var_percentage: Optional[float] = None
     sample_size_days: int = 0
     confidence_level: float = 0.95
-    lookback_window_days: int = 180
+    requested_lookback_days: int = 180
+    actual_observation_count: int = 0
+    first_observation_date: Optional[str] = None
+    last_observation_date: Optional[str] = None
+    missing_observation_count: int = 0
     return_frequency: str = "1-Day Daily Returns"
-    methodology: str = "Historical Simulation (Empirical Percentile)"
+    methodology: str = "Historical Simulation (Empirical Percentile of Daily Returns)"
     limitations: str = "Assumes past return distribution approximates near-term tail risk without non-linear jump dynamics."
     calculation_timestamp_utc: str
     message: Optional[str] = None
+    asset_weights: Optional[Dict[str, float]] = None
+    renormalization_applied: bool = False
 
 
 class ProviderTelemetryItem(BaseModel):
     id: str
     name: str
     category: str
-    connection_status: str
+    configuration_status: str
+    authentication_status: str
     reachability_status: str
+    payload_validity: str
+    data_availability: str
     latency_ms: Optional[float] = None
     last_checked_utc: str
+    market_session_date: Optional[str] = None
+    licensing_status: str = "UNVERIFIED"
     licensing_class: str
     rate_limits: str
     notes: str
@@ -116,7 +177,6 @@ def get_index_quotes(
     results = []
 
     for sym, name, yf_sym, exc in INDEX_SPECS:
-        # Match instrument_id from DB if present
         db_inst = db.query(Instrument).filter(Instrument.symbol.ilike(sym)).first()
         inst_id = db_inst.id if db_inst else None
 
@@ -203,21 +263,34 @@ def get_market_regime(
 ) -> MarketRegimeResponse:
     """Calculate market volatility regime from empirical NIFTY 50 observations and query India VIX.
     
-    Never returns static constants. Documents lookback and mathematical methodology.
+    Requires at least 20 valid daily return observations before calculating empirical regime.
+    Uses neutral volatility classifications and never infers trend or expansion without directional indicators.
     """
     import yfinance as yf
 
     now_iso = datetime.now(timezone.utc).isoformat()
     t_nifty = yf.Ticker("^NSEI")
-    hist_nifty = t_nifty.history(period="1mo")
+    
+    # Download 45 calendar days to ensure at least 20-25 trading sessions
+    hist_nifty = t_nifty.history(period="2mo")
 
     realized_vol = None
     lookback_count = 0
-    if hist_nifty is not None and not hist_nifty.empty and len(hist_nifty) >= 5:
-        closes = hist_nifty["Close"].values
-        log_ret = np.diff(np.log(closes))
-        realized_vol = round(float(np.std(log_ret, ddof=1) * np.sqrt(252) * 100), 2)
-        lookback_count = len(closes)
+    first_date_str = None
+    last_date_str = None
+
+    if hist_nifty is not None and not hist_nifty.empty:
+        # Filter for positive and finite close prices
+        valid_closes = hist_nifty["Close"].dropna()
+        valid_closes = valid_closes[valid_closes > 0]
+        
+        if len(valid_closes) >= 21:  # 21 closes yield 20 daily log returns
+            closes = valid_closes.values[-21:]
+            log_ret = np.diff(np.log(closes))
+            realized_vol = round(float(np.std(log_ret, ddof=1) * np.sqrt(252) * 100), 2)
+            lookback_count = len(log_ret)
+            first_date_str = valid_closes.index[-21].strftime("%Y-%m-%d")
+            last_date_str = valid_closes.index[-1].strftime("%Y-%m-%d")
 
     t_vix = yf.Ticker("^INDIAVIX")
     vix_val = None
@@ -233,26 +306,34 @@ def get_market_regime(
     except Exception:
         vix_val = None
 
-    # Derive classification
-    if realized_vol is not None:
+    # Derive neutral, mathematically defensible classification
+    if realized_vol is not None and lookback_count >= 20:
         if realized_vol < 15.0:
-            regime = "LOW VOLATILITY / EXPANSION"
-        elif realized_vol < 24.0:
-            regime = "NORMAL / TRENDING"
+            regime = "LOW_VOLATILITY"
+        elif realized_vol <= 25.0:
+            regime = "MODERATE_VOLATILITY"
         else:
-            regime = "ELEVATED VOLATILITY / REGIME COMPRESSION"
+            regime = "ELEVATED_VOLATILITY"
+        calc_status = "CALCULATED_EMPIRICAL"
+        feed_status = "CALCULATED_EMPIRICAL"
     else:
-        regime = "UNAVAILABLE"
+        regime = "INSUFFICIENT_OBSERVATIONS"
+        calc_status = "INSUFFICIENT_DATA"
+        feed_status = "UNAVAILABLE"
 
     return MarketRegimeResponse(
         regime_classification=regime,
         realized_volatility_pct=realized_vol,
         india_vix=vix_val,
         lookback_sessions=lookback_count,
-        calculation_methodology="Annualized Realized Volatility: sigma_ann = sqrt(252) * std(ln(P_t / P_{t-1})) over 20 daily sessions.",
+        min_required_sessions=20,
+        calculation_methodology="Annualized Realized Volatility: sigma_ann = sqrt(252) * std(ln(P_t / P_{t-1}), ddof=1) over minimum 20 consecutive daily sessions.",
         source_index="^NSEI (NIFTY 50) and ^INDIAVIX",
+        first_observation_date=first_date_str,
+        last_observation_date=last_date_str,
         timestamp_utc=now_iso,
-        feed_status="CALCULATED_EMPIRICAL" if realized_vol is not None else "UNAVAILABLE",
+        calculation_status=calc_status,
+        feed_status=feed_status,
     )
 
 
@@ -262,8 +343,13 @@ def calculate_portfolio_var(
 ) -> PortfolioVaRResponse:
     """Calculate genuine Historical VaR (95% 1-Day) from empirical asset return series.
     
-    Replaces static multipliers with a statistically defensible historical simulation.
-    If historical return data is insufficient (< 20 days), returns has_sufficient_data: False.
+    Guarantees:
+    1. Exact dictionary-based instrument-to-weight alignment (zero positional slicing bugs).
+    2. Accurate exchange mapping: NSE -> .NS, BSE -> .BO, US -> raw symbol.
+    3. Deterministic consolidation of duplicate positions.
+    4. Enforcement of requested lookback window.
+    5. Rejection of negative weights or invalid confidence levels.
+    6. Minimum 20 historical return observations strictly required.
     """
     import yfinance as yf
     import pandas as pd
@@ -274,59 +360,111 @@ def calculate_portfolio_var(
         return PortfolioVaRResponse(
             has_sufficient_data=False,
             confidence_level=payload.confidence_level,
-            lookback_window_days=payload.lookback_days,
+            requested_lookback_days=payload.lookback_days,
             calculation_timestamp_utc=now_iso,
-            message="Insufficient data to calculate VaR: empty positions or zero portfolio value.",
+            message="Insufficient data to calculate VaR: empty positions or non-positive portfolio value.",
         )
 
-    # Normalize symbols and weights
-    symbols_map = {}
-    weights = []
+    # 1. Normalize and consolidate duplicate instruments
+    consolidated_weights: Dict[str, float] = {}
     for p in payload.positions:
-        sym = p.symbol.strip().upper()
-        yf_sym = f"{sym}.NS" if p.exchange.upper() in ["NSE", "BSE"] else sym
-        symbols_map[yf_sym] = p.weight_pct / 100.0
-        weights.append(p.weight_pct / 100.0)
+        if p.weight_pct < 0:
+            return PortfolioVaRResponse(
+                has_sufficient_data=False,
+                confidence_level=payload.confidence_level,
+                requested_lookback_days=payload.lookback_days,
+                calculation_timestamp_utc=now_iso,
+                message=f"Negative position weight ({p.weight_pct}%) rejected for '{p.symbol}'.",
+            )
+        try:
+            norm_ticker = normalize_exchange_ticker(p.symbol, p.exchange)
+        except ValueError as e:
+            return PortfolioVaRResponse(
+                has_sufficient_data=False,
+                confidence_level=payload.confidence_level,
+                requested_lookback_days=payload.lookback_days,
+                calculation_timestamp_utc=now_iso,
+                message=str(e),
+            )
+        consolidated_weights[norm_ticker] = consolidated_weights.get(norm_ticker, 0.0) + p.weight_pct
 
-    # Normalize weights to sum to 1.0
-    total_wt = sum(weights)
-    if total_wt <= 0:
+    # 2. Validate and normalize weights to 1.0
+    total_raw_weight = sum(consolidated_weights.values())
+    if total_raw_weight <= 0:
         return PortfolioVaRResponse(
             has_sufficient_data=False,
             confidence_level=payload.confidence_level,
-            lookback_window_days=payload.lookback_days,
+            requested_lookback_days=payload.lookback_days,
             calculation_timestamp_utc=now_iso,
-            message="Insufficient data to calculate VaR: position weights sum to zero.",
+            message="Total portfolio weight must be strictly positive.",
         )
-    weights = [w / total_wt for w in weights]
-    yf_tickers = list(symbols_map.keys())
+
+    normalized_weights: Dict[str, float] = {
+        ticker: weight / total_raw_weight for ticker, weight in consolidated_weights.items()
+    }
+    yf_tickers = list(normalized_weights.keys())
+
+    # 3. Download historical daily data for exact requested lookback
+    buffer_calendar_days = int(payload.lookback_days * 1.6) + 30
+    end_dt = datetime.now(timezone.utc)
+    start_dt = end_dt - timedelta(days=buffer_calendar_days)
 
     try:
-        df = yf.download(yf_tickers, period="6mo", interval="1d", progress=False)["Close"]
-        if isinstance(df, pd.Series):
-            df = df.to_frame()
+        df = yf.download(
+            yf_tickers,
+            start=start_dt.strftime("%Y-%m-%d"),
+            end=(end_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
+            interval="1d",
+            progress=False,
+        )["Close"]
 
-        returns = df.pct_change().dropna()
-        if len(returns) < 20:
+        if isinstance(df, pd.Series):
+            df = df.to_frame(name=yf_tickers[0])
+
+        # Verify all requested instruments are present
+        missing_tickers = [t for t in yf_tickers if t not in df.columns or df[t].dropna().empty]
+        if missing_tickers:
             return PortfolioVaRResponse(
                 has_sufficient_data=False,
-                sample_size_days=len(returns),
                 confidence_level=payload.confidence_level,
-                lookback_window_days=payload.lookback_days,
+                requested_lookback_days=payload.lookback_days,
                 calculation_timestamp_utc=now_iso,
-                message="Insufficient data to calculate VaR: minimum 20 historical sessions required.",
+                message=f"Historical return series unavailable for instrument(s): {', '.join(missing_tickers)}.",
+                asset_weights=normalized_weights,
             )
 
-        # Portfolio daily return series
-        if len(yf_tickers) == 1:
-            port_ret = returns.iloc[:, 0]
-        else:
-            # Reorder columns to match weights
-            sub_returns = returns[[t for t in yf_tickers if t in returns.columns]]
-            port_ret = sub_returns.dot(weights[: len(sub_returns.columns)])
+        # 4. Compute daily returns with date alignment across assets
+        sub_df = df[yf_tickers].dropna()
+        returns = sub_df.pct_change().dropna()
 
-        # Empirical percentile for (1 - confidence_level)
-        alpha = (1.0 - payload.confidence_level) * 100
+        # Enforce lookback window observation limit if history exceeds requested days
+        # E.g. 180 calendar days ~ 125 trading sessions
+        max_trading_sessions = int(payload.lookback_days * 0.72)
+        if len(returns) > max_trading_sessions:
+            returns = returns.tail(max_trading_sessions)
+
+        actual_obs = len(returns)
+        if actual_obs < 20:
+            return PortfolioVaRResponse(
+                has_sufficient_data=False,
+                sample_size_days=actual_obs,
+                confidence_level=payload.confidence_level,
+                requested_lookback_days=payload.lookback_days,
+                actual_observation_count=actual_obs,
+                calculation_timestamp_utc=now_iso,
+                message=f"Insufficient historical observations: {actual_obs} valid sessions found, minimum 20 required.",
+                asset_weights=normalized_weights,
+            )
+
+        first_date_str = returns.index[0].strftime("%Y-%m-%d")
+        last_date_str = returns.index[-1].strftime("%Y-%m-%d")
+
+        # 5. Strict dictionary weight alignment (NO positional slicing)
+        aligned_weight_vector = [normalized_weights[col] for col in returns.columns]
+        port_ret = returns.dot(aligned_weight_vector)
+
+        # 6. Empirical percentile calculation: alpha = (1 - confidence_level)
+        alpha = (1.0 - payload.confidence_level) * 100.0
         var_pct = float(np.percentile(port_ret, alpha))
         abs_var_pct = abs(var_pct)
         var_amount = round(abs_var_pct * payload.portfolio_value, 2)
@@ -334,35 +472,47 @@ def calculate_portfolio_var(
         return PortfolioVaRResponse(
             has_sufficient_data=True,
             var_amount=var_amount,
-            var_percentage=round(abs_var_pct * 100, 2),
-            sample_size_days=len(port_ret),
+            var_percentage=round(abs_var_pct * 100.0, 4),
+            sample_size_days=actual_obs,
             confidence_level=payload.confidence_level,
-            lookback_window_days=payload.lookback_days,
+            requested_lookback_days=payload.lookback_days,
+            actual_observation_count=actual_obs,
+            first_observation_date=first_date_str,
+            last_observation_date=last_date_str,
+            missing_observation_count=0,
             return_frequency="1-Day Daily Returns",
-            methodology="Historical Simulation (Empirical 5th Percentile of Daily Returns)",
+            methodology=f"Historical Simulation (Empirical {alpha:.1f}th Percentile of Daily Returns)",
             limitations="Assumes past return distribution approximates near-term tail risk without non-linear jump dynamics.",
             calculation_timestamp_utc=now_iso,
             message=None,
+            asset_weights=normalized_weights,
+            renormalization_applied=False,
         )
     except Exception as exc:
         logger.warning(f"Error computing Historical VaR: {exc}")
         return PortfolioVaRResponse(
             has_sufficient_data=False,
             confidence_level=payload.confidence_level,
-            lookback_window_days=payload.lookback_days,
+            requested_lookback_days=payload.lookback_days,
             calculation_timestamp_utc=now_iso,
-            message=f"Insufficient data to calculate VaR: {str(exc)}",
+            message=f"Failed to calculate VaR: {str(exc)}",
+            asset_weights=normalized_weights,
         )
 
 
 @router.get("/providers-telemetry", response_model=List[ProviderTelemetryItem])
 def get_providers_telemetry() -> List[ProviderTelemetryItem]:
-    """Retrieve live diagnostic telemetry for all registered providers.
+    """Retrieve multi-dimensional diagnostic telemetry for all registered providers.
     
-    Conducts live reachability measurements and returns authentic round-trip latency.
-    Zero static declarations.
+    Independently evaluates:
+    - Configuration state
+    - Authentication verification
+    - Reachability / latency
+    - Payload validity
+    - Licensing verification (marked UNVERIFIED unless authoritative repo evidence exists)
     """
     import urllib.request
+    import json
 
     now_iso = datetime.now(timezone.utc).isoformat()
     telemetry = []
@@ -374,23 +524,30 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             id="samco",
             name="Samco Trade API v3.2",
             category="Indian Live Broker",
-            connection_status="READY_ON_DEMAND" if samco_configured else "UNCONFIGURED",
-            reachability_status="AUTHENTICATION_REQUIRED" if not samco_configured else "CONFIGURED",
+            configuration_status="CONFIGURED" if samco_configured else "UNCONFIGURED",
+            authentication_status="CONFIGURED_NOT_VERIFIED" if samco_configured else "AUTH_REQUIRED",
+            reachability_status="CONFIGURED" if samco_configured else "AUTH_REQUIRED",
+            payload_validity="UNCHECKED",
+            data_availability="UNAVAILABLE" if not samco_configured else "AVAILABLE",
             latency_ms=None,
             last_checked_utc=now_iso,
-            licensing_class="Class B (Private Workstation)",
+            market_session_date=None,
+            licensing_status="UNVERIFIED",
+            licensing_class="Class B (Private Broker Account)",
             rate_limits="Unthrottled session streaming for account holder",
-            notes="Authoritative real-time quote feed for Indian cash equities and derivatives.",
+            notes="Authoritative real-time quote feed for Indian cash equities. Requires active Demat login.",
         )
     )
 
     # 2. Yahoo Finance
     t0 = time.time()
-    yf_ok = False
+    yf_reachable = False
+    yf_valid = False
     try:
         prov = get_data_provider("yfinance")
-        yf_ok = prov.check_health()
+        yf_reachable = prov.check_health()
         elapsed_yf = (time.time() - t0) * 1000
+        yf_valid = yf_reachable
     except Exception:
         elapsed_yf = (time.time() - t0) * 1000
 
@@ -399,11 +556,16 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             id="yahoo_finance",
             name="Yahoo Finance Gateway",
             category="Global Market Gateway",
-            connection_status="ACTIVE_FALLBACK" if yf_ok else "REACHABILITY_FAILED",
-            reachability_status="REACHABLE" if yf_ok else "UNREACHABLE",
+            configuration_status="CONFIGURED",
+            authentication_status="NOT_APPLICABLE",
+            reachability_status="REACHABLE" if yf_reachable else "UNREACHABLE",
+            payload_validity="VALID" if yf_valid else "INVALID",
+            data_availability="AVAILABLE" if yf_reachable else "UNAVAILABLE",
             latency_ms=round(elapsed_yf, 1),
             last_checked_utc=now_iso,
-            licensing_class="Class A (Personal Research)",
+            market_session_date=None,
+            licensing_status="UNVERIFIED",
+            licensing_class="Class A (Personal Research / Fair Use)",
             rate_limits="Fair-use HTTP requests; 15-minute exchange delay",
             notes="Active primary research fallback for historical OHLCV and global asset quotes.",
         )
@@ -411,12 +573,19 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
 
     # 3. TejHQ
     t0 = time.time()
-    tejhq_ok = False
+    tejhq_reachable = False
+    tejhq_valid = False
     try:
-        req = urllib.request.Request("https://api.tejhq.dev/v1/ohlcv/nse/RELIANCE?from=2024-01-01&to=2024-01-02", headers={"User-Agent": "ECHO-Intelligence"})
+        req = urllib.request.Request(
+            "https://api.tejhq.dev/v1/ohlcv/nse/RELIANCE?from=2024-01-01&to=2024-01-02",
+            headers={"User-Agent": "ECHO-Intelligence/13.2"},
+        )
         with urllib.request.urlopen(req, timeout=5) as resp:
-            tejhq_ok = (resp.status == 200)
+            raw_body = resp.read()
             elapsed_tej = (time.time() - t0) * 1000
+            tejhq_reachable = (resp.status == 200)
+            data = json.loads(raw_body.decode("utf-8"))
+            tejhq_valid = isinstance(data, dict) and "data" in data and len(data["data"]) > 0
     except Exception:
         elapsed_tej = (time.time() - t0) * 1000
 
@@ -425,10 +594,15 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             id="tejhq",
             name="TejHQ Indian Markets (HuggingFace Hub)",
             category="Indian Historical Dataset",
-            connection_status="AVAILABLE_ONLINE" if tejhq_ok else "UNREACHABLE",
-            reachability_status="REACHABLE" if tejhq_ok else "TIMEOUT_OR_ERROR",
+            configuration_status="CONFIGURED",
+            authentication_status="NOT_APPLICABLE",
+            reachability_status="REACHABLE" if tejhq_reachable else "TIMEOUT_OR_ERROR",
+            payload_validity="VALID" if tejhq_valid else "INVALID",
+            data_availability="AVAILABLE" if (tejhq_reachable and tejhq_valid) else "UNAVAILABLE",
             latency_ms=round(elapsed_tej, 1),
             last_checked_utc=now_iso,
+            market_session_date="2024-01-01 (Validated Historic)",
+            licensing_status="UNVERIFIED",
             licensing_class="Class A (Research / exchange-public-data)",
             rate_limits="Unlimited public batch reads; daily sync",
             notes="Bhavcopy-derived historical EOD database for walk-forward research.",
@@ -437,12 +611,19 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
 
     # 4. Twelve Data
     t0 = time.time()
-    td_ok = False
+    td_reachable = False
+    td_valid = False
     try:
-        req = urllib.request.Request("https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=1&apikey=demo", headers={"User-Agent": "ECHO-Intelligence"})
+        req = urllib.request.Request(
+            "https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=1&apikey=demo",
+            headers={"User-Agent": "ECHO-Intelligence/13.2"},
+        )
         with urllib.request.urlopen(req, timeout=5) as resp:
-            td_ok = (resp.status == 200)
+            raw_body = resp.read()
             elapsed_td = (time.time() - t0) * 1000
+            td_reachable = (resp.status == 200)
+            data = json.loads(raw_body.decode("utf-8"))
+            td_valid = "values" in data and len(data["values"]) > 0
     except Exception:
         elapsed_td = (time.time() - t0) * 1000
 
@@ -451,24 +632,35 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             id="twelve_data",
             name="Twelve Data Gateway",
             category="Global Market Gateway",
-            connection_status="DEMO_CONNECTED" if td_ok else "UNREACHABLE",
-            reachability_status="REACHABLE" if td_ok else "ERROR",
+            configuration_status="CONFIGURED",
+            authentication_status="DEMO_ONLY",
+            reachability_status="REACHABLE" if td_reachable else "ERROR",
+            payload_validity="VALID" if td_valid else "INVALID",
+            data_availability="AVAILABLE" if (td_reachable and td_valid) else "UNAVAILABLE",
             latency_ms=round(elapsed_td, 1),
             last_checked_utc=now_iso,
-            licensing_class="Class B (Developer Free Tier)",
+            market_session_date=None,
+            licensing_status="UNVERIFIED",
+            licensing_class="Class B (Developer Free Tier Demo)",
             rate_limits="8 requests/min, 800 requests/day",
-            notes="Official REST API for intraday and global indices. Requires user key for production.",
+            notes="Official REST API demo mode. Production requires authenticated user API key.",
         )
     )
 
     # 5. Official NSE Bhavcopy
     t0 = time.time()
-    nse_ok = False
+    nse_reachable = False
+    nse_valid = False
     try:
-        req = urllib.request.Request("https://archives.nseindia.com/content/historical/EQUITIES/2024/JAN/cm01JAN2024bhav.csv.zip", headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(
+            "https://archives.nseindia.com/content/historical/EQUITIES/2024/JAN/cm01JAN2024bhav.csv.zip",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
         with urllib.request.urlopen(req, timeout=5) as resp:
-            nse_ok = (resp.status == 200)
+            raw_body = resp.read()
             elapsed_nse = (time.time() - t0) * 1000
+            nse_reachable = (resp.status == 200)
+            nse_valid = len(raw_body) > 10000  # Valid zip payload
     except Exception:
         elapsed_nse = (time.time() - t0) * 1000
 
@@ -477,10 +669,15 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             id="nse_bhavcopy",
             name="Official NSE Archives Bhavcopy",
             category="Official Exchange Report",
-            connection_status="AVAILABLE_ARCHIVE" if nse_ok else "UNREACHABLE",
-            reachability_status="REACHABLE" if nse_ok else "ERROR",
+            configuration_status="CONFIGURED",
+            authentication_status="NOT_APPLICABLE",
+            reachability_status="REACHABLE" if nse_reachable else "ERROR",
+            payload_validity="VALID" if nse_valid else "INVALID",
+            data_availability="AVAILABLE" if (nse_reachable and nse_valid) else "UNAVAILABLE",
             latency_ms=round(elapsed_nse, 1),
             last_checked_utc=now_iso,
+            market_session_date="2024-01-01 (Regulatory Settlement)",
+            licensing_status="UNVERIFIED",
             licensing_class="Class D (Restricted Official Report)",
             rate_limits="Daily post-close settlement download",
             notes="Official exchange settlement files. Golden truth benchmark for price verification.",

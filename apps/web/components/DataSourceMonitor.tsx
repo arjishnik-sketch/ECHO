@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Radio, ShieldCheck, Database, Clock, RefreshCw, CheckCircle2, AlertTriangle, ExternalLink, Info, Loader2 } from "lucide-react";
+import { Radio, ShieldCheck, Database, Clock, RefreshCw, CheckCircle2, AlertTriangle, ExternalLink, Info, Loader2, ShieldAlert } from "lucide-react";
 import { useProvider } from "@/context/ProviderContext";
 import { fetchProvidersTelemetry, ProviderTelemetryItem } from "@/lib/api";
 
@@ -39,7 +39,7 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
               Market Data Sources & Feeds Monitor
             </h2>
             <p className="text-[11px] text-slate-400 font-sans">
-              Live telemetry, licensing classification, authentic ping latency, and active provider routing.
+              Multi-dimensional telemetry: configuration, authentication, reachability, payload validity, and verified licensing.
             </p>
           </div>
         </div>
@@ -70,7 +70,9 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
           sources.map((src) => {
             const isSelected = src.id === selectedProvider;
             const isReachable = src.reachability_status === "REACHABLE";
-            const isAuthReq = src.reachability_status === "AUTHENTICATION_REQUIRED";
+            const isAuthOk = src.authentication_status === "AUTHENTICATED" || src.authentication_status === "NOT_APPLICABLE";
+            const isAuthReq = src.authentication_status === "AUTH_REQUIRED" || src.authentication_status === "CONFIGURED_NOT_VERIFIED";
+            const isDemo = src.authentication_status === "DEMO_ONLY";
 
             return (
               <div
@@ -94,27 +96,44 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
                     )}
                   </div>
 
-                  {/* Reachability Badge */}
-                  <div className="flex items-center space-x-2">
+                  {/* Multi-Dimensional Operational Badges */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Reachability */}
                     <span
-                      className={`flex items-center space-x-1.5 text-[11px] font-semibold ${
+                      className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${
                         isReachable
-                          ? "text-emerald-400"
-                          : isAuthReq
-                          ? "text-amber-400"
-                          : "text-coral"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                          : "bg-coral/10 text-coral border-coral/30"
                       }`}
                     >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isReachable
-                            ? "bg-emerald-400 animate-pulse"
-                            : isAuthReq
-                            ? "bg-amber-400"
-                            : "bg-coral"
-                        }`}
-                      ></span>
-                      <span>{src.connection_status.replace(/_/g, " ")}</span>
+                      <span className={`h-1.5 w-1.5 rounded-full ${isReachable ? "bg-emerald-400" : "bg-coral"}`}></span>
+                      <span>REACHABLE: {isReachable ? "YES" : "NO"}</span>
+                    </span>
+
+                    {/* Authentication */}
+                    <span
+                      className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                        isAuthOk
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                          : isDemo
+                          ? "bg-sky-500/10 text-sky-400 border-sky-500/30"
+                          : "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                      }`}
+                    >
+                      <span>AUTH: {src.authentication_status.replace(/_/g, " ")}</span>
+                    </span>
+
+                    {/* Payload Validity */}
+                    <span
+                      className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                        src.payload_validity === "VALID"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                          : src.payload_validity === "UNCHECKED"
+                          ? "bg-slate-500/10 text-slate-400 border-slate-500/30"
+                          : "bg-coral/10 text-coral border-coral/30"
+                      }`}
+                    >
+                      <span>PAYLOAD: {src.payload_validity}</span>
                     </span>
                   </div>
                 </div>
@@ -126,12 +145,15 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
                     <span className="text-slate-200 text-[11px] font-mono">
                       {src.latency_ms !== null && src.latency_ms !== undefined
                         ? `${src.latency_ms.toFixed(1)} ms`
-                        : "N/A (Offline/Auth Req)"}
+                        : "N/A (Offline/Auth Barrier)"}
                     </span>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase text-slate-500 block">Licensing Stance</span>
-                    <span className="text-primary text-[11px] font-semibold">{src.licensing_class}</span>
+                    <span className="text-amber-300 text-[11px] font-semibold flex items-center space-x-1">
+                      <span>{src.licensing_status}</span>
+                      <span className="text-slate-500 font-normal">({src.licensing_class})</span>
+                    </span>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase text-slate-500 block">Rate Quota / Limits</span>
@@ -148,7 +170,7 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
                 {/* Notes and Security Status */}
                 <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500 pt-1">
                   <span>{src.notes}</span>
-                  <span className="text-slate-400">Status: {src.reachability_status}</span>
+                  <span className="text-slate-400">Availability: {src.data_availability}</span>
                 </div>
               </div>
             );
@@ -161,10 +183,10 @@ export const DataSourceMonitor: React.FC<{ className?: string }> = ({ className 
         <div className="flex items-center space-x-2">
           <Info className="h-4 w-4 text-primary shrink-0" />
           <span>
-            API keys and private broker tokens remain securely stored on the backend. No credentials exposed to client-side code.
+            API keys remain securely stored in backend environment configuration. Accessibility does not constitute commercial redistribution license.
           </span>
         </div>
-        <span className="text-slate-500 uppercase tracking-wider">Mission 13.1 Truth Enforced</span>
+        <span className="text-slate-500 uppercase tracking-wider">Mission 13.2 Truth Enforced</span>
       </div>
     </div>
   );

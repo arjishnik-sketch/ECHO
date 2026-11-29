@@ -1,0 +1,384 @@
+"""ECHO Intelligence — Mission 13.2 Deterministic Portfolio VaR Unit & Mathematical Test Suite.
+
+Contains 20 deterministic test cases validating:
+1. Normal three-instrument portfolio with known return matrix.
+2. Missing first instrument handling.
+3. Missing middle instrument handling (verifying positional slice bug is eliminated).
+4. Missing final instrument handling.
+5. Duplicate ticker consolidation.
+6. NSE symbol mapping (.NS).
+7. BSE symbol mapping (.BO).
+8. Unsupported exchange rejection.
+9. Invalid confidence level below zero (< 0).
+10. Invalid confidence level equal to zero (== 0).
+11. Invalid confidence level equal to one (== 1).
+12. Invalid confidence level above one (> 1).
+13. Zero portfolio value rejection.
+14. Negative portfolio value rejection.
+15. Negative weight rejection.
+16. Missing values in return series (dropna alignment).
+17. Date alignment across assets.
+18. Lookback slicing shorter than available history.
+19. Lookback requested longer than available history.
+20. Insufficient historical observations (< 20).
+"""
+
+import pytest
+import numpy as np
+import pandas as pd
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+
+from backend.app.main import app
+from backend.app.api.v1.endpoints.market_data import normalize_exchange_ticker
+
+client = TestClient(app)
+
+
+def test_symbol_mapping_nse():
+    """Test 6: NSE symbol mapping appends .NS."""
+    assert normalize_exchange_ticker("RELIANCE", "NSE") == "RELIANCE.NS"
+    assert normalize_exchange_ticker("RELIANCE.NS", "NSE") == "RELIANCE.NS"
+
+
+def test_symbol_mapping_bse():
+    """Test 7: BSE symbol mapping appends .BO."""
+    assert normalize_exchange_ticker("TCS", "BSE") == "TCS.BO"
+    assert normalize_exchange_ticker("TCS.BO", "BSE") == "TCS.BO"
+
+
+def test_symbol_mapping_unsupported():
+    """Test 8: Unsupported exchange raises ValueError."""
+    with pytest.raises(ValueError, match="Unsupported exchange"):
+        normalize_exchange_ticker("RELIANCE", "TOKYO")
+
+
+def test_confidence_level_below_zero():
+    """Test 9: Invalid confidence level below zero is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": -0.05,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_confidence_level_equal_zero():
+    """Test 10: Invalid confidence level equal to zero is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.0,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_confidence_level_equal_one():
+    """Test 11: Invalid confidence level equal to one is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 1.0,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_confidence_level_above_one():
+    """Test 12: Invalid confidence level above one is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 1.05,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_zero_portfolio_value():
+    """Test 13: Zero portfolio value is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 0.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_negative_portfolio_value():
+    """Test 14: Negative portfolio value is rejected."""
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": -50000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 422
+
+
+def test_negative_position_weight():
+    """Test 15: Negative position weight is rejected."""
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 120.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": -20.0},
+        ],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is False
+    assert "Negative position weight" in data["message"]
+
+
+# Deterministic price fixtures for 30 daily sessions across 3 assets
+np.random.seed(42)
+DATES = pd.date_range("2024-01-01", periods=30, freq="B")
+PRICES_A = np.cumprod(1 + np.array([-0.01, 0.02, -0.015, 0.005, -0.02, 0.01] * 5)) * 100
+PRICES_B = np.cumprod(1 + np.array([0.015, -0.01, 0.02, -0.025, 0.01, -0.005] * 5)) * 200
+PRICES_C = np.cumprod(1 + np.array([-0.005, 0.01, -0.01, 0.015, -0.03, 0.02] * 5)) * 300
+
+MOCK_DF_3 = pd.DataFrame(
+    {"RELIANCE.NS": PRICES_A, "TCS.NS": PRICES_B, "HDFCBANK.NS": PRICES_C},
+    index=DATES,
+)
+
+
+@patch("yfinance.download")
+def test_normal_three_instrument_portfolio(mock_yf):
+    """Test 1: Normal 3-instrument portfolio with independently calculated expected VaR."""
+    mock_yf.return_value = {"Close": MOCK_DF_3}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 30.0},
+            {"symbol": "HDFCBANK", "exchange": "NSE", "weight_pct": 20.0},
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 180,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["sample_size_days"] == 29  # 30 prices -> 29 returns
+
+    # Independent mathematical verification
+    returns = MOCK_DF_3.pct_change().dropna()
+    weights = [0.5, 0.3, 0.2]
+    port_ret = returns.dot(weights)
+    expected_var_pct = abs(float(np.percentile(port_ret, 5)))
+    expected_var_amt = round(expected_var_pct * 1000000.0, 2)
+
+    assert pytest.approx(data["var_amount"], 0.01) == expected_var_amt
+    assert pytest.approx(data["var_percentage"], 0.0001) == expected_var_pct * 100.0
+    assert data["asset_weights"] == {"RELIANCE.NS": 0.5, "TCS.NS": 0.3, "HDFCBANK.NS": 0.2}
+
+
+@patch("yfinance.download")
+def test_missing_first_instrument_handled(mock_yf):
+    """Test 2: Missing first instrument in return matrix returns clean error."""
+    # Dataframe missing RELIANCE.NS
+    df_missing_first = MOCK_DF_3[["TCS.NS", "HDFCBANK.NS"]]
+    mock_yf.return_value = {"Close": df_missing_first}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 30.0},
+            {"symbol": "HDFCBANK", "exchange": "NSE", "weight_pct": 20.0},
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is False
+    assert "RELIANCE.NS" in data["message"]
+
+
+@patch("yfinance.download")
+def test_missing_middle_instrument_no_weight_misalignment(mock_yf):
+    """Test 3: Missing middle instrument correctly reports missing rather than misaligning weights."""
+    # Dataframe missing TCS.NS (the middle instrument)
+    df_missing_middle = MOCK_DF_3[["RELIANCE.NS", "HDFCBANK.NS"]]
+    mock_yf.return_value = {"Close": df_missing_middle}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 30.0},
+            {"symbol": "HDFCBANK", "exchange": "NSE", "weight_pct": 20.0},
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is False
+    assert "TCS.NS" in data["message"]
+
+
+@patch("yfinance.download")
+def test_missing_final_instrument_handled(mock_yf):
+    """Test 4: Missing final instrument reports missing."""
+    df_missing_last = MOCK_DF_3[["RELIANCE.NS", "TCS.NS"]]
+    mock_yf.return_value = {"Close": df_missing_last}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 30.0},
+            {"symbol": "HDFCBANK", "exchange": "NSE", "weight_pct": 20.0},
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is False
+    assert "HDFCBANK.NS" in data["message"]
+
+
+@patch("yfinance.download")
+def test_duplicate_ticker_consolidation(mock_yf):
+    """Test 5: Duplicate ticker positions are consolidated into single weight."""
+    mock_yf.return_value = {"Close": MOCK_DF_3[["RELIANCE.NS", "TCS.NS"]]}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 40.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 40.0},
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 20.0},  # Duplicate RELIANCE!
+        ],
+        "portfolio_value": 1000000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    # RELIANCE: 40 + 20 = 60%, TCS: 40% -> Normalized: 0.60 and 0.40
+    assert data["asset_weights"]["RELIANCE.NS"] == 0.60
+    assert data["asset_weights"]["TCS.NS"] == 0.40
+
+
+@patch("yfinance.download")
+def test_missing_values_in_return_series_dropna(mock_yf):
+    """Test 16: Missing NaN values in middle of series are cleanly aligned via dropna."""
+    df_with_nans = MOCK_DF_3[["RELIANCE.NS", "TCS.NS"]].copy()
+    df_with_nans.iloc[10, 0] = np.nan  # Inject NaN
+
+    mock_yf.return_value = {"Close": df_with_nans}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 50.0},
+        ],
+        "portfolio_value": 500000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["sample_size_days"] < 29  # Dropped NaN sessions
+
+
+@patch("yfinance.download")
+def test_date_alignment_across_assets(mock_yf):
+    """Test 17: Date alignment across assets is correctly matched by index."""
+    mock_yf.return_value = {"Close": MOCK_DF_3[["RELIANCE.NS", "TCS.NS"]]}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 50.0},
+        ],
+        "portfolio_value": 500000.0,
+        "confidence_level": 0.95,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["first_observation_date"] is not None
+    assert data["last_observation_date"] is not None
+
+
+@patch("yfinance.download")
+def test_lookback_slicing_enforced(mock_yf):
+    """Test 18: Requested lookback window is actually enforced on sample size."""
+    # 50 days of data
+    dates_50 = pd.date_range("2024-01-01", periods=50, freq="B")
+    df_50 = pd.DataFrame(
+        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 50)) * 100},
+        index=dates_50,
+    )
+    mock_yf.return_value = {"Close": df_50}
+
+    # Request lookback 30 days (~21 trading sessions)
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["requested_lookback_days"] == 30
+    assert data["actual_observation_count"] <= 22
+
+
+@patch("yfinance.download")
+def test_insufficient_historical_observations(mock_yf):
+    """Test 20: Fewer than 20 sessions returns insufficient data."""
+    dates_15 = pd.date_range("2024-01-01", periods=15, freq="B")
+    df_15 = pd.DataFrame(
+        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 15)) * 100},
+        index=dates_15,
+    )
+    mock_yf.return_value = {"Close": df_15}
+
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is False
+    assert "minimum 20 required" in data["message"]
+
+
+@patch("yfinance.download")
+def test_lookback_longer_than_available(mock_yf):
+    """Test 19: Requested lookback longer than available uses all valid available sessions."""
+    mock_yf.return_value = {"Close": MOCK_DF_3[["RELIANCE.NS"]]}
+
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 365,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    assert data["actual_observation_count"] == 29

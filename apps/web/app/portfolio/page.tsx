@@ -237,9 +237,18 @@ export default function PortfolioPage() {
               </span>
             )}
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-slate-400 space-y-0.5">
             {varData?.has_sufficient_data ? (
-              <span>Empirical Simulation ({varData.sample_size_days} daily sessions)</span>
+              <>
+                <div>
+                  Empirical Simulation ({varData.actual_observation_count ?? varData.sample_size_days} sessions)
+                </div>
+                {varData.first_observation_date && varData.last_observation_date && (
+                  <div className="text-[10px] text-slate-500">
+                    Window: {varData.first_observation_date} to {varData.last_observation_date}
+                  </div>
+                )}
+              </>
             ) : (
               <span>Requires min 20 historical sessions</span>
             )}

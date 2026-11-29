@@ -1653,22 +1653,33 @@ export interface PortfolioVaRResponse {
   var_percentage?: number | null;
   sample_size_days: number;
   confidence_level: number;
-  lookback_window_days: number;
+  requested_lookback_days: number;
+  actual_observation_count?: number;
+  first_observation_date?: string | null;
+  last_observation_date?: string | null;
+  missing_observation_count?: number;
   return_frequency: string;
   methodology: string;
   limitations: string;
   calculation_timestamp_utc: string;
   message?: string | null;
+  asset_weights?: Record<string, number> | null;
+  renormalization_applied?: boolean;
 }
 
 export interface ProviderTelemetryItem {
   id: string;
   name: string;
   category: string;
-  connection_status: string;
+  configuration_status: string;
+  authentication_status: string;
   reachability_status: string;
+  payload_validity: string;
+  data_availability: string;
   latency_ms: number | null;
   last_checked_utc: string;
+  market_session_date?: string | null;
+  licensing_status: string;
   licensing_class: string;
   rate_limits: string;
   notes: string;

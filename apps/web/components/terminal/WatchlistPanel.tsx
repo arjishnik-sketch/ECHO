@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, Filter, TrendingUp, TrendingDown, Layers, ArrowUpRight, AlertCircle } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Search, Filter, TrendingUp, TrendingDown, Layers, ArrowUpRight, AlertCircle, Clock } from "lucide-react";
 import { Instrument, fetchInstruments, fetchBatchQuotes } from "@/lib/api";
 import { formatPrice, formatChange } from "@/lib/formatters";
 
@@ -27,22 +27,63 @@ export const WatchlistPanel: React.FC<WatchlistPanelProps> = ({
   const [search, setSearch] = useState("");
   const [exchangeFilter, setExchangeFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
+  const [isStale, setIsStale] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  // 1. Fetch Instruments Universe
+  const isFetchingRef = useRef<boolean>(false);
+  const instrumentsRef = useRef<Instrument[]>([]);
+
+  // 1. Fetch Instruments Universe and Setup Polling
   useEffect(() => {
+    let isMounted = true;
+
+    const loadQuotesForList = async (items: Instrument[]) => {
+      if (isFetchingRef.current || items.length === 0) return;
+      isFetchingRef.current = true;
+      try {
+        const topSymbols = items.slice(0, 30).map((i) => i.symbol);
+        const batchQuotes = await fetchBatchQuotes(topSymbols);
+        if (!isMounted) return;
+        setQuotes(batchQuotes);
+        setIsStale(false);
+        setLastUpdated(new Date());
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Watchlist quotes batch fetch error:", err);
+        setIsStale(true);
+      } finally {
+        isFetchingRef.current = false;
+      }
+    };
+
     fetchInstruments({ limit: 100 })
       .then((res) => {
+        if (!isMounted) return;
         if (res && res.items) {
           setInstruments(res.items);
-          // Batch fetch quotes for initial symbols
-          const topSymbols = res.items.slice(0, 30).map((i) => i.symbol);
-          fetchBatchQuotes(topSymbols)
-            .then(setQuotes)
-            .catch(() => null);
+          instrumentsRef.current = res.items;
+          loadQuotesForList(res.items);
         }
       })
-      .catch((err) => console.error("Watchlist fetch failed:", err))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (!isMounted) return;
+        console.error("Watchlist fetch failed:", err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    // 30s polling for quotes
+    const interval = setInterval(() => {
+      if (instrumentsRef.current.length > 0) {
+        loadQuotesForList(instrumentsRef.current);
+      }
+    }, 30000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const filtered = instruments.filter((inst) => {
@@ -66,6 +107,12 @@ export const WatchlistPanel: React.FC<WatchlistPanelProps> = ({
           <span className="rounded bg-surface px-1.5 py-0.2 text-[10px] font-mono text-slate-400">
             {filtered.length}
           </span>
+          {isStale && (
+            <span className="flex items-center space-x-1 text-[9px] text-amber-400 bg-amber-950/40 px-1 py-0.2 rounded border border-amber-500/30">
+              <Clock className="h-2.5 w-2.5" />
+              <span>STALE</span>
+            </span>
+          )}
         </div>
 
         {/* Exchange Filter Tabs */}

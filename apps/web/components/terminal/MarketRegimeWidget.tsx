@@ -17,6 +17,11 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
       .finally(() => setLoading(false));
   }, []);
 
+  const normalizedStatus = feedStatus ? feedStatus.toUpperCase() : "UNAVAILABLE";
+  const isLive = normalizedStatus === "REAL_TIME" || normalizedStatus === "LIVE";
+  const isDelayed = normalizedStatus.includes("DELAYED");
+  const isUnavailable = normalizedStatus === "UNAVAILABLE" || normalizedStatus === "UNKNOWN";
+
   return (
     <div className={`grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono ${className}`}>
       {/* 1. Volatility Regime */}
@@ -29,7 +34,7 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
           {loading ? (
             <span className="text-slate-500 animate-pulse">Calculating regime...</span>
           ) : regime ? (
-            regime.regime_classification
+            regime.regime_classification.replace(/_/g, " ")
           ) : (
             "REGIME UNAVAILABLE"
           )}
@@ -37,7 +42,7 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
         <div className="mt-1 text-[10px] text-slate-400">
           {regime?.realized_volatility_pct !== null && regime?.realized_volatility_pct !== undefined ? (
             <span>
-              Realized Vol: {regime.realized_volatility_pct.toFixed(2)}% (20d)
+              Realized Vol: {regime.realized_volatility_pct.toFixed(2)}% ({regime.lookback_sessions}d)
               {regime.india_vix ? ` • India VIX: ${regime.india_vix.toFixed(2)}` : ""}
             </span>
           ) : (
@@ -53,9 +58,27 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
           <Radio className="h-3.5 w-3.5 text-teal-400" />
         </div>
         <div className="mt-2 text-sm font-bold text-white uppercase">{selectedProvider} FEED</div>
-        <div className="mt-1 text-[10px] text-emerald-400 font-semibold flex items-center space-x-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          <span>STATUS: {feedStatus || "CONNECTED"}</span>
+        <div className="mt-1 text-[10px] font-semibold flex items-center space-x-1.5">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              isLive
+                ? "bg-emerald-400 animate-pulse"
+                : isDelayed
+                ? "bg-amber-400"
+                : "bg-slate-500"
+            }`}
+          ></span>
+          <span
+            className={
+              isLive
+                ? "text-emerald-400"
+                : isDelayed
+                ? "text-amber-400"
+                : "text-slate-400"
+            }
+          >
+            STATUS: {normalizedStatus}
+          </span>
         </div>
       </div>
 
@@ -76,7 +99,7 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
         </div>
         <div className="mt-2 text-sm font-bold text-white">HMAC SIGNED & AUDITED</div>
-        <div className="mt-1 text-[10px] text-emerald-400">Mission 13.1 Truth Enforced</div>
+        <div className="mt-1 text-[10px] text-emerald-400">Mission 13.2 Quant Verified</div>
       </div>
     </div>
   );

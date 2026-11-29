@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { formatPrice, formatChange } from "@/lib/formatters";
-import { TrendingUp, TrendingDown, Minus, Activity, AlertCircle } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Activity, AlertCircle, Clock } from "lucide-react";
 import { fetchIndexQuotes, IndexQuoteItem } from "@/lib/api";
 
 export const MarketTickerRibbon: React.FC<{
@@ -11,34 +11,67 @@ export const MarketTickerRibbon: React.FC<{
   const [indices, setIndices] = useState<IndexQuoteItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [isStale, setIsStale] = useState<boolean>(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const isFetchingRef = useRef<boolean>(false);
 
   useEffect(() => {
-    fetchIndexQuotes()
-      .then((data) => {
+    let isMounted = true;
+
+    const loadQuotes = async () => {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+      try {
+        const data = await fetchIndexQuotes();
+        if (!isMounted) return;
         setIndices(data);
         setError(null);
-      })
-      .catch((err) => {
+        setIsStale(false);
+        setLastUpdated(new Date());
+      } catch (err) {
+        if (!isMounted) return;
         console.error("Index quotes fetch error:", err);
-        setError("Market quotes unavailable");
-      })
-      .finally(() => setLoading(false));
+        // Do not fabricate fallback values; mark stale if we had previous data
+        setIndices((prev) => {
+          if (prev.length > 0) {
+            setIsStale(true);
+            return prev;
+          }
+          setError("Market quotes unavailable");
+          return [];
+        });
+      } finally {
+        if (isMounted) setLoading(false);
+        isFetchingRef.current = false;
+      }
+    };
+
+    // Initial load
+    loadQuotes();
 
     // Poll every 30s for delayed quote updates
     const interval = setInterval(() => {
-      fetchIndexQuotes()
-        .then((data) => setIndices(data))
-        .catch(() => null);
+      loadQuotes();
     }, 30000);
 
-    return () => clearInterval(interval);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   return (
     <div className="flex w-full items-center overflow-x-auto border-y border-border bg-[#070b14] py-1.5 px-4 text-xs font-mono scrollbar-none">
       <div className="flex items-center space-x-2 text-slate-500 text-[11px] uppercase tracking-wider mr-4 shrink-0">
-        <Activity className="h-3 w-3 text-primary animate-pulse" />
+        <Activity className={`h-3 w-3 ${isStale ? "text-amber-400" : "text-primary animate-pulse"}`} />
         <span>MARKETS</span>
+        {isStale && (
+          <span className="flex items-center space-x-1 text-[10px] text-amber-400 font-semibold bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-500/30">
+            <Clock className="h-2.5 w-2.5" />
+            <span>STALE QUOTES (RETRYING)</span>
+            {lastUpdated && <span>[{lastUpdated.toLocaleTimeString()}]</span>}
+          </span>
+        )}
       </div>
 
       {loading && indices.length === 0 ? (

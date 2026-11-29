@@ -44,7 +44,7 @@ export const MarketRegimeWidget: React.FC<{ className?: string }> = ({ className
             <span>
               Realized Vol: {regime.realized_volatility_pct.toFixed(2)}% ({regime.lookback_sessions}d)
               {regime.directional_trend ? ` • Trend: ${regime.directional_trend.replace(/_/g, " ")}` : ""}
-              {regime.india_vix ? ` • VIX: ${regime.india_vix.toFixed(2)}` : ""}
+              {regime.india_vix ? ` • VIX: ${regime.india_vix.toFixed(2)}${regime.vix_observation_date ? ` (${regime.vix_observation_date})` : ""}` : ""}
             </span>
           ) : (
             <span>Methodology: 20d NIFTY Realized Vol (sigma = sqrt(252)*std) & SMA10/20 Trend</span>

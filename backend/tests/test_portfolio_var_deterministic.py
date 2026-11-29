@@ -320,12 +320,10 @@ def test_date_alignment_across_assets(mock_yf):
 @patch("yfinance.download")
 def test_lookback_slicing_enforced(mock_yf):
     """Test 18: Requested lookback window is actually enforced on sample size."""
-    # 50 days of data
+    # 50 days of data using deterministic progression
     dates_50 = pd.date_range("2024-01-01", periods=50, freq="B")
-    df_50 = pd.DataFrame(
-        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 50)) * 100},
-        index=dates_50,
-    )
+    prices_50 = 100.0 + 5.0 * np.sin(np.linspace(0, 3.14, 50)) + np.linspace(0, 10, 50)
+    df_50 = pd.DataFrame({"RELIANCE.NS": prices_50}, index=dates_50)
     mock_yf.return_value = {"Close": df_50}
 
     # Request lookback 30 days (~21 trading sessions)
@@ -347,10 +345,8 @@ def test_lookback_slicing_enforced(mock_yf):
 def test_insufficient_historical_observations(mock_yf):
     """Test 20: Fewer than 20 sessions returns insufficient data."""
     dates_15 = pd.date_range("2024-01-01", periods=15, freq="B")
-    df_15 = pd.DataFrame(
-        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 15)) * 100},
-        index=dates_15,
-    )
+    prices_15 = 100.0 + np.linspace(0, 5, 15)
+    df_15 = pd.DataFrame({"RELIANCE.NS": prices_15}, index=dates_15)
     mock_yf.return_value = {"Close": df_15}
 
     payload = {
@@ -388,10 +384,8 @@ def test_lookback_longer_than_available(mock_yf):
 def test_exact_calendar_boundary_enforcement(mock_yf):
     """Test 21: Exact calendar date boundary cut-off excludes older historical dates."""
     dates_100 = pd.date_range("2024-01-01", periods=100, freq="D")
-    df_100 = pd.DataFrame(
-        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 100)) * 100},
-        index=dates_100,
-    )
+    prices_100 = 100.0 + np.linspace(0, 20, 100)
+    df_100 = pd.DataFrame({"RELIANCE.NS": prices_100}, index=dates_100)
     mock_yf.return_value = {"Close": df_100}
 
     # Request lookback 30 calendar days
@@ -416,10 +410,8 @@ def test_exact_calendar_boundary_enforcement(mock_yf):
 def test_exact_trading_session_boundary_enforcement(mock_yf):
     """Test 22: lookback_trading_sessions selects exact number of trading sessions."""
     dates_60 = pd.date_range("2024-01-01", periods=60, freq="B")
-    df_60 = pd.DataFrame(
-        {"RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 60)) * 100},
-        index=dates_60,
-    )
+    prices_60 = 100.0 + np.linspace(0, 15, 60)
+    df_60 = pd.DataFrame({"RELIANCE.NS": prices_60}, index=dates_60)
     mock_yf.return_value = {"Close": df_60}
 
     payload = {
@@ -443,8 +435,8 @@ def test_missing_observations_accounting_different_calendars(mock_yf):
     dates = pd.date_range("2024-01-01", periods=35, freq="B")
     df_cal = pd.DataFrame(
         {
-            "RELIANCE.NS": np.cumprod(1 + np.random.normal(0, 0.01, 35)) * 100,
-            "AAPL": np.cumprod(1 + np.random.normal(0, 0.01, 35)) * 150,
+            "RELIANCE.NS": 100.0 + np.linspace(0, 10, 35),
+            "AAPL": 150.0 + np.linspace(0, 15, 35),
         },
         index=dates,
     )
@@ -473,3 +465,112 @@ def test_missing_observations_accounting_different_calendars(mock_yf):
     # Exactly 5 sessions had NaNs across the two assets
     assert data["missing_observation_count"] == 5
     assert data["actual_observation_count"] == (35 - 5 - 1)  # 29 returns
+
+
+@patch("yfinance.download")
+def test_missing_observations_inside_vs_outside_lookback(mock_yf):
+    """Test 24: Missing observations outside the requested lookback window are NOT counted."""
+    # 100 calendar days of data
+    dates_100 = pd.date_range("2024-01-01", periods=100, freq="D")
+    df_100 = pd.DataFrame(
+        {
+            "RELIANCE.NS": 100.0 + np.linspace(0, 20, 100),
+            "TCS.NS": 200.0 + np.linspace(0, 30, 100),
+        },
+        index=dates_100,
+    )
+    # 3 missing observations in older dates (OUTSIDE the 30-day lookback window)
+    df_100.iloc[10, 0] = np.nan
+    df_100.iloc[20, 1] = np.nan
+    df_100.iloc[30, 0] = np.nan
+
+    # Exactly 2 missing observations INSIDE the 30-day lookback window (from day 70 to 99)
+    df_100.iloc[80, 0] = np.nan
+    df_100.iloc[90, 1] = np.nan
+
+    mock_yf.return_value = {"Close": df_100}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 60.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 40.0},
+        ],
+        "portfolio_value": 500000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    # CRITICAL: missing_observation_count must strictly reflect only the 2 inside the lookback window!
+    assert data["missing_observation_count"] == 2
+    # 31 calendar points - 2 missing = 29 clean price points => 28 daily returns
+    assert data["actual_observation_count"] == 28
+
+
+@patch("yfinance.download")
+def test_var_rejects_positive_and_negative_infinity(mock_yf):
+    """Test 25: Non-finite values (+inf, -inf) are treated as invalid observations, not corrupting returns."""
+    dates = pd.date_range("2024-01-01", periods=30, freq="D")
+    df_inf = pd.DataFrame(
+        {"RELIANCE.NS": 100.0 + np.linspace(0, 10, 30)},
+        index=dates,
+    )
+    # Inject +inf and -inf
+    df_inf.iloc[10, 0] = float("inf")
+    df_inf.iloc[20, 0] = float("-inf")
+
+    mock_yf.return_value = {"Close": df_inf}
+
+    payload = {
+        "positions": [{"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 100.0}],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    # Exactly 2 non-finite sessions counted as missing
+    assert data["missing_observation_count"] == 2
+    # 30 price points - 2 invalid = 28 clean points => 27 valid returns
+    assert data["actual_observation_count"] == 27
+    assert data["var_amount"] is not None
+    assert np.isfinite(data["var_amount"])
+
+
+@patch("yfinance.download")
+def test_var_multiple_missing_instruments_same_date(mock_yf):
+    """Test 26: Multiple missing instruments on the same date count as a single affected session."""
+    dates = pd.date_range("2024-01-01", periods=30, freq="D")
+    df_multi = pd.DataFrame(
+        {
+            "RELIANCE.NS": 100.0 + np.linspace(0, 10, 30),
+            "TCS.NS": 200.0 + np.linspace(0, 20, 30),
+        },
+        index=dates,
+    )
+    # Both missing on day 15
+    df_multi.iloc[15, 0] = np.nan
+    df_multi.iloc[15, 1] = np.nan
+
+    mock_yf.return_value = {"Close": df_multi}
+
+    payload = {
+        "positions": [
+            {"symbol": "RELIANCE", "exchange": "NSE", "weight_pct": 50.0},
+            {"symbol": "TCS", "exchange": "NSE", "weight_pct": 50.0},
+        ],
+        "portfolio_value": 100000.0,
+        "confidence_level": 0.95,
+        "lookback_days": 30,
+    }
+    resp = client.post("/api/v1/market-data/portfolio-var", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["has_sufficient_data"] is True
+    # Counted as 1 affected session, not 2
+    assert data["missing_observation_count"] == 1
+    assert data["actual_observation_count"] == 28

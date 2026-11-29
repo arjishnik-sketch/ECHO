@@ -1624,6 +1624,11 @@ export interface MarketRegimeResponse {
   india_vix: number | null;
   vix_feed_status?: string;
   vix_calculation_status?: string;
+  vix_observation_date?: string | null;
+  vix_freshness_status?: string;
+  nifty_observation_date?: string | null;
+  nifty_freshness_status?: string;
+  nifty_calculation_status?: string;
   lookback_sessions: number;
   min_required_sessions?: number;
   calculation_methodology: string;

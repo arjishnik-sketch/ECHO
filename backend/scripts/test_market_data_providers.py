@@ -390,9 +390,13 @@ def test_tejhq():
                     all_ohlc_valid = True
                     all_ts_valid = True
                     latest_date = None
+                    seen_dates = set()
+                    prev_dt = None
 
                     if not isinstance(rows, list) or len(rows) == 0:
                         malformed_rows.append("Empty or non-list data returned")
+                        all_ohlc_valid = False
+                        all_ts_valid = False
 
                     for idx, r in enumerate(rows):
                         if not isinstance(r, dict):
@@ -404,13 +408,13 @@ def test_tejhq():
 
                         try:
                             o, h, l, c = float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])
-                            vol = int(r["volume"])
+                            vol = float(r["volume"])
                         except (ValueError, TypeError) as conv_err:
                             malformed_rows.append(f"Row {idx}: non-numerical OHLCV: {conv_err}")
                             continue
 
-                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c)):
-                            malformed_rows.append(f"Row {idx}: non-finite price values")
+                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c) and math.isfinite(vol)):
+                            malformed_rows.append(f"Row {idx}: non-finite price or volume")
                             all_ohlc_valid = False
                             continue
 
@@ -426,15 +430,30 @@ def test_tejhq():
 
                         try:
                             d_str = str(r["date"])[:10]
-                            datetime.strptime(d_str, "%Y-%m-%d")
-                            latest_date = d_str
+                            curr_dt = datetime.strptime(d_str, "%Y-%m-%d").date()
                         except Exception:
                             malformed_rows.append(f"Row {idx}: unparseable date '{r.get('date')}'")
                             all_ts_valid = False
+                            continue
+
+                        # Duplicate timestamp detection
+                        if curr_dt in seen_dates:
+                            malformed_rows.append(f"Row {idx}: duplicate date '{d_str}'")
+                            all_ts_valid = False
+                            continue
+                        seen_dates.add(curr_dt)
+
+                        # Monotonic timestamp validation
+                        if prev_dt is not None and curr_dt <= prev_dt:
+                            malformed_rows.append(f"Row {idx}: non-monotonic date order '{d_str}' after '{prev_dt}'")
+                            all_ts_valid = False
+                            continue
+                        prev_dt = curr_dt
+                        latest_date = d_str
 
                     has_malformed = len(malformed_rows) > 0
                     schema_valid = (not has_malformed) and (len(rows) > 0)
-                    error_msg = f"{len(malformed_rows)} malformed row(s) found" if has_malformed else None
+                    error_msg = f"{len(malformed_rows)} malformed row(s) found: {malformed_rows[0]}" if has_malformed else None
 
                     record_result(
                         provider="TejHQ",
@@ -1017,20 +1036,81 @@ def test_stooq():
                 else:
                     # Genuine CSV returned: parse and validate completely
                     reader = csv.DictReader(io.StringIO(raw))
-                    rows = list(reader)
+                    fieldnames = [f.strip() for f in (reader.fieldnames or [])]
                     required_headers = ["Date", "Open", "High", "Low", "Close", "Volume"]
-                    schema_ok = rows and all(h in rows[0] for h in required_headers)
+                    header_ok = all(h in fieldnames for h in required_headers)
+                    rows = list(reader)
 
                     ohlc_ok = True
-                    for r in rows:
+                    ts_ok = True
+                    schema_ok = header_ok and len(rows) > 0
+                    seen_dates = set()
+                    prev_date = None
+                    malformed_rows = []
+                    ordering_direction = None
+
+                    if not schema_ok:
+                        malformed_rows.append(f"Invalid CSV headers or empty rows: found {fieldnames}")
+
+                    for idx, r in enumerate(rows):
+                        # Strict timestamp parsing
+                        d_str = r.get("Date", "").strip()
                         try:
-                            o, h, l, c = float(r["Open"]), float(r["High"]), float(r["Low"]), float(r["Close"])
-                            if not (h >= o and h >= c and l <= o and l <= c and h >= l and o > 0):
-                                ohlc_ok = False
-                                break
-                        except (ValueError, KeyError):
+                            curr_dt = datetime.strptime(d_str, "%Y-%m-%d").date()
+                        except Exception:
+                            malformed_rows.append(f"Row {idx}: invalid date format '{d_str}'")
+                            ts_ok = False
+                            continue
+
+                        # Duplicate-date rejection
+                        if curr_dt in seen_dates:
+                            malformed_rows.append(f"Row {idx}: duplicate date '{d_str}'")
+                            ts_ok = False
+                            continue
+                        seen_dates.add(curr_dt)
+
+                        # Chronological-order validation (monotonic increasing or decreasing)
+                        if prev_date is not None:
+                            diff = (curr_dt - prev_date).days
+                            curr_dir = 1 if diff > 0 else -1
+                            if ordering_direction is None:
+                                ordering_direction = curr_dir
+                            elif curr_dir != ordering_direction:
+                                malformed_rows.append(f"Row {idx}: non-monotonic date ordering")
+                                ts_ok = False
+                                continue
+                        prev_date = curr_dt
+
+                        # Numeric & non-finite value rejection, Volume validation
+                        try:
+                            o = float(r["Open"])
+                            h = float(r["High"])
+                            l = float(r["Low"])
+                            c = float(r["Close"])
+                            vol = float(r.get("Volume", 0))
+                        except (ValueError, TypeError, KeyError) as e:
+                            malformed_rows.append(f"Row {idx}: non-numeric OHLCV: {e}")
                             ohlc_ok = False
-                            break
+                            continue
+
+                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c) and math.isfinite(vol)):
+                            malformed_rows.append(f"Row {idx}: non-finite price or volume")
+                            ohlc_ok = False
+                            continue
+
+                        if o <= 0 or h <= 0 or l <= 0 or c <= 0 or vol < 0:
+                            malformed_rows.append(f"Row {idx}: non-positive price or negative volume")
+                            ohlc_ok = False
+                            continue
+
+                        if not (l <= o <= h and l <= c <= h and h >= l):
+                            malformed_rows.append(f"Row {idx}: violated OHLC relationships (O={o}, H={h}, L={l}, C={c})")
+                            ohlc_ok = False
+                            continue
+
+                    has_malformed = len(malformed_rows) > 0
+                    all_ohlc_valid = ohlc_ok and not has_malformed
+                    all_ts_valid = ts_ok and not has_malformed
 
                     record_result(
                         provider="Stooq",
@@ -1044,13 +1124,13 @@ def test_stooq():
                         content_type_applicable=True,
                         content_type=content_type,
                         content_type_valid=("text/csv" in content_type or "plain" in content_type),
-                        schema_valid=bool(schema_ok),
-                        records_valid=len(rows) > 0,
+                        schema_valid=bool(schema_ok and not has_malformed),
+                        records_valid=(len(rows) > 0 and not has_malformed),
                         records_count=len(rows),
                         ohlc_applicable=True,
-                        ohlc_valid=ohlc_ok,
+                        ohlc_valid=all_ohlc_valid,
                         timestamp_applicable=True,
-                        timestamp_valid=True,
+                        timestamp_valid=all_ts_valid,
                         provenance_valid=True,
                         freshness_status="END_OF_DAY",
                         authentication_status="NOT_APPLICABLE (PUBLIC)",
@@ -1058,7 +1138,7 @@ def test_stooq():
                         response_size_bytes=len(raw),
                         retrieval_timestamp_utc=recv_utc,
                         market_data_timestamp_utc=rows[-1].get("Date") if rows else None,
-                        notes=f"Parsed genuine Stooq CSV: {len(rows)} daily bars. OHLC={ohlc_ok}",
+                        notes=f"Parsed genuine Stooq CSV: {len(rows)} daily bars. OHLC={all_ohlc_valid}, TS={all_ts_valid}",
                     )
                     log_f.write(f"[STOOQ CSV OK] Parsed {len(rows)} bars in {elapsed:.1f}ms\n")
         except Exception as e:

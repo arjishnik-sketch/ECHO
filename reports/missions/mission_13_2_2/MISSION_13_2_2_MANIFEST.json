@@ -1,0 +1,178 @@
+{
+  "mission": "13.2.2",
+  "description": "Final Telemetry, Quantitative Accounting & Component-Level Verification",
+  "timestamp_utc": "2026-11-29T17:19:44.026259+00:00",
+  "total_files": 34,
+  "files": [
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_BASELINE_REPORT.md",
+      "sha256": "f0e031f49cfacfe71cf4696437f157fc814422b8278d95586e1c3756c7146957",
+      "size_bytes": 2736
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_FINDINGS_REGISTER.md",
+      "sha256": "38b72f5560c6cdfef6e86c68606b3f4441e8de017eb9e64c00ebe69226c5e0e4",
+      "size_bytes": 3829
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_TELEMETRY_REMEDIATION_REPORT.md",
+      "sha256": "24162c0690a12a78b5645677f77f96d9c6e1703c361db0e7cc603580f356cdb5",
+      "size_bytes": 3253
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_PROVIDER_VALIDATION_REPORT.md",
+      "sha256": "e765b3f8fdb8c196e90faaeb55ec8e2360c6dd703080088550009b36760448da",
+      "size_bytes": 2792
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_VAR_ACCOUNTING_REPORT.md",
+      "sha256": "91cf068f89a5ab58ff5ecabcc885726d07b533b625935b02ff5eb909c053e615",
+      "size_bytes": 2962
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_MARKET_REGIME_AND_VIX_FRESHNESS_REPORT.md",
+      "sha256": "f3c9f40475301090e1e22270fa39790835741515e527f8fbdefd0f201077b36c",
+      "size_bytes": 3394
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_FRONTEND_COMPONENT_TEST_REPORT.md",
+      "sha256": "6f8038b3e6c7f53926fdd48b5bab2567882534e68bda12be78dda136b4766d0f",
+      "size_bytes": 2727
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_RESIDUAL_RISK_REPORT.md",
+      "sha256": "a19cce97717b19fab93650e83a7ac9a328e4bcb2f24cf695b4142ce0b67a77ca",
+      "size_bytes": 2234
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/MISSION_13_2_2_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "159d9001a666f4a0ef39893b4dbfdd3869d33c832e910a04febd4a52d347d3b9",
+      "size_bytes": 4259
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/finnhub_validation.log",
+      "sha256": "52e17b1ef6cc663a54bbf6ad01fdf9d3b5a79871b4b004fe6886bc258aea522d",
+      "size_bytes": 125
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/nse_official_reports_validation.log",
+      "sha256": "b241631b3e5c0b0f684d060d3e02720281b7cf801986a3347b61f83dc11dafae",
+      "size_bytes": 170
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/stooq_validation.log",
+      "sha256": "4590b7cfcec66bc12494a7ddc7ffdf522d509de439c069466ae5081a373c328a",
+      "size_bytes": 132
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/tejhq_validation.log",
+      "sha256": "c87382a4f80e23ec02330d9b8840db9a5e78b264429f7de641a0166117855dc7",
+      "size_bytes": 375
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/twelve_data_validation.log",
+      "sha256": "aa2aad218dcd57ccecda191447ae1ffea8b948383d2572604c0b16b75d2a8c61",
+      "size_bytes": 495
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/yahoo_finance_validation.log",
+      "sha256": "650b798872506e1292882b0c63d49b6a42426d713c80812099b72b53e02be8a1",
+      "size_bytes": 1847
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/PROVIDER_REPORT_TABLE.md",
+      "sha256": "f6e59f3d72d17f0df5e480c620aef366065195469f9ba1cc5ea8ca8a59198565",
+      "size_bytes": 752
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/raw_provider_logs/PROVIDER_TEST_SUMMARY.json",
+      "sha256": "5994f57f5957fc63062b55cf6d745d6dd4617d9fd3f6d5d01f3724213ce30969",
+      "size_bytes": 40285
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/FULL_BACKEND_TEST_OUTPUT.txt",
+      "sha256": "0179a9d8307e208f2fdcad6027368d042ffcba075d15c3747e6dd49a3fd31c22",
+      "size_bytes": 16492
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/FRONTEND_LINT_OUTPUT.txt",
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964",
+      "size_bytes": 146
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/FRONTEND_TYPECHECK_OUTPUT.txt",
+      "sha256": "ab319d113622f1a02d8ce9235eb665ff9431eb472cbc62788d98d064085b70cf",
+      "size_bytes": 100
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/FRONTEND_BUILD_OUTPUT.txt",
+      "sha256": "72e83ce737d979c516eb8122260ea1fe82b37dd2a0829925ae91da8dd3e0db2d",
+      "size_bytes": 3474
+    },
+    {
+      "path": "reports/missions/mission_13_2_2/FRONTEND_TEST_OUTPUT.txt",
+      "sha256": "8b75bfcaf1e1ae377b472e11c3ba06c2daea5ddd37f215d88d8bca2c71b53026",
+      "size_bytes": 3460
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/market_data.py",
+      "sha256": "d666c1851f9a60ea2267225e3886215acd9e53cd2037b42ece9d688ff0ca9cc4",
+      "size_bytes": 55167
+    },
+    {
+      "path": "backend/scripts/test_market_data_providers.py",
+      "sha256": "ab28ab05dce375b1c74693a14edda7b04c36103aea473475edb8502561a1ce39",
+      "size_bytes": 58861
+    },
+    {
+      "path": "backend/tests/test_portfolio_var_deterministic.py",
+      "sha256": "56f2cf6eda21ad17183a315f091d10dcb358354311909e775d1e06207d6baa66",
+      "size_bytes": 22211
+    },
+    {
+      "path": "backend/tests/test_provider_telemetry_validation.py",
+      "sha256": "ebf055b629bc0f19a211f68e3d5fffb65d45b243c89fab6137d10b6862685be1",
+      "size_bytes": 11859
+    },
+    {
+      "path": "backend/tests/test_market_regime_and_vix_freshness.py",
+      "sha256": "65c601d0559dceda0cc0ca944bfe2cb7ce88739b61d2e3d8bdd279650345aadd",
+      "size_bytes": 7488
+    },
+    {
+      "path": "backend/tests/test_mission_13_1_endpoints.py",
+      "sha256": "92d2522f2324120310a20caff16074b97bbd2b2fb193ff7e898d38d80ca1c131",
+      "size_bytes": 10211
+    },
+    {
+      "path": "apps/web/lib/api.ts",
+      "sha256": "17f9ee1389d3ace5a657278482b1d521970cfd5f33acd5638e50a2c2a922519d",
+      "size_bytes": 56055
+    },
+    {
+      "path": "apps/web/context/ProviderContext.tsx",
+      "sha256": "1ff6513b3763469f365a1756a4f3be0a117b21df332854af02bdd1418dd869f8",
+      "size_bytes": 4637
+    },
+    {
+      "path": "apps/web/components/terminal/MarketRegimeWidget.tsx",
+      "sha256": "d17493d2980f3818a6587a1cc9869328e94cc7851b3a19870ebd8bfe251bc439",
+      "size_bytes": 4839
+    },
+    {
+      "path": "apps/web/tests/actual_components.test.tsx",
+      "sha256": "06c217b002ffba1ebef8897d9beffad26b68a4112c0d238d2e08d0bca4363cca",
+      "size_bytes": 10097
+    },
+    {
+      "path": "apps/web/tests/freshness_state_machine.test.mjs",
+      "sha256": "b42758ffc4a8b3b931571c464461e7bf3480ddf4110b284e1ae20f2867f713ea",
+      "size_bytes": 10715
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "3c7b57d1ccc30a8a8df0c205d204a4e27e3b73b7c66653cc23cf4fa72e30ad92",
+      "size_bytes": 1028
+    }
+  ]
+}

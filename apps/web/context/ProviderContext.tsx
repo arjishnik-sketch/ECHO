@@ -13,7 +13,7 @@ export interface ProviderInfo {
   is_authenticated: boolean;
 }
 
-interface ProviderContextType {
+export interface ProviderContextType {
   selectedProvider: MarketDataProvider;
   activeProvider: ProviderInfo;
   activeProviderCode: string;
@@ -28,7 +28,7 @@ interface ProviderContextType {
   refreshProvider: () => Promise<void>;
 }
 
-const ProviderContext = createContext<ProviderContextType | undefined>(undefined);
+export const ProviderContext = createContext<ProviderContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = "echo_selected_provider";
 

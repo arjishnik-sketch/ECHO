@@ -55,10 +55,12 @@ def test_index_quotes_endpoint(mock_get_provider):
 
 @patch("yfinance.Ticker")
 def test_market_regime_endpoint(mock_ticker):
-    """Verify /api/v1/market-data/regime returns calculated realized volatility and directional trend (Network Independent)."""
-    dates_30 = pd.date_range("2024-01-01", periods=30, freq="B")
-    # Upward trending series: SMA10 > SMA20
-    trend_prices = 20000.0 + np.linspace(0, 2000, 30) + np.random.normal(0, 10, 30)
+    """Verify /api/v1/market-data/regime returns calculated realized volatility and directional trend (Deterministic & Network Independent)."""
+    # Deterministic dates: 30 business days up to today
+    today = pd.Timestamp.now().normalize()
+    dates_30 = pd.date_range(end=today, periods=30, freq="B")
+    # Strictly deterministic upward trending series: SMA10 > SMA20 without uncontrolled randomness
+    trend_prices = 20000.0 + np.linspace(0, 2000, 30) + 10.0 * np.sin(np.linspace(0, 3.14159, 30))
     mock_hist = pd.DataFrame({"Close": trend_prices}, index=dates_30)
 
     # Setup Ticker mocks for NIFTY and VIX
@@ -66,6 +68,8 @@ def test_market_regime_endpoint(mock_ticker):
     nifty_instance.history.return_value = mock_hist
 
     vix_instance = MagicMock()
+    vix_hist = pd.DataFrame({"Close": [14.50]}, index=[today])
+    vix_instance.history.return_value = vix_hist
     fast_vix = MagicMock()
     fast_vix.last_price = 14.50
     vix_instance.fast_info = fast_vix
@@ -91,6 +95,9 @@ def test_market_regime_endpoint(mock_ticker):
     assert data["directional_trend"] in ["BULLISH_EXPANSION", "BEARISH_CONTRACTION", "SIDEWAYS_CONSOLIDATION"]
     assert data["india_vix"] == 14.50
     assert data["vix_feed_status"] == "AVAILABLE"
+    assert data["vix_freshness_status"] in ["CURRENT_SESSION", "WEEKEND_OR_MARKET_HOLIDAY"]
+    assert data["vix_observation_date"] == today.strftime("%Y-%m-%d")
+    assert data["nifty_freshness_status"] in ["CURRENT_SESSION", "WEEKEND_OR_MARKET_HOLIDAY"]
 
 
 @patch("backend.app.api.v1.endpoints.market_data.get_data_provider")

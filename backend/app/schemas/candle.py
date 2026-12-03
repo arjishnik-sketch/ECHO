@@ -65,11 +65,10 @@ class QuoteData(BaseModel):
             values["data_provider"] = prov
             values["provider"] = prov
 
-            # Sync timestamps
-            ts = values.get("timestamp") or values.get("source_timestamp")
-            if ts:
-                values["timestamp"] = ts
-                values["source_timestamp"] = ts
+            # Populate timestamp from source_timestamp if timestamp is absent,
+            # but NEVER fabricate source_timestamp from retrieval/receive timestamp.
+            if not values.get("timestamp") and values.get("source_timestamp"):
+                values["timestamp"] = values.get("source_timestamp")
 
             if not values.get("receive_timestamp"):
                 values["receive_timestamp"] = datetime.now(timezone.utc)

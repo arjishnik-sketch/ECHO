@@ -175,6 +175,8 @@ class ProviderTelemetryItem(BaseModel):
     reachability_status: str
     payload_validity: str
     data_availability: str
+    freshness_status: str = "UNVERIFIED"
+    provenance_status: str = "UNVERIFIED"
     latency_ms: Optional[float] = None
     last_checked_utc: str
     market_session_date: Optional[str] = None
@@ -279,7 +281,7 @@ def get_batch_quotes(
                 "volume": quote.volume,
                 "feed_status": "DELAYED",
                 "provider": "yfinance",
-                "timestamp": quote.source_timestamp.isoformat() if quote.source_timestamp else datetime.now(timezone.utc).isoformat(),
+                "timestamp": quote.source_timestamp.isoformat() if quote.source_timestamp else None,
             }
         else:
             out[sym] = {
@@ -727,25 +729,143 @@ def calculate_portfolio_var(
         )
 
 
-def validate_yahoo_quote_payload(quote: Any, expected_symbol: str) -> Tuple[bool, str, Optional[str]]:
-    """Validate that a retrieved Yahoo quote is nonempty, positive, finite, and matches expected instrument."""
+def _parse_strict_datetime(raw_val: Any) -> Tuple[Optional[datetime], bool]:
+    """Parse an exact date or ISO-8601 datetime string/object into UTC datetime without prefix truncation."""
+    if isinstance(raw_val, datetime):
+        dt = raw_val.replace(tzinfo=timezone.utc) if raw_val.tzinfo is None else raw_val.astimezone(timezone.utc)
+        return dt, True
+    if not isinstance(raw_val, str):
+        return None, False
+    s = raw_val.strip()
+    if len(s) < 10:
+        return None, False
+    try:
+        if len(s) == 10:
+            dt = datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            return dt, True
+        s_norm = s[:-1] + "+00:00" if s.endswith(("Z", "z")) else s
+        dt = datetime.fromisoformat(s_norm)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        else:
+            dt = dt.astimezone(timezone.utc)
+        return dt, True
+    except Exception:
+        return None, False
+
+
+def assess_yahoo_quote_payload(
+    quote: Any,
+    expected_symbol: str,
+    reference_time: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Assess Yahoo quote payload validity, identity, source timestamp provenance, and freshness separately."""
     if quote is None:
-        return False, "Quote object is None", None
+        return {
+            "is_valid": False,
+            "payload_validity": "INVALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": "Quote object is None",
+            "observation_timestamp": None,
+        }
+
     price = getattr(quote, "price", None)
-    if price is None:
-        return False, "Quote price is None", None
-    if not isinstance(price, (int, float)) or not math.isfinite(price) or price <= 0:
-        return False, f"Quote price {price} is non-positive or non-finite", None
-    actual_sym = getattr(quote, "symbol", "")
-    if actual_sym and expected_symbol:
-        clean_exp = expected_symbol.upper().replace(".NS", "").replace(".BO", "")
-        clean_act = actual_sym.upper().replace(".NS", "").replace(".BO", "")
-        if clean_exp != clean_act and expected_symbol.upper() != actual_sym.upper():
-            return False, f"Quote symbol mismatch: expected {expected_symbol}, got {actual_sym}", None
-    obs_ts = None
-    if getattr(quote, "source_timestamp", None):
-        obs_ts = quote.source_timestamp.isoformat()
-    return True, "Valid quote payload", obs_ts
+    if price is None or isinstance(price, bool) or not isinstance(price, (int, float)) or not math.isfinite(price) or price <= 0:
+        return {
+            "is_valid": False,
+            "payload_validity": "INVALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": f"Quote price {price!r} is missing, non-positive, or non-finite",
+            "observation_timestamp": None,
+        }
+
+    actual_sym = getattr(quote, "symbol", None)
+    if not isinstance(actual_sym, str) or not actual_sym.strip():
+        return {
+            "is_valid": False,
+            "payload_validity": "INVALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": "Quote instrument symbol is missing or empty",
+            "observation_timestamp": None,
+        }
+
+    if expected_symbol:
+        clean_exp = expected_symbol.upper().strip().replace(".NS", "").replace(".BO", "")
+        clean_act = actual_sym.upper().strip().replace(".NS", "").replace(".BO", "")
+        if clean_exp != clean_act and expected_symbol.upper().strip() != actual_sym.upper().strip():
+            return {
+                "is_valid": False,
+                "payload_validity": "INVALID",
+                "freshness_status": "UNVERIFIED",
+                "provenance_verified": False,
+                "reason": f"Quote symbol mismatch: expected {expected_symbol}, got {actual_sym}",
+                "observation_timestamp": None,
+            }
+
+    # Explicitly inspect source_timestamp ONLY (never substitute retrieval/receive_timestamp)
+    raw_source_ts = getattr(quote, "source_timestamp", None)
+    if raw_source_ts is None or (isinstance(raw_source_ts, str) and not raw_source_ts.strip()):
+        return {
+            "is_valid": True,
+            "payload_validity": "VALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": "Valid quote payload; source observation timestamp absent (freshness UNVERIFIED)",
+            "observation_timestamp": None,
+        }
+
+    obs_dt, ts_ok = _parse_strict_datetime(raw_source_ts)
+    if not ts_ok or obs_dt is None:
+        return {
+            "is_valid": False,
+            "payload_validity": "INVALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": f"Malformed source timestamp: {raw_source_ts!r}",
+            "observation_timestamp": None,
+        }
+
+    ref_now = reference_time or datetime.now(timezone.utc)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=timezone.utc)
+    else:
+        ref_now = ref_now.astimezone(timezone.utc)
+
+    if obs_dt > ref_now + timedelta(seconds=60):
+        return {
+            "is_valid": False,
+            "payload_validity": "INVALID",
+            "freshness_status": "UNVERIFIED",
+            "provenance_verified": False,
+            "reason": f"Future-dated source timestamp rejected: {obs_dt.isoformat()}",
+            "observation_timestamp": None,
+        }
+
+    age = ref_now - obs_dt
+    if age > timedelta(days=5):
+        freshness = "STALE"
+    elif age <= timedelta(days=1):
+        freshness = "FRESH"
+    else:
+        freshness = "WEEKEND_OR_MARKET_HOLIDAY"
+
+    return {
+        "is_valid": True,
+        "payload_validity": "VALID",
+        "freshness_status": freshness,
+        "provenance_verified": True,
+        "reason": "Valid quote payload with verified source timestamp",
+        "observation_timestamp": obs_dt.isoformat(),
+    }
+
+
+def validate_yahoo_quote_payload(quote: Any, expected_symbol: str) -> Tuple[bool, str, Optional[str]]:
+    """Validate that a retrieved Yahoo quote is nonempty, positive, finite, matches instrument, and has valid source timestamp."""
+    assessment = assess_yahoo_quote_payload(quote, expected_symbol)
+    return assessment["is_valid"], assessment["reason"], assessment["observation_timestamp"]
 
 
 def validate_tejhq_payload(data: Any) -> Tuple[bool, int, str, Optional[str]]:
@@ -842,108 +962,194 @@ def validate_tejhq_payload(data: Any) -> Tuple[bool, int, str, Optional[str]]:
     return True, 0, "All rows valid", latest_date
 
 
-def validate_twelve_data_payload(data: Any) -> Tuple[bool, int, str, Optional[str]]:
-    """Validate complete Twelve Data time series payload across all records."""
+def assess_twelve_data_payload(data: Any) -> Dict[str, Any]:
+    """Assess complete Twelve Data time series payload across all records requiring volume and parsed timestamps.
+
+    Separates complete OHLCV (`VALID`), legitimate missing/null volume (`INCOMPLETE_MISSING_VOLUME`),
+    and malformed/invalid payloads (`INVALID`). Never silently defaults missing/null volume to 0.
+    """
     if not isinstance(data, dict):
-        return False, 1, "Payload is not a dictionary", None
+        return {
+            "is_valid": False,
+            "status_label": "INVALID",
+            "malformed_count": 1,
+            "missing_volume_count": 0,
+            "reason": "Payload is not a dictionary",
+            "latest_date": None,
+        }
     if data.get("status") == "error" or "code" in data:
         msg = data.get("message", "API error returned")
-        return False, 1, f"Twelve Data error: {msg}", None
+        return {
+            "is_valid": False,
+            "status_label": "INVALID",
+            "malformed_count": 1,
+            "missing_volume_count": 0,
+            "reason": f"Twelve Data error: {msg}",
+            "latest_date": None,
+        }
     values = data.get("values")
     if not isinstance(values, list) or len(values) == 0:
-        return False, 1, "Empty or non-list values returned", None
+        return {
+            "is_valid": False,
+            "status_label": "INVALID",
+            "malformed_count": 1,
+            "missing_volume_count": 0,
+            "reason": "Empty or non-list values returned",
+            "latest_date": None,
+        }
 
-    required_keys = ["datetime", "open", "high", "low", "close"]
+    required_ohlc_keys = ["datetime", "open", "high", "low", "close"]
     malformed_count = 0
-    first_reason = ""
-    seen_dates = set()
-    prev_dt = None
-    latest_date = None
-    ordering_direction = None
+    other_malformed_count = 0
+    missing_volume_count = 0
+    first_other_reason = ""
+    first_missing_vol_reason = ""
+    seen_dts = set()
+    prev_dt: Optional[datetime] = None
+    ordering_direction: Optional[int] = None
 
     for idx, r in enumerate(values):
+        row_other_err = False
+        row_missing_vol = False
+
         if not isinstance(r, dict):
             malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} is not a dict"
-            continue
-        if not all(k in r for k in required_keys):
-            malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} missing required keys"
+            other_malformed_count += 1
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} is not a dict"
             continue
 
+        if not all(k in r for k in required_ohlc_keys):
+            malformed_count += 1
+            other_malformed_count += 1
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} missing required OHLC/datetime keys"
+            continue
+
+        # Parse and validate OHLC prices strictly
         try:
-            o, h, l, c = float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])
-            vol = float(r.get("volume", 0)) if r.get("volume") is not None else 0.0
+            raw_o, raw_h, raw_l, raw_c = r["open"], r["high"], r["low"], r["close"]
+            if any(isinstance(v, bool) or v is None or (isinstance(v, str) and not v.strip()) for v in (raw_o, raw_h, raw_l, raw_c)):
+                raise ValueError("Missing or boolean OHLC value")
+            o, h, l, c = float(raw_o), float(raw_h), float(raw_l), float(raw_c)
         except (ValueError, TypeError) as e:
             malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} non-numeric values: {e}"
+            other_malformed_count += 1
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} non-numeric OHLC values: {e}"
             continue
 
-        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c) and math.isfinite(vol)):
+        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c)):
+            row_other_err = True
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} non-finite OHLC price"
+        elif o <= 0 or h <= 0 or l <= 0 or c <= 0:
+            row_other_err = True
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} non-positive OHLC price"
+        elif not (l <= o <= h and l <= c <= h and h >= l):
+            row_other_err = True
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} violated OHLC invariants"
+
+        # Parse and validate timestamp strictly (no blind [:10] truncation)
+        curr_dt, dt_ok = _parse_strict_datetime(r.get("datetime"))
+        if not dt_ok or curr_dt is None:
+            row_other_err = True
+            if not first_other_reason:
+                first_other_reason = f"Record {idx} unparseable datetime '{r.get('datetime')}'"
+        else:
+            if curr_dt in seen_dts:
+                row_other_err = True
+                if not first_other_reason:
+                    first_other_reason = f"Record {idx} duplicate datetime '{r.get('datetime')}'"
+            else:
+                seen_dts.add(curr_dt)
+                if prev_dt is not None:
+                    diff_sec = (curr_dt - prev_dt).total_seconds()
+                    if diff_sec == 0:
+                        row_other_err = True
+                        if not first_other_reason:
+                            first_other_reason = f"Record {idx} duplicate datetime"
+                    else:
+                        curr_dir = 1 if diff_sec > 0 else -1
+                        if ordering_direction is None:
+                            ordering_direction = curr_dir
+                        elif curr_dir != ordering_direction:
+                            row_other_err = True
+                            if not first_other_reason:
+                                first_other_reason = f"Record {idx} non-monotonic datetime ordering"
+                prev_dt = curr_dt
+
+        # Strict volume validation (missing/None NEVER converted to 0)
+        if "volume" not in r or r["volume"] is None:
+            row_missing_vol = True
+            if not first_missing_vol_reason:
+                first_missing_vol_reason = f"Record {idx} missing or null volume (incomplete OHLCV)"
+        else:
+            raw_vol = r["volume"]
+            try:
+                if isinstance(raw_vol, bool) or (isinstance(raw_vol, str) and not raw_vol.strip()):
+                    raise ValueError(f"Invalid volume value {raw_vol!r}")
+                vol = float(raw_vol)
+                if not math.isfinite(vol) or vol < 0:
+                    row_other_err = True
+                    if not first_other_reason:
+                        first_other_reason = f"Record {idx} non-finite or negative volume ({raw_vol!r})"
+            except (ValueError, TypeError) as e:
+                row_other_err = True
+                if not first_other_reason:
+                    first_other_reason = f"Record {idx} malformed volume: {e}"
+
+        if row_other_err:
+            other_malformed_count += 1
+        if row_missing_vol:
+            missing_volume_count += 1
+        if row_other_err or row_missing_vol:
             malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} non-finite price or volume"
-            continue
 
-        if o <= 0 or h <= 0 or l <= 0 or c <= 0 or vol < 0:
-            malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} non-positive price or negative volume"
-            continue
+    latest_date = max(seen_dts).strftime("%Y-%m-%d") if seen_dts else None
 
-        if not (l <= o <= h and l <= c <= h and h >= l):
-            malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} violated OHLC invariants"
-            continue
+    if malformed_count == 0:
+        return {
+            "is_valid": True,
+            "status_label": "VALID",
+            "malformed_count": 0,
+            "missing_volume_count": 0,
+            "reason": "All records valid (complete OHLCV)",
+            "latest_date": latest_date,
+        }
+    if other_malformed_count == 0 and missing_volume_count > 0:
+        return {
+            "is_valid": False,
+            "status_label": "INCOMPLETE_MISSING_VOLUME",
+            "malformed_count": malformed_count,
+            "missing_volume_count": missing_volume_count,
+            "reason": first_missing_vol_reason,
+            "latest_date": latest_date,
+        }
+    return {
+        "is_valid": False,
+        "status_label": "INVALID",
+        "malformed_count": malformed_count,
+        "missing_volume_count": missing_volume_count,
+        "reason": first_other_reason or first_missing_vol_reason,
+        "latest_date": latest_date,
+    }
 
-        dt_str = str(r["datetime"])[:10]
-        try:
-            curr_dt = datetime.strptime(dt_str, "%Y-%m-%d").date()
-        except Exception:
-            malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} unparseable datetime '{r.get('datetime')}'"
-            continue
 
-        if curr_dt in seen_dates:
-            malformed_count += 1
-            if not first_reason:
-                first_reason = f"Record {idx} duplicate date '{dt_str}'"
-            continue
-        seen_dates.add(curr_dt)
-
-        if prev_dt is not None:
-            diff = (curr_dt - prev_dt).days
-            if diff == 0:
-                malformed_count += 1
-                if not first_reason:
-                    first_reason = f"Record {idx} duplicate date"
-                continue
-            curr_dir = 1 if diff > 0 else -1
-            if ordering_direction is None:
-                ordering_direction = curr_dir
-            elif curr_dir != ordering_direction:
-                malformed_count += 1
-                if not first_reason:
-                    first_reason = f"Record {idx} non-monotonic date ordering"
-                continue
-        prev_dt = curr_dt
-        if latest_date is None:
-            latest_date = dt_str
-
-    if malformed_count > 0:
-        return False, malformed_count, first_reason, latest_date
-    return True, 0, "All records valid", latest_date
+def validate_twelve_data_payload(data: Any) -> Tuple[bool, int, str, Optional[str]]:
+    """Validate complete Twelve Data time series payload across all records (requires volume)."""
+    res = assess_twelve_data_payload(data)
+    return res["is_valid"], res["malformed_count"], res["reason"], res["latest_date"]
 
 
 def validate_nse_bhavcopy_archive(raw_zip: bytes) -> Tuple[bool, int, int, str, Optional[str]]:
-    """Verify ZIP integrity, locate CSV, parse actual CSV, validate headers and all rows.
-    
-    A valid ZIP alone must not produce payload_validity=VALID.
+    """Verify ZIP integrity, locate CSV, parse actual CSV, validate headers, volume, timestamps, and all rows.
+
+    A valid ZIP alone must NEVER produce payload_validity=VALID.
+    Requires SYMBOL, SERIES, OPEN, HIGH, LOW, CLOSE, TOTTRDQTY, and TIMESTAMP.
+    Rejects missing/malformed timestamps, missing volume, and inconsistent session dates.
     Returns: (is_valid, record_count, malformed_count, reason, session_date)
     """
     if not raw_zip or not raw_zip.startswith(b"PK\x03\x04"):
@@ -971,17 +1177,17 @@ def validate_nse_bhavcopy_archive(raw_zip: bytes) -> Tuple[bool, int, int, str, 
 
     reader = csv.DictReader(io.StringIO(csv_text))
     fieldnames = [f.strip().upper() for f in (reader.fieldnames or [])]
-    required_cols = {"SYMBOL", "SERIES", "OPEN", "HIGH", "LOW", "CLOSE"}
+    required_cols = {"SYMBOL", "SERIES", "OPEN", "HIGH", "LOW", "CLOSE", "TOTTRDQTY", "TIMESTAMP"}
     if not required_cols.issubset(set(fieldnames)):
         return False, 0, 1, f"CSV missing required columns. Found: {fieldnames}", None
 
     record_count = 0
     malformed_count = 0
     first_reason = ""
-    session_date = None
+    seen_session_dates = set()
 
     for idx, row in enumerate(reader):
-        clean_row = {k.strip().upper(): v.strip() for k, v in row.items() if k}
+        clean_row = {k.strip().upper(): (v.strip() if v is not None else "") for k, v in row.items() if k}
         sym = clean_row.get("SYMBOL", "")
         series = clean_row.get("SERIES", "")
         if not sym or not series:
@@ -990,12 +1196,20 @@ def validate_nse_bhavcopy_archive(raw_zip: bytes) -> Tuple[bool, int, int, str, 
                 first_reason = f"Row {idx} missing SYMBOL or SERIES"
             continue
 
+        # Require explicit non-empty TOTTRDQTY (never default missing volume to 0)
+        vol_raw = clean_row.get("TOTTRDQTY", "")
+        if not vol_raw:
+            malformed_count += 1
+            if not first_reason:
+                first_reason = f"Row {idx} missing TOTTRDQTY volume"
+            continue
+
         try:
             o = float(clean_row["OPEN"])
             h = float(clean_row["HIGH"])
             l = float(clean_row["LOW"])
             c = float(clean_row["CLOSE"])
-            vol = float(clean_row.get("TOTTRDQTY", 0))
+            vol = float(vol_raw)
         except (ValueError, KeyError) as e:
             malformed_count += 1
             if not first_reason:
@@ -1021,19 +1235,40 @@ def validate_nse_bhavcopy_archive(raw_zip: bytes) -> Tuple[bool, int, int, str, 
             continue
 
         ts_col = clean_row.get("TIMESTAMP", "")
-        if ts_col and session_date is None:
-            try:
-                dt = datetime.strptime(ts_col[:11].strip(), "%d-%b-%Y")
-                session_date = dt.strftime("%Y-%m-%d")
-            except Exception:
-                pass
+        if not ts_col:
+            malformed_count += 1
+            if not first_reason:
+                first_reason = f"Row {idx} missing TIMESTAMP"
+            continue
 
+        try:
+            dt = datetime.strptime(ts_col, "%d-%b-%Y")
+            row_date = dt.strftime("%Y-%m-%d")
+        except Exception:
+            malformed_count += 1
+            if not first_reason:
+                first_reason = f"Row {idx} malformed TIMESTAMP '{ts_col}'"
+            continue
+
+        seen_session_dates.add(row_date)
         record_count += 1
 
+    if len(seen_session_dates) > 1:
+        malformed_count += 1
+        if not first_reason:
+            first_reason = f"Inconsistent/mixed session dates in archive: {sorted(seen_session_dates)}"
+        session_date = None
+    elif len(seen_session_dates) == 1:
+        session_date = next(iter(seen_session_dates))
+    else:
+        session_date = None
+
     if malformed_count > 0:
-        return False, record_count, malformed_count, f"{malformed_count} malformed rows: {first_reason}", session_date
+        return False, record_count, malformed_count, f"{malformed_count} malformed issue(s): {first_reason}", session_date
     if record_count == 0:
         return False, 0, 1, "Zero records parsed from CSV", None
+    if session_date is None:
+        return False, record_count, 1, "Session date could not be independently established", None
 
     return True, record_count, 0, "Valid Bhavcopy CSV", session_date
 
@@ -1069,6 +1304,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             reachability_status="NOT_CHECKED",
             payload_validity="NOT_CHECKED",
             data_availability="UNAVAILABLE",
+            freshness_status="UNAVAILABLE",
+            provenance_status="UNVERIFIED",
             latency_ms=None,
             last_checked_utc=now_iso,
             market_session_date=None,
@@ -1084,41 +1321,52 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
     yf_reachable = False
     yf_valid_status = "NOT_CHECKED"
     yf_avail_status = "NOT_VERIFIED"
+    yf_freshness = "UNVERIFIED"
+    yf_provenance = "UNVERIFIED"
     yf_session_date = None
     elapsed_yf = 0.0
 
     try:
         prov = get_data_provider("yfinance")
         yf_reachable = prov.check_health()
-        elapsed_yf = (time.time() - t0) * 1000
 
         if yf_reachable:
             # Perform actual market-data retrieval with explicitly selected test instrument ^NSEI
             test_sym = "^NSEI"
             try:
                 quote = prov.get_latest_quote(test_sym, "NSE")
-                is_valid, reason, obs_ts = validate_yahoo_quote_payload(quote, test_sym)
-                if is_valid:
-                    yf_valid_status = "VALID"
+                elapsed_yf = (time.time() - t0) * 1000
+                assessment = assess_yahoo_quote_payload(quote, test_sym)
+                yf_valid_status = assessment["payload_validity"]
+                yf_freshness = assessment["freshness_status"]
+                yf_provenance = "VERIFIED" if assessment["provenance_verified"] else "UNVERIFIED"
+                if assessment["is_valid"]:
                     yf_avail_status = "AVAILABLE"
-                    if obs_ts:
-                        yf_session_date = obs_ts[:10]
+                    if assessment["observation_timestamp"]:
+                        yf_session_date = assessment["observation_timestamp"][:10]
                 else:
-                    yf_valid_status = "INVALID"
                     yf_avail_status = "UNAVAILABLE"
             except Exception as q_err:
+                elapsed_yf = (time.time() - t0) * 1000
                 logger.warning(f"Yahoo quote retrieval failed: {q_err}")
                 yf_valid_status = "INVALID"
                 yf_avail_status = "UNAVAILABLE"
+                yf_freshness = "UNVERIFIED"
+                yf_provenance = "UNVERIFIED"
         else:
+            elapsed_yf = (time.time() - t0) * 1000
             yf_valid_status = "NOT_CHECKED"
             yf_avail_status = "UNAVAILABLE"
+            yf_freshness = "UNVERIFIED"
+            yf_provenance = "UNVERIFIED"
     except Exception as exc:
         logger.warning(f"Yahoo telemetry diagnostic error: {exc}")
         elapsed_yf = (time.time() - t0) * 1000
         yf_reachable = False
         yf_valid_status = "NOT_CHECKED"
         yf_avail_status = "UNAVAILABLE"
+        yf_freshness = "UNVERIFIED"
+        yf_provenance = "UNVERIFIED"
 
     telemetry.append(
         ProviderTelemetryItem(
@@ -1130,6 +1378,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             reachability_status="REACHABLE" if yf_reachable else "UNREACHABLE",
             payload_validity=yf_valid_status,
             data_availability=yf_avail_status,
+            freshness_status=yf_freshness,
+            provenance_status=yf_provenance,
             latency_ms=round(elapsed_yf, 1),
             last_checked_utc=now_iso,
             market_session_date=yf_session_date,
@@ -1145,12 +1395,14 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
     tejhq_reachable = False
     tejhq_valid_status = "NOT_CHECKED"
     tejhq_avail_status = "UNAVAILABLE"
+    tejhq_freshness = "UNVERIFIED"
+    tejhq_provenance = "UNVERIFIED"
     tejhq_session_date = None
     elapsed_tej = 0.0
     try:
         req = urllib.request.Request(
             "https://api.tejhq.dev/v1/ohlcv/nse/RELIANCE?from=2024-01-01&to=2024-01-15",
-            headers={"User-Agent": "ECHO-Intelligence/13.2.2"},
+            headers={"User-Agent": "ECHO-Intelligence/13.2.3"},
         )
         with urllib.request.urlopen(req, timeout=5) as resp:
             raw_body = resp.read()
@@ -1161,10 +1413,14 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             if is_valid:
                 tejhq_valid_status = "VALID"
                 tejhq_avail_status = "AVAILABLE"
+                tejhq_freshness = "END_OF_DAY"
+                tejhq_provenance = "VERIFIED"
                 tejhq_session_date = session_date
             else:
                 tejhq_valid_status = "INVALID"
                 tejhq_avail_status = "UNAVAILABLE"
+                tejhq_freshness = "UNVERIFIED"
+                tejhq_provenance = "UNVERIFIED"
     except Exception as e:
         elapsed_tej = (time.time() - t0) * 1000
         tejhq_reachable = False
@@ -1181,6 +1437,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             reachability_status="REACHABLE" if tejhq_reachable else "TIMEOUT_OR_ERROR",
             payload_validity=tejhq_valid_status,
             data_availability=tejhq_avail_status,
+            freshness_status=tejhq_freshness,
+            provenance_status=tejhq_provenance,
             latency_ms=round(elapsed_tej, 1),
             last_checked_utc=now_iso,
             market_session_date=tejhq_session_date,
@@ -1196,26 +1454,36 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
     td_reachable = False
     td_valid_status = "NOT_CHECKED"
     td_avail_status = "UNAVAILABLE"
+    td_freshness = "UNVERIFIED"
+    td_provenance = "UNVERIFIED"
     td_session_date = None
     elapsed_td = 0.0
     try:
         req = urllib.request.Request(
             "https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5&apikey=demo",
-            headers={"User-Agent": "ECHO-Intelligence/13.2.2"},
+            headers={"User-Agent": "ECHO-Intelligence/13.2.3"},
         )
         with urllib.request.urlopen(req, timeout=5) as resp:
             raw_body = resp.read()
             elapsed_td = (time.time() - t0) * 1000
             td_reachable = (resp.status == 200)
             data = json.loads(raw_body.decode("utf-8"))
-            is_valid, malformed_cnt, reason, session_date = validate_twelve_data_payload(data)
-            if is_valid:
-                td_valid_status = "VALID"
+            td_res = assess_twelve_data_payload(data)
+            td_valid_status = td_res["status_label"]
+            if td_res["status_label"] == "VALID":
                 td_avail_status = "AVAILABLE"
-                td_session_date = session_date
+                td_freshness = "DELAYED"
+                td_provenance = "VERIFIED"
+                td_session_date = td_res["latest_date"]
+            elif td_res["status_label"] == "INCOMPLETE_MISSING_VOLUME":
+                td_avail_status = "PARTIAL_NO_VOLUME"
+                td_freshness = "DELAYED"
+                td_provenance = "PARTIAL"
+                td_session_date = td_res["latest_date"]
             else:
-                td_valid_status = "INVALID"
                 td_avail_status = "UNAVAILABLE"
+                td_freshness = "UNVERIFIED"
+                td_provenance = "UNVERIFIED"
     except Exception as e:
         elapsed_td = (time.time() - t0) * 1000
         td_reachable = False
@@ -1232,6 +1500,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             reachability_status="REACHABLE" if td_reachable else "ERROR",
             payload_validity=td_valid_status,
             data_availability=td_avail_status,
+            freshness_status=td_freshness,
+            provenance_status=td_provenance,
             latency_ms=round(elapsed_td, 1),
             last_checked_utc=now_iso,
             market_session_date=td_session_date,
@@ -1247,6 +1517,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
     nse_reachable = False
     nse_valid_status = "NOT_CHECKED"
     nse_avail_status = "UNAVAILABLE"
+    nse_freshness = "UNVERIFIED"
+    nse_provenance = "UNVERIFIED"
     nse_session_date = None
     elapsed_nse = 0.0
     try:
@@ -1259,13 +1531,18 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             elapsed_nse = (time.time() - t0) * 1000
             nse_reachable = (resp.status == 200)
             is_valid, rec_cnt, malformed_cnt, reason, session_date = validate_nse_bhavcopy_archive(raw_body)
-            if is_valid:
+            if is_valid and session_date is not None:
                 nse_valid_status = "VALID"
                 nse_avail_status = "AVAILABLE"
-                nse_session_date = session_date or "2024-01-01"
+                nse_freshness = "END_OF_DAY"
+                nse_provenance = "VERIFIED"
+                nse_session_date = session_date
             else:
                 nse_valid_status = "INVALID"
                 nse_avail_status = "UNAVAILABLE"
+                nse_freshness = "UNVERIFIED"
+                nse_provenance = "UNVERIFIED"
+                nse_session_date = session_date
     except Exception as e:
         elapsed_nse = (time.time() - t0) * 1000
         nse_reachable = False
@@ -1282,6 +1559,8 @@ def get_providers_telemetry() -> List[ProviderTelemetryItem]:
             reachability_status="REACHABLE" if nse_reachable else "ERROR",
             payload_validity=nse_valid_status,
             data_availability=nse_avail_status,
+            freshness_status=nse_freshness,
+            provenance_status=nse_provenance,
             latency_ms=round(elapsed_nse, 1),
             last_checked_utc=now_iso,
             market_session_date=nse_session_date,

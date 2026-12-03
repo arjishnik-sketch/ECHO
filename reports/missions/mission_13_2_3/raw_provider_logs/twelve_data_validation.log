@@ -1,0 +1,4 @@
+=== TWELVE DATA VALIDATION 2026-12-03T13:29:20.230175+00:00 ===
+[TWELVE DATA DEMO TS] AAPL: 5 bars, status=VALID in 299.5ms
+[TWELVE DATA DEMO QUOTE] AAPL: Close=350.95001, status=VALID in 419.2ms
+[TWELVE DATA ERROR TEST OK] HTTP 401: The 'demo' API key is only used for initial familiarity. To become a full user, you can request your own API key at https://twelvedata.com/pricing. It is absolutely free, and it’s yours for a lifetime. It only takes 10 seconds to obtain your own API key! in 320.4ms

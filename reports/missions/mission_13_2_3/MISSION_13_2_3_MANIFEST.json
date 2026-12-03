@@ -1,0 +1,218 @@
+{
+  "mission": "13.2.3",
+  "description": "Provider Payload Completeness & Evidence-Accurate Acceptance",
+  "timestamp_utc": "2026-12-03T13:37:22.087059+00:00",
+  "total_payload_files": 42,
+  "files": [
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_BASELINE_REPORT.md",
+      "sha256": "708625ea2607eebb2cb4438a7371358e6bf867bf86a616aedf90bfa91ef281a0",
+      "size_bytes": 2487
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_FINDINGS_REGISTER.md",
+      "sha256": "d92dea37b2e5b71262c441e6e63705d13952fc87aa7a0a9246c4554c5436ea0a",
+      "size_bytes": 3201
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_TWELVE_DATA_REMEDIATION_REPORT.md",
+      "sha256": "4589d2d53f1baeff9656bace40fc9c2ae777902e4f9ee3c62a25323c7763efb1",
+      "size_bytes": 2932
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_NSE_VALIDATION_REPORT.md",
+      "sha256": "99b66201b68cef4be485621f48290243f0e6f67db92b6f43674bf8e7eed24357",
+      "size_bytes": 2380
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_YAHOO_PROVENANCE_FRESHNESS_REPORT.md",
+      "sha256": "06a1a5c8494fda0b177477547f0806005e5676929dfc7be3d78d9e3b256ca4e3",
+      "size_bytes": 3011
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_PROVIDER_VALIDATION_RECONCILIATION_REPORT.md",
+      "sha256": "96fbee997fb2327722cd908cb9aa758944bb159e447ebbadd8c0a2530f9fb6c5",
+      "size_bytes": 2984
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_FRONTEND_COMPONENT_TEST_REPORT.md",
+      "sha256": "8a1c1201a8d9ad6ea9e5c3e5ce395713c7d76257ef4906912936bef2618dc68d",
+      "size_bytes": 3040
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_RESIDUAL_RISK_REPORT.md",
+      "sha256": "9ca36eadcc8ecc22a0dcef993a34d4b98a8e5026262419d53bfe7b6aa2f0a828",
+      "size_bytes": 1969
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/MISSION_13_2_3_FINAL_ACCEPTANCE_REPORT.md",
+      "sha256": "eec08063514a0b27babdaa646d6b481aba071248241e1f8c99aafb89c3179211",
+      "size_bytes": 3590
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/HARNESS_RUN_OUTPUT.txt",
+      "sha256": "0eabe5a0087af7dcc352a51487776173bbccda666d65397ec6d5ac0e44b85909",
+      "size_bytes": 2642
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/PROVIDER_REPORT_TABLE.md",
+      "sha256": "d8aa46cc3d58cd42f758116a49eb4d32d3bff6871507ded9a1f17149aa056fab",
+      "size_bytes": 965
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/PROVIDER_TEST_SUMMARY.json",
+      "sha256": "75a576fb243e11a7e07cb373358d9687f89139a4b52ba155d87d0e53ea3f48f2",
+      "size_bytes": 58983
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/finnhub_validation.log",
+      "sha256": "4c5bdea11d151218e189900f40f4cee9761595227cfcd63ac76ec4daefa5cc4a",
+      "size_bytes": 125
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/nse_official_reports_validation.log",
+      "sha256": "44dfe632433b2900ea354b289e0b1cc4668ff148bb0dcd6e48850d6f1c218c30",
+      "size_bytes": 170
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/stooq_validation.log",
+      "sha256": "d9f31314d7bb5597aa3c6d04bf12773f91efe79e605b04cbcf486d68ca0fb6c2",
+      "size_bytes": 132
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/tejhq_validation.log",
+      "sha256": "b80293624babfc46a7e3e7c088f579b89be3b1259362012d54516e0e52f2fb22",
+      "size_bytes": 375
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/twelve_data_validation.log",
+      "sha256": "c2e9f7e477b19d6d35d915f526cc07eae1fb2dc120cec62910c617cf9da1a623",
+      "size_bytes": 506
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/raw_provider_logs/yahoo_finance_validation.log",
+      "sha256": "e9066524b3baf3a358cee4751b79345e9e29dc75f70f67697f5f1614b24eac63",
+      "size_bytes": 1828
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/TARGETED_BACKEND_TESTS.txt",
+      "sha256": "feb0b8fd75ef063e77575f6650f18b1484bb5d14808f6e2d5a8a6ca8efdfc809",
+      "size_bytes": 3430
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FULL_BACKEND_TEST_OUTPUT.txt",
+      "sha256": "34b992c6894fc571878603366e1a8a7a4391963475e841b50d153fcadbc77773",
+      "size_bytes": 16984
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_COMPONENT_TEST_OUTPUT.txt",
+      "sha256": "924bed4e286ef4d3ba1769a27cbecb800e2852290dc70ba96c1d18f4f7144a0b",
+      "size_bytes": 2410
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_STATE_MACHINE_TEST_OUTPUT.txt",
+      "sha256": "37c327f5a637b4216a24ec541c074a0a46afbe418854aced5c15e5d86916c295",
+      "size_bytes": 1732
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_TEST_OUTPUT.txt",
+      "sha256": "3ae71824bf7e52ada9d48d316a5b82137e62a0307ffb12908a8a65cd7370d9c0",
+      "size_bytes": 2069
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_DATA_AUDIT_OUTPUT.txt",
+      "sha256": "1edcf1ca89dbd474697557b8850964ce96f06015704858b606749c10db5c188d",
+      "size_bytes": 4504
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_LINT_OUTPUT.txt",
+      "sha256": "ea0b5787c3ddc6d2007314ef8a2fc7dd1c13003ad1c8e864963ffcdcd7eb6964",
+      "size_bytes": 146
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_TYPECHECK_OUTPUT.txt",
+      "sha256": "ab319d113622f1a02d8ce9235eb665ff9431eb472cbc62788d98d064085b70cf",
+      "size_bytes": 100
+    },
+    {
+      "path": "reports/missions/mission_13_2_3/FRONTEND_BUILD_OUTPUT.txt",
+      "sha256": "72e83ce737d979c516eb8122260ea1fe82b37dd2a0829925ae91da8dd3e0db2d",
+      "size_bytes": 3474
+    },
+    {
+      "path": "backend/app/schemas/candle.py",
+      "sha256": "1829c1ade1b5b7624ebe6a2e13022315fc802e55f0fdc7b1e1f4fb430a4d06b5",
+      "size_bytes": 4187
+    },
+    {
+      "path": "backend/app/providers/yfinance_provider.py",
+      "sha256": "aebb24adc60f23db6e27d3eb86f7e3cecaeb38c9610092af701521a19e755402",
+      "size_bytes": 13516
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/market_data.py",
+      "sha256": "21d4ad0d9db4493b927e27dbbc90a34cd84ed320a39898dae0c03adfbe6e41a9",
+      "size_bytes": 66926
+    },
+    {
+      "path": "backend/scripts/test_market_data_providers.py",
+      "sha256": "6c3620b08e695539a34bb9beebf97b023ed336ada75e44af482c29cf30340482",
+      "size_bytes": 71003
+    },
+    {
+      "path": "backend/scripts/package_mission_13_2_3.py",
+      "sha256": "217a4480e8e44d58ae9293dd14a04f5b41d8d3e266333749cbcaa987003fcbdd",
+      "size_bytes": 10748
+    },
+    {
+      "path": "backend/tests/test_provider_telemetry_validation.py",
+      "sha256": "eea050c5a138b9d3086b32e9d28c9d0859b9ed822b3448e445594277eb4437f6",
+      "size_bytes": 27981
+    },
+    {
+      "path": "backend/tests/test_provider_report_semantics.py",
+      "sha256": "ac721940068acb203ce979b6a190ec0b790c20348846db19acf07c97c4fb95e3",
+      "size_bytes": 10329
+    },
+    {
+      "path": "backend/tests/test_provider_qualification.py",
+      "sha256": "23e52d46693dfa9641b76717e2115b96581cc9240db1acd9e5d8cb52dfa42a87",
+      "size_bytes": 7230
+    },
+    {
+      "path": "backend/tests/test_portfolio_var_deterministic.py",
+      "sha256": "56f2cf6eda21ad17183a315f091d10dcb358354311909e775d1e06207d6baa66",
+      "size_bytes": 22211
+    },
+    {
+      "path": "backend/tests/test_market_regime_and_vix_freshness.py",
+      "sha256": "65c601d0559dceda0cc0ca944bfe2cb7ce88739b61d2e3d8bdd279650345aadd",
+      "size_bytes": 7488
+    },
+    {
+      "path": "backend/tests/test_mission_13_1_endpoints.py",
+      "sha256": "92d2522f2324120310a20caff16074b97bbd2b2fb193ff7e898d38d80ca1c131",
+      "size_bytes": 10211
+    },
+    {
+      "path": "apps/web/lib/api.ts",
+      "sha256": "af3019ed7ddcfe73e54488ccf76ab9b0150dd1235d9cb87a079016db9db1d5ff",
+      "size_bytes": 56114
+    },
+    {
+      "path": "apps/web/tests/actual_components.test.tsx",
+      "sha256": "4fc7b9214369937df170d7cb2f31a7d75803685a68ecd8c1ae431b3b36aba66e",
+      "size_bytes": 16959
+    },
+    {
+      "path": "apps/web/tests/freshness_state_machine.test.mjs",
+      "sha256": "b42758ffc4a8b3b931571c464461e7bf3480ddf4110b284e1ae20f2867f713ea",
+      "size_bytes": 10715
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "93cba2c4d2bd6e0ab31052e4213cfa99df5392f4b0e1b8f88ac03fd7fc533636",
+      "size_bytes": 1203
+    }
+  ]
+}

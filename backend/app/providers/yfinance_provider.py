@@ -226,7 +226,8 @@ class YahooFinanceProvider(BaseMarketDataProvider):
             price = None
             prev_close = None
             vol = None
-            
+            source_ts: Optional[datetime] = None
+
             if fast:
                 price = getattr(fast, "last_price", None)
                 prev_close = getattr(fast, "previous_close", None)
@@ -238,6 +239,15 @@ class YahooFinanceProvider(BaseMarketDataProvider):
                     price = float(df["Close"].iloc[-1])
                     prev_close = float(df["Close"].iloc[-2]) if len(df) > 1 else price
                     vol = int(df["Volume"].iloc[-1])
+                    last_idx = df.index[-1]
+                    if isinstance(last_idx, pd.Timestamp):
+                        source_ts = (
+                            last_idx.tz_localize("UTC").to_pydatetime()
+                            if last_idx.tzinfo is None
+                            else last_idx.tz_convert("UTC").to_pydatetime()
+                        )
+                    else:
+                        source_ts = pd.to_datetime(last_idx, utc=True).to_pydatetime()
 
             if price is None:
                 return None
@@ -253,14 +263,14 @@ class YahooFinanceProvider(BaseMarketDataProvider):
                 change=round(float(change), 4),
                 percent_change=round(float(percent_change), 4),
                 volume=int(vol) if vol else None,
-                timestamp=recv_now,
+                timestamp=source_ts if source_ts else recv_now,
                 is_delayed=True,
                 delay_minutes=15,
                 data_provider="yfinance",
                 provider="yfinance",
                 exchange=exchange,
                 instrument=symbol,
-                source_timestamp=recv_now - timedelta(minutes=15),
+                source_timestamp=source_ts,
                 receive_timestamp=recv_now,
                 feed_mode=FeedStatus.DELAYED,
             )

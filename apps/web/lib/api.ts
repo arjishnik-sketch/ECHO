@@ -1697,6 +1697,8 @@ export interface ProviderTelemetryItem {
   reachability_status: string;
   payload_validity: string;
   data_availability: string;
+  freshness_status?: string;
+  provenance_status?: string;
   latency_ms: number | null;
   last_checked_utc: string;
   market_session_date?: string | null;

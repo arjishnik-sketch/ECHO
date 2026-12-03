@@ -42,8 +42,16 @@ PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-LOGS_DIR = os.path.join(PROJECT_ROOT, "reports", "missions", "mission_13_2_1", "MISSION_13_2_1_RAW_TEST_OUTPUTS")
+LOGS_DIR = os.environ.get(
+    "ECHO_PROVIDER_LOGS_DIR",
+    os.path.join(PROJECT_ROOT, "reports", "missions", "mission_13_2_3", "raw_provider_logs"),
+)
 os.makedirs(LOGS_DIR, exist_ok=True)
+
+from backend.app.api.v1.endpoints.market_data import (
+    _parse_strict_datetime,
+    assess_twelve_data_payload,
+)
 
 INDIAN_TEST_INSTRUMENTS = [
     ("RELIANCE", "NSE", "RELIANCE.NS"),
@@ -94,39 +102,75 @@ def record_result(
     market_data_timestamp_utc: Optional[str] = None,
     error_message: Optional[str] = None,
     notes: str = "",
+    payload_status: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Record multi-dimensional evaluation results with strict conjunct pass calculation.
-    
-    Applicability vs Validity:
-    - If a dimension is NOT applicable (e.g. HTTP status for library calls, OHLC for quotes),
-      its validity is recorded as None (NOT True) so that NOT_APPLICABLE is never represented
-      as a fabricated boolean success.
-    - An applicable dimension MUST have validity == True.
-    """
+    """Record multi-dimensional evaluation separating execution pass, payload validation, auth, reachability, freshness, provenance, and blocks."""
     http_ok = (http_status_valid is True) if http_status_applicable else True
     content_ok = (content_type_valid is True) if content_type_applicable else True
     ohlc_ok = (ohlc_valid is True) if ohlc_applicable else True
     timestamp_ok = (timestamp_valid is True) if timestamp_applicable else True
 
-    overall_test_passed = (
-        transport_reachable
-        and http_ok
-        and content_ok
-        and schema_valid
-        and records_valid
-        and ohlc_ok
-        and timestamp_ok
-        and provenance_valid
-        and error_message is None
-        and authentication_status not in ("AUTH_REQUIRED", "BLOCKED (ANTI_BOT_GATED)")
+    is_error_handling = endpoint_category == "error_handling"
+    blocked_by_upstream_controls = "BLOCKED" in authentication_status or "ANTI_BOT" in authentication_status
+    auth_denied = authentication_status in ("AUTH_REQUIRED", "BLOCKED (ANTI_BOT_GATED)")
+
+    if authentication_status.startswith("NOT_APPLICABLE"):
+        authentication_successful: Optional[bool] = None
+    elif authentication_status in ("DEMO_ONLY", "AUTH_REQUIRED") or blocked_by_upstream_controls:
+        authentication_successful = False
+    else:
+        authentication_successful = True
+
+    freshness_verified = freshness_status not in (
+        "UNVERIFIED",
+        "UNVERIFIED_DELAY",
+        "UNAVAILABLE",
+        "NOT_APPLICABLE",
     )
+    provenance_verified = bool(provenance_valid)
+
+    # Market-data payload validation applies ONLY to actual market-data test cases, never error-handling tests.
+    if is_error_handling:
+        market_data_payload_validated = False
+        payload_incomplete_or_invalid = False
+        test_execution_passed = (
+            transport_reachable
+            and http_ok
+            and content_ok
+            and schema_valid
+            and error_message is None
+        )
+    else:
+        market_data_payload_validated = bool(
+            transport_reachable
+            and http_ok
+            and content_ok
+            and schema_valid
+            and records_valid
+            and ohlc_ok
+            and timestamp_ok
+            and error_message is None
+            and not auth_denied
+        )
+        payload_incomplete_or_invalid = not market_data_payload_validated
+        test_execution_passed = market_data_payload_validated
+
+    if payload_status is None:
+        if is_error_handling:
+            payload_status = "EXPECTED_ERROR_HANDLING"
+        elif market_data_payload_validated:
+            payload_status = "VALID"
+        else:
+            payload_status = "INVALID_OR_UNAVAILABLE"
 
     entry = {
         "provider": provider,
         "endpoint_category": endpoint_category,
+        "test_case_type": "ERROR_HANDLING" if is_error_handling else "MARKET_DATA",
         "instrument": instrument,
         "transport_type": transport_type,
         "transport_reachable": transport_reachable,
+        "provider_reachable": transport_reachable,
         "http_status_applicable": http_status_applicable,
         "http_status": http_status,
         "http_status_valid": http_status_valid,
@@ -141,13 +185,22 @@ def record_result(
         "timestamp_applicable": timestamp_applicable,
         "timestamp_valid": timestamp_valid,
         "provenance_valid": provenance_valid,
+        "provenance_verified": provenance_verified,
         "freshness_status": freshness_status,
+        "freshness_verified": freshness_verified,
         "authentication_status": authentication_status,
+        "authentication_successful": authentication_successful,
+        "blocked_by_upstream_controls": blocked_by_upstream_controls,
+        "expected_error_handling_case": is_error_handling,
+        "market_data_payload_validated": market_data_payload_validated,
+        "payload_incomplete_or_invalid": payload_incomplete_or_invalid,
+        "payload_status": payload_status,
+        "test_execution_passed": test_execution_passed,
+        "overall_test_passed": test_execution_passed,
         "latency_ms": round(latency_ms, 2),
         "response_size_bytes": response_size_bytes,
         "retrieval_timestamp_utc": retrieval_timestamp_utc,
         "market_data_timestamp_utc": market_data_timestamp_utc,
-        "overall_test_passed": overall_test_passed,
         "error_message": error_message,
         "notes": notes,
     }
@@ -201,8 +254,8 @@ def test_yahoo_finance():
                     ohlc_valid=None,  # Quote lacks Open/High/Low
                     timestamp_applicable=False,
                     timestamp_valid=None,  # fast_info lacks explicit market timestamp
-                    provenance_valid=True,
-                    freshness_status="UNVERIFIED_DELAY",  # No proof of 15m without timestamp
+                    provenance_valid=False,
+                    freshness_status="UNVERIFIED",  # fast_info lacks source observation timestamp
                     authentication_status="NOT_APPLICABLE",
                     latency_ms=elapsed,
                     response_size_bytes=None,  # Do not invent byte count for library call
@@ -552,45 +605,69 @@ def test_nse_official_bhavcopy():
                     rows = list(reader)
 
                 required_headers = ["SYMBOL", "SERIES", "OPEN", "HIGH", "LOW", "CLOSE", "TOTTRDQTY", "TIMESTAMP"]
-                schema_valid = all(h in rows[0] for h in required_headers)
+                fieldnames_clean = {k.strip().upper() for k in (reader.fieldnames or [])}
+                schema_valid = len(rows) > 0 and all(h in fieldnames_clean for h in required_headers)
 
                 # 4. Complete row-level numerical validation across all rows in CSV
                 invalid_rows = []
                 all_ohlc_valid = True
                 all_ts_valid = True
+                seen_session_dates = set()
                 latest_market_ts = None
 
                 for idx, r in enumerate(rows):
+                    clean_r = {k.strip().upper(): (v.strip() if v is not None else "") for k, v in r.items() if k}
+                    vol_raw = clean_r.get("TOTTRDQTY", "")
+                    if not vol_raw:
+                        invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): missing TOTTRDQTY volume")
+                        all_ohlc_valid = False
+                        continue
                     try:
-                        o, h, l, c = float(r["OPEN"]), float(r["HIGH"]), float(r["LOW"]), float(r["CLOSE"])
-                        vol = int(r["TOTTRDQTY"])
-                        ts_str = r.get("TIMESTAMP", "").strip()
+                        o, h, l, c = float(clean_r["OPEN"]), float(clean_r["HIGH"]), float(clean_r["LOW"]), float(clean_r["CLOSE"])
+                        vol = float(vol_raw)
+                        ts_str = clean_r.get("TIMESTAMP", "")
 
-                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c)):
-                            invalid_rows.append(f"Row {idx} ({r.get('SYMBOL')}): non-finite price")
+                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c) and math.isfinite(vol)):
+                            invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): non-finite OHLCV")
                             all_ohlc_valid = False
                             continue
 
                         if not (o > 0 and h > 0 and l > 0 and c > 0 and vol >= 0):
-                            invalid_rows.append(f"Row {idx} ({r.get('SYMBOL')}): non-positive price or negative volume")
+                            invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): non-positive price or negative volume")
                             all_ohlc_valid = False
                             continue
 
                         if not (h >= o and h >= c and l <= o and l <= c and h >= l):
-                            invalid_rows.append(f"Row {idx} ({r.get('SYMBOL')}): violated OHLC invariants")
+                            invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): violated OHLC invariants")
                             all_ohlc_valid = False
+                            continue
+
+                        if not ts_str:
+                            invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): missing TIMESTAMP")
+                            all_ts_valid = False
                             continue
 
                         try:
                             parsed_dt = datetime.strptime(ts_str, "%d-%b-%Y")
-                            latest_market_ts = parsed_dt.strftime("%Y-%m-%d")
+                            row_date = parsed_dt.strftime("%Y-%m-%d")
+                            seen_session_dates.add(row_date)
                         except Exception:
-                            invalid_rows.append(f"Row {idx} ({r.get('SYMBOL')}): unparseable date '{ts_str}'")
+                            invalid_rows.append(f"Row {idx} ({clean_r.get('SYMBOL')}): unparseable date '{ts_str}'")
                             all_ts_valid = False
 
                     except (ValueError, KeyError) as row_err:
                         invalid_rows.append(f"Row {idx}: parse error: {row_err}")
                         all_ohlc_valid = False
+
+                if len(seen_session_dates) > 1:
+                    invalid_rows.append(f"Mixed session dates in archive: {sorted(seen_session_dates)}")
+                    all_ts_valid = False
+                    latest_market_ts = None
+                elif len(seen_session_dates) == 1:
+                    latest_market_ts = next(iter(seen_session_dates))
+                else:
+                    all_ts_valid = False
+                    latest_market_ts = None
 
                 has_invalid = len(invalid_rows) > 0
                 reliance_row = next((r for r in rows if r.get("SYMBOL") == "RELIANCE" and r.get("SERIES") == "EQ"), None)
@@ -672,39 +749,18 @@ def test_twelve_data():
         recv_utc = datetime.now(timezone.utc).isoformat()
         url_ts = "https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5&apikey=demo"
         try:
-            req = urllib.request.Request(url_ts, headers={"User-Agent": "ECHO-Intelligence/13.2.1"})
+            req = urllib.request.Request(url_ts, headers={"User-Agent": "ECHO-Intelligence/13.2.3"})
             with urllib.request.urlopen(req, timeout=10) as resp:
                 raw = resp.read()
                 elapsed = (time.time() - t0) * 1000
                 content_type = resp.headers.get("Content-Type", "")
                 data = json.loads(raw.decode("utf-8"))
 
-                # Check error object
-                is_error = data.get("status") == "error" or "code" in data
+                td_res = assess_twelve_data_payload(data)
                 values = data.get("values", [])
-
-                schema_valid = (not is_error) and isinstance(values, list) and len(values) > 0 and "close" in values[0]
-                ohlc_valid = True
-                ts_valid = True
-                latest_ts = None
-
-                for v in values:
-                    try:
-                        o, h, l, c = float(v["open"]), float(v["high"]), float(v["low"]), float(v["close"])
-                        vol = int(v.get("volume", 0))
-                        if not (math.isfinite(o) and math.isfinite(h) and math.isfinite(l) and math.isfinite(c)):
-                            ohlc_valid = False
-                        if not (o > 0 and h > 0 and l > 0 and c > 0 and vol >= 0):
-                            ohlc_valid = False
-                        if not (h >= o and h >= c and l <= o and l <= c and h >= l):
-                            ohlc_valid = False
-                        dt_str = v.get("datetime")
-                        if not dt_str or len(dt_str) < 10:
-                            ts_valid = False
-                        elif latest_ts is None:
-                            latest_ts = dt_str[:10]
-                    except (ValueError, TypeError):
-                        ohlc_valid = False
+                rec_cnt = len(values) if isinstance(values, list) else 0
+                is_valid = bool(td_res["is_valid"])
+                ts_valid = td_res["status_label"] in ("VALID", "INCOMPLETE_MISSING_VOLUME")
 
                 record_result(
                     provider="Twelve Data",
@@ -718,23 +774,25 @@ def test_twelve_data():
                     content_type_applicable=True,
                     content_type=content_type,
                     content_type_valid=("application/json" in content_type),
-                    schema_valid=schema_valid,
-                    records_valid=(len(values) > 0 and not is_error),
-                    records_count=len(values),
+                    schema_valid=is_valid,
+                    records_valid=is_valid,
+                    records_count=rec_cnt,
                     ohlc_applicable=True,
-                    ohlc_valid=ohlc_valid,
+                    ohlc_valid=is_valid,
                     timestamp_applicable=True,
                     timestamp_valid=ts_valid,
-                    provenance_valid=True,
-                    freshness_status="DELAYED",
+                    provenance_valid=is_valid,
+                    freshness_status="DELAYED" if td_res["latest_date"] else "UNVERIFIED",
                     authentication_status="DEMO_ONLY",
                     latency_ms=elapsed,
                     response_size_bytes=len(raw),
                     retrieval_timestamp_utc=recv_utc,
-                    market_data_timestamp_utc=latest_ts,
-                    notes="Test Case 1: AAPL 1-day time series. Demo key valid for sample assets. Rate limited to 8 req/min.",
+                    market_data_timestamp_utc=td_res["latest_date"],
+                    error_message=None if is_valid else td_res["reason"],
+                    payload_status=td_res["status_label"],
+                    notes=f"Test Case 1: AAPL 1-day time series. Status={td_res['status_label']}, Reason={td_res['reason']}",
                 )
-                log_f.write(f"[TWELVE DATA DEMO TS OK] AAPL: {len(values)} bars, OHLC={ohlc_valid} in {elapsed:.1f}ms\n")
+                log_f.write(f"[TWELVE DATA DEMO TS] AAPL: {rec_cnt} bars, status={td_res['status_label']} in {elapsed:.1f}ms\n")
         except Exception as e:
             elapsed = (time.time() - t0) * 1000
             record_result(
@@ -767,12 +825,12 @@ def test_twelve_data():
             )
             log_f.write(f"[TWELVE DATA DEMO TS FAIL]: {e}\n")
 
-        # Test Case 2: AAPL Real-Time Quote (Demo Endpoint)
+        # Test Case 2: AAPL Real-Time Quote (Demo Endpoint - Strict Complete OHLCV & Parsed Timestamp)
         t0 = time.time()
         recv_utc = datetime.now(timezone.utc).isoformat()
         url_quote = "https://api.twelvedata.com/quote?symbol=AAPL&apikey=demo"
         try:
-            req = urllib.request.Request(url_quote, headers={"User-Agent": "ECHO-Intelligence/13.2.1"})
+            req = urllib.request.Request(url_quote, headers={"User-Agent": "ECHO-Intelligence/13.2.3"})
             with urllib.request.urlopen(req, timeout=10) as resp:
                 raw = resp.read()
                 elapsed = (time.time() - t0) * 1000
@@ -780,8 +838,26 @@ def test_twelve_data():
                 data = json.loads(raw.decode("utf-8"))
 
                 is_error = data.get("status") == "error" or "code" in data
-                has_price = "close" in data and float(data["close"]) > 0 if not is_error else False
-                quote_ts = data.get("datetime")
+                single_as_series = {
+                    "status": data.get("status"),
+                    "values": [] if is_error else [
+                        {
+                            "datetime": data.get("datetime"),
+                            "open": data.get("open"),
+                            "high": data.get("high"),
+                            "low": data.get("low"),
+                            "close": data.get("close"),
+                            "volume": data.get("volume"),
+                        }
+                    ],
+                }
+                if is_error:
+                    single_as_series["code"] = data.get("code")
+                    single_as_series["message"] = data.get("message")
+
+                q_res = assess_twelve_data_payload(single_as_series)
+                is_valid = bool(q_res["is_valid"])
+                ts_valid = q_res["status_label"] in ("VALID", "INCOMPLETE_MISSING_VOLUME")
 
                 record_result(
                     provider="Twelve Data",
@@ -795,23 +871,25 @@ def test_twelve_data():
                     content_type_applicable=True,
                     content_type=content_type,
                     content_type_valid=("application/json" in content_type),
-                    schema_valid=(not is_error and has_price),
-                    records_valid=has_price,
-                    records_count=1 if has_price else 0,
+                    schema_valid=is_valid,
+                    records_valid=is_valid,
+                    records_count=1 if not is_error else 0,
                     ohlc_applicable=True,
-                    ohlc_valid=has_price,  # Quote endpoint supplies open/high/low/close
+                    ohlc_valid=is_valid,
                     timestamp_applicable=True,
-                    timestamp_valid=(quote_ts is not None),
-                    provenance_valid=True,
-                    freshness_status="DELAYED",
+                    timestamp_valid=ts_valid,
+                    provenance_valid=is_valid,
+                    freshness_status="DELAYED" if q_res["latest_date"] else "UNVERIFIED",
                     authentication_status="DEMO_ONLY",
                     latency_ms=elapsed,
                     response_size_bytes=len(raw),
                     retrieval_timestamp_utc=recv_utc,
-                    market_data_timestamp_utc=quote_ts,
-                    notes="Test Case 2: AAPL real-time quote object. Verified demo tier payload structure.",
+                    market_data_timestamp_utc=q_res["latest_date"],
+                    error_message=None if is_valid else q_res["reason"],
+                    payload_status=q_res["status_label"],
+                    notes=f"Test Case 2: AAPL quote object. Status={q_res['status_label']}, Reason={q_res['reason']}",
                 )
-                log_f.write(f"[TWELVE DATA DEMO QUOTE OK] AAPL: Close={data.get('close')} in {elapsed:.1f}ms\n")
+                log_f.write(f"[TWELVE DATA DEMO QUOTE] AAPL: Close={data.get('close')}, status={q_res['status_label']} in {elapsed:.1f}ms\n")
         except Exception as e:
             elapsed = (time.time() - t0) * 1000
             record_result(
@@ -927,6 +1005,34 @@ def test_twelve_data():
             log_f.write(f"[TWELVE DATA ERROR TEST OK] HTTP {e.code}: {data.get('message')} in {elapsed:.1f}ms\n")
         except Exception as e:
             elapsed = (time.time() - t0) * 1000
+            record_result(
+                provider="Twelve Data",
+                endpoint_category="error_handling",
+                instrument="DEMO_RESTRICTED_SYM",
+                transport_type="HTTP",
+                transport_reachable=False,
+                http_status_applicable=True,
+                http_status=getattr(e, "code", 500) if hasattr(e, "code") else 500,
+                http_status_valid=False,
+                content_type_applicable=True,
+                content_type="text/plain",
+                content_type_valid=False,
+                schema_valid=False,
+                records_valid=False,
+                records_count=0,
+                ohlc_applicable=False,
+                ohlc_valid=None,
+                timestamp_applicable=False,
+                timestamp_valid=None,
+                provenance_valid=False,
+                freshness_status="NOT_APPLICABLE",
+                authentication_status="DEMO_ONLY",
+                latency_ms=elapsed,
+                response_size_bytes=0,
+                retrieval_timestamp_utc=recv_utc,
+                market_data_timestamp_utc=None,
+                error_message=str(e),
+            )
             log_f.write(f"[TWELVE DATA ERROR TEST EXCEPTION]: {e}\n")
 
 
@@ -979,6 +1085,34 @@ def test_finnhub():
             log_f.write(f"[FINNHUB AUTH REQUIRED] Correctly returned HTTP {e.code} in {elapsed:.1f}ms\n")
         except Exception as e:
             elapsed = (time.time() - t0) * 1000
+            record_result(
+                provider="Finnhub",
+                endpoint_category="quote",
+                instrument="AAPL",
+                transport_type="HTTP",
+                transport_reachable=False,
+                http_status_applicable=True,
+                http_status=getattr(e, "code", 500) if hasattr(e, "code") else 500,
+                http_status_valid=False,
+                content_type_applicable=True,
+                content_type="text/plain",
+                content_type_valid=False,
+                schema_valid=False,
+                records_valid=False,
+                records_count=0,
+                ohlc_applicable=True,
+                ohlc_valid=False,
+                timestamp_applicable=True,
+                timestamp_valid=False,
+                provenance_valid=False,
+                freshness_status="UNAVAILABLE",
+                authentication_status="AUTH_REQUIRED",
+                latency_ms=elapsed,
+                response_size_bytes=0,
+                retrieval_timestamp_utc=recv_utc,
+                market_data_timestamp_utc=None,
+                error_message=str(e),
+            )
             log_f.write(f"[FINNHUB ERROR]: {e}\n")
 
 
@@ -1087,7 +1221,10 @@ def test_stooq():
                             h = float(r["High"])
                             l = float(r["Low"])
                             c = float(r["Close"])
-                            vol = float(r.get("Volume", 0))
+                            vol_raw = r.get("Volume")
+                            if vol_raw is None or str(vol_raw).strip() == "":
+                                raise ValueError("Missing Volume")
+                            vol = float(vol_raw)
                         except (ValueError, TypeError, KeyError) as e:
                             malformed_rows.append(f"Row {idx}: non-numeric OHLCV: {e}")
                             ohlc_ok = False
@@ -1143,53 +1280,170 @@ def test_stooq():
                     log_f.write(f"[STOOQ CSV OK] Parsed {len(rows)} bars in {elapsed:.1f}ms\n")
         except Exception as e:
             elapsed = (time.time() - t0) * 1000
+            record_result(
+                provider="Stooq",
+                endpoint_category="daily_csv",
+                instrument="AAPL",
+                transport_type="HTTP",
+                transport_reachable=False,
+                http_status_applicable=True,
+                http_status=getattr(e, "code", 500) if hasattr(e, "code") else 500,
+                http_status_valid=False,
+                content_type_applicable=True,
+                content_type="text/plain",
+                content_type_valid=False,
+                schema_valid=False,
+                records_valid=False,
+                records_count=0,
+                ohlc_applicable=True,
+                ohlc_valid=False,
+                timestamp_applicable=True,
+                timestamp_valid=False,
+                provenance_valid=False,
+                freshness_status="UNAVAILABLE",
+                authentication_status="NOT_APPLICABLE (PUBLIC)",
+                latency_ms=elapsed,
+                response_size_bytes=0,
+                retrieval_timestamp_utc=recv_utc,
+                market_data_timestamp_utc=None,
+                error_message=str(e),
+            )
             log_f.write(f"[STOOQ ERROR]: {e}\n")
 
 
-def generate_provider_report_table(results: List[Dict[str, Any]]) -> str:
-    """Generate reconciled Markdown table directly from execution results."""
+def compute_provider_summary(results: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Compute strictly reconciled counts separating execution passes, payload validations, blocks, and expected error handling."""
     from collections import defaultdict
 
-    stats = defaultdict(lambda: {"total": 0, "passed": 0, "failed": 0, "blocked": 0, "auth_states": set()})
+    by_provider = {}
+    stats = defaultdict(lambda: {
+        "total_tests": 0,
+        "passing_tests": 0,
+        "failed_tests": 0,
+        "blocked_tests": 0,
+        "valid_market_data_payloads": 0,
+        "invalid_or_incomplete_payloads": 0,
+        "expected_error_handling_cases": 0,
+        "reachable_count": 0,
+        "freshness_verified_count": 0,
+        "provenance_verified_count": 0,
+        "auth_states": set(),
+    })
 
     for r in results:
         prov = r["provider"]
-        stats[prov]["total"] += 1
-        if r["overall_test_passed"]:
-            stats[prov]["passed"] += 1
+        s = stats[prov]
+        s["total_tests"] += 1
+        if r.get("test_execution_passed", r.get("overall_test_passed")):
+            s["passing_tests"] += 1
         else:
-            stats[prov]["failed"] += 1
-        if "BLOCKED" in r["authentication_status"] or "ANTI_BOT" in r.get("notes", ""):
-            stats[prov]["blocked"] += 1
-        stats[prov]["auth_states"].add(r["authentication_status"])
+            s["failed_tests"] += 1
+        if r.get("blocked_by_upstream_controls") or "BLOCKED" in r.get("authentication_status", ""):
+            s["blocked_tests"] += 1
+        if r.get("expected_error_handling_case") or r.get("endpoint_category") == "error_handling":
+            s["expected_error_handling_cases"] += 1
+        elif r.get("market_data_payload_validated"):
+            s["valid_market_data_payloads"] += 1
+        else:
+            s["invalid_or_incomplete_payloads"] += 1
 
-    lines = [
-        "| Provider | Tests Executed | Passed | Failed | Blocked | Primary Authentication State | Data Validation State |",
-        "| :--- | :---: | :---: | :---: | :---: | :--- | :--- |",
-    ]
+        if r.get("provider_reachable", r.get("transport_reachable")):
+            s["reachable_count"] += 1
+        if r.get("freshness_verified"):
+            s["freshness_verified_count"] += 1
+        if r.get("provenance_verified", r.get("provenance_valid")):
+            s["provenance_verified_count"] += 1
+        s["auth_states"].add(r["authentication_status"])
 
-    total_exec = 0
-    total_pass = 0
-    total_fail = 0
-    total_block = 0
+    totals = {
+        "total_tests": 0,
+        "passing_tests": 0,
+        "failed_tests": 0,
+        "blocked_tests": 0,
+        "valid_market_data_payloads": 0,
+        "invalid_or_incomplete_payloads": 0,
+        "expected_error_handling_cases": 0,
+        "reachable_count": 0,
+        "freshness_verified_count": 0,
+        "provenance_verified_count": 0,
+    }
 
     for prov, s in stats.items():
-        total_exec += s["total"]
-        total_pass += s["passed"]
-        total_fail += s["failed"]
-        total_block += s["blocked"]
-        auth_desc = ", ".join(sorted(s["auth_states"]))
-        data_state = "100% VALIDATED" if s["failed"] == 0 else f"{s['passed']}/{s['total']} PASSED"
+        md_attempts = s["valid_market_data_payloads"] + s["invalid_or_incomplete_payloads"]
+        md_rate_pct = round((s["valid_market_data_payloads"] / md_attempts) * 100.0, 1) if md_attempts > 0 else None
+        by_provider[prov] = {
+            "total_tests": s["total_tests"],
+            "passing_tests": s["passing_tests"],
+            "failed_tests": s["failed_tests"],
+            "blocked_tests": s["blocked_tests"],
+            "valid_market_data_payloads": s["valid_market_data_payloads"],
+            "invalid_or_incomplete_payloads": s["invalid_or_incomplete_payloads"],
+            "expected_error_handling_cases": s["expected_error_handling_cases"],
+            "market_data_validation_rate_pct": md_rate_pct,
+            "reachable_count": s["reachable_count"],
+            "freshness_verified_count": s["freshness_verified_count"],
+            "provenance_verified_count": s["provenance_verified_count"],
+            "auth_states": sorted(s["auth_states"]),
+        }
+        for k in totals:
+            totals[k] += s[k]
+
+    total_md_attempts = totals["valid_market_data_payloads"] + totals["invalid_or_incomplete_payloads"]
+    totals["market_data_validation_rate_pct"] = (
+        round((totals["valid_market_data_payloads"] / total_md_attempts) * 100.0, 1)
+        if total_md_attempts > 0
+        else None
+    )
+
+    assert totals["total_tests"] == totals["passing_tests"] + totals["failed_tests"]
+    assert totals["total_tests"] == (
+        totals["valid_market_data_payloads"]
+        + totals["invalid_or_incomplete_payloads"]
+        + totals["expected_error_handling_cases"]
+    )
+    assert totals["blocked_tests"] <= totals["failed_tests"]
+
+    return {"by_provider": by_provider, "totals": totals}
+
+
+def generate_provider_report_table(results: List[Dict[str, Any]]) -> str:
+    """Generate reconciled Markdown table separating test passes from market-data payload validations."""
+    summary = compute_provider_summary(results)
+    by_provider = summary["by_provider"]
+    totals = summary["totals"]
+
+    lines = [
+        "| Provider | Total Tests | Passed | Failed | Blocked (Subset of Failed) | Valid Market-Data Payloads | Invalid/Incomplete Payloads | Expected Auth/Error Cases | Primary Auth State | Data Validation Rate (Market-Data Only) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |",
+    ]
+
+    for prov, s in by_provider.items():
+        auth_desc = ", ".join(s["auth_states"])
+        md_total = s["valid_market_data_payloads"] + s["invalid_or_incomplete_payloads"]
+        rate_str = (
+            f"{s['valid_market_data_payloads']}/{md_total} ({s['market_data_validation_rate_pct']}%)"
+            if md_total > 0
+            else "N/A (0 market-data tests)"
+        )
         lines.append(
-            f"| **{prov}** | {s['total']} | {s['passed']} | {s['failed']} | {s['blocked']} | `{auth_desc}` | {data_state} |"
+            f"| **{prov}** | {s['total_tests']} | {s['passing_tests']} | {s['failed_tests']} | {s['blocked_tests']} "
+            f"| {s['valid_market_data_payloads']} | {s['invalid_or_incomplete_payloads']} | {s['expected_error_handling_cases']} "
+            f"| `{auth_desc}` | {rate_str} |"
         )
 
-    lines.append(f"| **RECONCILED TOTAL** | **{total_exec}** | **{total_pass}** | **{total_fail}** | **{total_block}** | **All Dimensions Truthfully Classified** | **{total_pass}/{total_exec} Passed** |")
+    tot_md = totals["valid_market_data_payloads"] + totals["invalid_or_incomplete_payloads"]
+    tot_rate = f"{totals['valid_market_data_payloads']}/{tot_md} ({totals['market_data_validation_rate_pct']}%)" if tot_md > 0 else "N/A"
+    lines.append(
+        f"| **RECONCILED TOTAL** | **{totals['total_tests']}** | **{totals['passing_tests']}** | **{totals['failed_tests']}** | **{totals['blocked_tests']}** "
+        f"| **{totals['valid_market_data_payloads']}** | **{totals['invalid_or_incomplete_payloads']}** | **{totals['expected_error_handling_cases']}** "
+        f"| **Separated Dimensions** | **{tot_rate}** |"
+    )
     return "\n".join(lines)
 
 
 def main():
-    print("Executing Mission 13.2.1 Multi-Dimensional Provider Validation Harness...")
+    print("Executing Mission 13.2.3 Multi-Dimensional Provider Validation Harness...")
+    RESULTS.clear()
     test_yahoo_finance()
     test_tejhq()
     test_nse_official_bhavcopy()
@@ -1198,18 +1452,21 @@ def main():
     test_stooq()
 
     summary_file = os.path.join(LOGS_DIR, "PROVIDER_TEST_SUMMARY.json")
-    passed_tests = [r for r in RESULTS if r["overall_test_passed"]]
-    failed_tests = [r for r in RESULTS if not r["overall_test_passed"]]
-
-    # Integrity assertion: total = passed + failed
-    assert len(RESULTS) == len(passed_tests) + len(failed_tests), "Total tests must equal passed + failed"
+    summary_stats = compute_provider_summary(RESULTS)
+    totals = summary_stats["totals"]
 
     summary_data = {
-        "mission": "13.2.1",
+        "mission": "13.2.3",
         "run_timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "total_tests": len(RESULTS),
-        "passed_tests": len(passed_tests),
-        "failed_tests": len(failed_tests),
+        "total_tests": totals["total_tests"],
+        "passed_tests": totals["passing_tests"],
+        "failed_tests": totals["failed_tests"],
+        "blocked_tests": totals["blocked_tests"],
+        "valid_market_data_payloads": totals["valid_market_data_payloads"],
+        "invalid_or_incomplete_payloads": totals["invalid_or_incomplete_payloads"],
+        "expected_error_handling_cases": totals["expected_error_handling_cases"],
+        "market_data_validation_rate_pct": totals["market_data_validation_rate_pct"],
+        "by_provider": summary_stats["by_provider"],
         "results": RESULTS,
     }
 
@@ -1221,7 +1478,13 @@ def main():
     with open(table_file, "w", encoding="utf-8") as f:
         f.write(table_md)
 
-    print(f"\nValidation complete! Total: {len(RESULTS)}, Passed: {len(passed_tests)}, Failed: {len(failed_tests)}")
+    print(
+        f"\nValidation complete! Total: {totals['total_tests']}, Passed: {totals['passing_tests']}, "
+        f"Failed: {totals['failed_tests']}, Blocked: {totals['blocked_tests']}, "
+        f"Valid Market Payloads: {totals['valid_market_data_payloads']}, "
+        f"Invalid/Incomplete: {totals['invalid_or_incomplete_payloads']}, "
+        f"Expected Error Handling: {totals['expected_error_handling_cases']}"
+    )
     print(f"Summary JSON: {summary_file}")
     print(f"Report Table:\n\n{table_md}\n")
 

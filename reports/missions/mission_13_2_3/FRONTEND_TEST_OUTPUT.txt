@@ -1,0 +1,47 @@
+
+> echo-web@0.1.0 test:components
+> tsx --tsconfig tsconfig.json --test tests/actual_components.test.tsx
+
+? Component-Level Frontend Verification Tests
+  ? MarketTickerRibbon Component
+    ? renders initial live quotes successfully with timestamps and badges (57.91ms)
+    ? clears its 30000ms polling interval on unmount (verified with timer spy) (3.8264ms)
+    ? retains previous quotes AND renders visible STALE indicator when scheduled refresh fails (74.5279ms)
+    ? does not update component DOM or trigger React errors when an in-flight request resolves after unmount (44.3354ms)
+  ? MarketTickerRibbon Component (181.8321ms)
+  ? MarketRegimeWidget Component
+    ? renders regime, trend, and VIX observation date correctly (15.6427ms)
+    ? renders neutral badge and unverified date when VIX is unavailable (15.4056ms)
+  ? MarketRegimeWidget Component (31.4725ms)
+  ? WatchlistPanel Component
+    ? renders instrument list with live quotes and active provider (14.8591ms)
+  ? WatchlistPanel Component (15.1096ms)
+? Component-Level Frontend Verification Tests (229.0883ms)
+? tests 7
+? suites 4
+? pass 7
+? fail 0
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 2343.7037
+
+> echo-web@0.1.0 test:state-machine
+> node --test tests/freshness_state_machine.test.mjs
+
+? Frontend Freshness & Telemetry State Machine
+  ? 1. Successful refresh: updates data, freshness status, and timestamp (1.9183ms)
+  ? 2. Failed refresh: transitions to stale, RETAINS last successful timestamp unchanged (0.8863ms)
+  ? 3. Component unmount: cleans up timers and ignores late inflight responses (21.4391ms)
+  ? 4. Concurrency lock: blocks overlapping refresh requests while request in flight (0.6908ms)
+  ? 5. Unknown/Unverified provider state: renders neutral badge without errors (0.3598ms)
+  ? 6. Complete recovery cycle: Normal -> Failed (Stale) -> Recovered (Fresh) (124.3702ms)
+? Frontend Freshness & Telemetry State Machine (151.2415ms)
+? tests 6
+? suites 1
+? pass 6
+? fail 0
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 232.59

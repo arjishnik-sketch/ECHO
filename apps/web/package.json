@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
+    "test:components": "tsx --tsconfig tsconfig.json --test tests/actual_components.test.tsx",
+    "test:state-machine": "node --test tests/freshness_state_machine.test.mjs",
     "test": "tsx --tsconfig tsconfig.json --test tests/actual_components.test.tsx tests/freshness_state_machine.test.mjs"
   },
   "dependencies": {

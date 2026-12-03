@@ -17,9 +17,9 @@ Object.defineProperty(global, 'navigator', {
 (global as any).Node = dom.window.Node;
 
 import React from 'react';
-import test, { describe, it, beforeEach, afterEach } from 'node:test';
+import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert';
-import { render, screen, cleanup, waitFor } from '@testing-library/react';
+import { render, cleanup, waitFor, act } from '@testing-library/react';
 
 import { MarketTickerRibbon } from '../components/terminal/MarketTickerRibbon';
 import { MarketRegimeWidget } from '../components/terminal/MarketRegimeWidget';
@@ -58,10 +58,16 @@ const renderWithProvider = (ui: React.ReactElement) => {
 
 describe('Component-Level Frontend Verification Tests', () => {
   const originalFetch = global.fetch;
+  const originalSetInterval = globalThis.setInterval;
+  const originalClearInterval = globalThis.clearInterval;
+  const originalConsoleError = console.error;
 
   afterEach(() => {
     cleanup();
     global.fetch = originalFetch;
+    globalThis.setInterval = originalSetInterval;
+    globalThis.clearInterval = originalClearInterval;
+    console.error = originalConsoleError;
   });
 
   describe('MarketTickerRibbon Component', () => {
@@ -112,7 +118,20 @@ describe('Component-Level Frontend Verification Tests', () => {
       });
     });
 
-    it('cleans up interval timer on unmount without state leaks', async () => {
+    it('clears its 30000ms polling interval on unmount (verified with timer spy)', async () => {
+      const registeredIntervals: Array<{ id: any; delay: number | undefined; callback: Function }> = [];
+      const clearedIds: any[] = [];
+
+      (globalThis as any).setInterval = (cb: Function, ms?: number, ...args: any[]) => {
+        const id = originalSetInterval(() => {}, 1000000);
+        registeredIntervals.push({ id, delay: ms, callback: cb });
+        return id;
+      };
+      (globalThis as any).clearInterval = (id: any) => {
+        clearedIds.push(id);
+        return originalClearInterval(id);
+      };
+
       global.fetch = async () => ({
         ok: true,
         status: 200,
@@ -120,13 +139,42 @@ describe('Component-Level Frontend Verification Tests', () => {
       } as any);
 
       const { unmount } = renderWithProvider(<MarketTickerRibbon />);
+
+      await waitFor(() => {
+        const pollingEntry = registeredIntervals.find((entry) => entry.delay === 30000);
+        assert.ok(pollingEntry, 'MarketTickerRibbon registered a 30000ms setInterval');
+      });
+
+      const pollingEntry = registeredIntervals.find((entry) => entry.delay === 30000)!;
+      assert.strictEqual(clearedIds.includes(pollingEntry.id), false, 'Interval must remain active while mounted');
+
       unmount();
-      assert.ok(true, 'Unmounted successfully');
+
+      assert.strictEqual(
+        clearedIds.includes(pollingEntry.id),
+        true,
+        'MarketTickerRibbon must call clearInterval with exact polling timer ID on unmount'
+      );
     });
 
-    it('retains previous quotes with STALE badge when refresh fails', async () => {
+    it('retains previous quotes AND renders visible STALE indicator when scheduled refresh fails', async () => {
+      let capturedRefreshCallback: (() => void) | null = null;
+      (globalThis as any).setInterval = (cb: Function, ms?: number) => {
+        const id = originalSetInterval(() => {}, 1000000);
+        if (ms === 30000) {
+          capturedRefreshCallback = cb as () => void;
+        }
+        return id;
+      };
+      (globalThis as any).clearInterval = (id: any) => {
+        return originalClearInterval(id);
+      };
+
+      // Suppress expected console.error from MarketTickerRibbon catch handler during simulated outage
+      console.error = () => {};
+
       let callCount = 0;
-      global.fetch = async (input: RequestInfo | URL) => {
+      global.fetch = async () => {
         callCount++;
         if (callCount === 1) {
           return {
@@ -147,17 +195,159 @@ describe('Component-Level Frontend Verification Tests', () => {
             ]
           } as any;
         }
-        throw new Error('Network timeout');
+        if (callCount === 2) {
+          throw new Error('Network timeout during scheduled refresh');
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              symbol: '^NSEI',
+              name: 'NIFTY 50',
+              price: 24410.00,
+              change: 185.25,
+              percent_change: 0.76,
+              feed_status: 'LIVE',
+              provider: 'YAHOO_FINANCE',
+              retrieval_timestamp: '2024-01-15T15:31:00Z',
+              market_timestamp: '2024-01-15T15:31:00Z'
+            }
+          ]
+        } as any;
       };
 
       const { container } = renderWithProvider(<MarketTickerRibbon />);
 
       await waitFor(() => {
-        assert.ok(container.textContent?.includes('^NSEI'), 'Contains ^NSEI before refresh failure');
+        assert.ok(container.textContent?.includes('^NSEI'), 'Contains ^NSEI after initial load');
+        assert.ok(container.textContent?.includes('24,350.25') || container.textContent?.includes('24350.25'), 'Contains initial price');
+        assert.ok(capturedRefreshCallback !== null, 'Captured 30000ms refresh callback');
       });
 
-      // Price should still be displayed even after network failure
-      assert.ok(container.textContent?.includes('24,350.25') || container.textContent?.includes('24350.25'), 'Retains price after error');
+      assert.strictEqual(container.textContent?.includes('STALE QUOTES'), false, 'Must not show STALE indicator before failure');
+
+      // Trigger the scheduled refresh tick which fails
+      await act(async () => {
+        capturedRefreshCallback!();
+        await new Promise((r) => setTimeout(r, 20));
+      });
+
+      assert.strictEqual(callCount, 2, 'Scheduled refresh triggered second fetch');
+      assert.ok(
+        container.textContent?.includes('24,350.25') || container.textContent?.includes('24350.25'),
+        'Retains previous quote price after refresh failure'
+      );
+      assert.ok(
+        container.textContent?.includes('STALE QUOTES (RETRYING)'),
+        'Renders visible STALE QUOTES (RETRYING) indicator on failed refresh'
+      );
+
+      // Trigger recovery refresh tick
+      await act(async () => {
+        capturedRefreshCallback!();
+        await new Promise((r) => setTimeout(r, 20));
+      });
+
+      assert.strictEqual(callCount, 3, 'Recovery refresh triggered third fetch');
+      assert.ok(
+        container.textContent?.includes('24,410.00') || container.textContent?.includes('24410.00'),
+        'Updates price when feed recovers'
+      );
+      assert.strictEqual(
+        container.textContent?.includes('STALE QUOTES'),
+        false,
+        'Clears STALE indicator after successful recovery'
+      );
+    });
+
+    it('does not update component DOM or trigger React errors when an in-flight request resolves after unmount', async () => {
+      const consoleErrors: any[] = [];
+      console.error = (...args: any[]) => {
+        consoleErrors.push(args);
+      };
+
+      let resolveInFlightFetch!: (val: any) => void;
+      const inFlightPromise = new Promise((resolve) => {
+        resolveInFlightFetch = resolve;
+      });
+
+      let capturedRefreshCallback: (() => void) | null = null;
+      (globalThis as any).setInterval = (cb: Function, ms?: number) => {
+        const id = originalSetInterval(() => {}, 1000000);
+        if (ms === 30000) {
+          capturedRefreshCallback = cb as () => void;
+        }
+        return id;
+      };
+      (globalThis as any).clearInterval = (id: any) => originalClearInterval(id);
+
+      let fetchCallCount = 0;
+      global.fetch = async () => {
+        fetchCallCount++;
+        if (fetchCallCount === 1) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [
+              {
+                symbol: '^NSEI',
+                name: 'NIFTY 50',
+                price: 24350.25,
+                change: 125.50,
+                percent_change: 0.52,
+                feed_status: 'LIVE',
+                provider: 'YAHOO_FINANCE',
+                retrieval_timestamp: '2024-01-15T15:30:00Z',
+                market_timestamp: '2024-01-15T15:30:00Z'
+              }
+            ]
+          } as any;
+        }
+        // Second fetch stays in flight until manually resolved after unmount
+        return inFlightPromise;
+      };
+
+      const { container, unmount } = renderWithProvider(<MarketTickerRibbon />);
+
+      await waitFor(() => {
+        assert.ok(container.textContent?.includes('^NSEI'));
+        assert.ok(capturedRefreshCallback !== null);
+      });
+
+      // Start second fetch (remains pending in-flight)
+      await act(async () => {
+        capturedRefreshCallback!();
+      });
+      assert.strictEqual(fetchCallCount, 2, 'Second fetch is in-flight');
+
+      // Unmount component BEFORE the in-flight request resolves
+      unmount();
+      assert.strictEqual(container.innerHTML, '', 'Container is empty after unmount');
+
+      // Resolve the late in-flight request after unmount
+      resolveInFlightFetch({
+        ok: true,
+        status: 200,
+        json: async () => [
+          {
+            symbol: '^NSEI',
+            name: 'NIFTY 50',
+            price: 99999.99,
+            change: 500.0,
+            percent_change: 2.0,
+            feed_status: 'LIVE',
+            provider: 'YAHOO_FINANCE',
+            retrieval_timestamp: '2024-01-15T15:35:00Z',
+            market_timestamp: '2024-01-15T15:35:00Z'
+          }
+        ]
+      });
+
+      await new Promise((r) => setTimeout(r, 25));
+
+      assert.strictEqual(container.innerHTML, '', 'No DOM updates occurred after unmount');
+      assert.strictEqual(consoleErrors.length, 0, `Expected zero console errors on late resolution, got: ${JSON.stringify(consoleErrors)}`);
     });
   });
 
@@ -186,13 +376,11 @@ describe('Component-Level Frontend Verification Tests', () => {
         timestamp_utc: '2024-01-15T15:30:00Z'
       };
 
-      global.fetch = async (input: RequestInfo | URL) => {
-        return {
-          ok: true,
-          status: 200,
-          json: async () => mockRegime
-        } as any;
-      };
+      global.fetch = async () => ({
+        ok: true,
+        status: 200,
+        json: async () => mockRegime
+      } as any);
 
       const { container } = renderWithProvider(<MarketRegimeWidget />);
 
